@@ -12,7 +12,7 @@
    COLOUR/TYPE: putih Notion, tinta #37352f, kartu krem, aksen biru Notion; Helvetica
    LAYOUT: dua kolom >1000px, ditumpuk di bawahnya */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#37352f,#e6e6e3);--mut:light-dark(#787774,#9b9b97);--line:light-dark(#e9e9e7,#2f2f2f);--hov:light-dark(#f1f1ef,#262626);--card:light-dark(#f8f1df,#3a3426);--cream:light-dark(#eeeae4,#2e2a23);--tan:light-dark(#b9b2a7,#8a8378);--blue:#2383e2;--red:#eb5757;--pane:light-dark(#fff,#202020)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}@media(prefers-color-scheme:dark){:root[data-theme=auto]{color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Helvetica,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -51,8 +51,20 @@ input,select,textarea{background:transparent;border:1px solid var(--line);border
 .authb{background:#2383e2;color:#fff;border-radius:6px;min-height:38px;font-weight:500;padding:0 14px}.authb:hover{background:#0b6fd0}.authb:disabled{opacity:.6}
 .autherr{background:light-dark(#fdebec,#3a1e1e);color:light-dark(#b3261e,#ffb4ab);border-radius:6px;padding:8px 10px;font-size:13px;margin-bottom:14px}
 #syncSt{font-size:12px;color:var(--mut);margin-right:6px;white-space:nowrap}#syncSt.err{color:var(--red)}
-.acb{padding:4px 16px 16px}.acb h4{margin:18px 0 8px}.acf{display:flex;flex-wrap:wrap;gap:6px}.acf input{flex:1;min-width:140px}
-.tmr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tmr>div{flex:1;min-width:0}.tmr small{display:block;color:var(--mut)}.tmr .acf{flex:1}
+#acctDlg{width:min(620px,94vw);padding:0;border-radius:12px}#acctDlg::backdrop{background:rgba(15,15,15,.4)}
+.ach{display:flex;align-items:center;padding:16px 20px 12px;border-bottom:1px solid var(--line)}.ach b{flex:1;font-size:16px}.acx{width:32px;min-height:32px;padding:0;font-size:22px;color:var(--mut);border-radius:6px}
+.acb{padding:4px 20px 20px;max-height:75vh;overflow:auto}.acb section{padding:16px 0;border-bottom:1px solid var(--line)}.acb section:last-child{border-bottom:0}
+.acb h4{margin:0 0 12px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.acav{width:34px;height:34px;flex:none;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
+.acme{display:flex;align-items:center;gap:12px}.acme>div{flex:1;min-width:0}.acme small,.tmn small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.acbtn{border:1px solid var(--line);border-radius:6px;min-height:32px;padding:0 12px;font-size:14px;background:var(--pane)}.acbtn:hover{background:var(--hov)}.acbtn.sm{min-height:28px;padding:0 10px;font-size:13px}.acbtn.danger{color:var(--red)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}.seg button{min-height:30px;padding:0 14px;border-radius:5px;font-size:14px;color:var(--mut)}.seg button[aria-checked=true]{background:var(--hov);color:var(--ink);font-weight:500}
+.acform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.acform label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:500}
+.acform input{color:var(--ink);font-size:14px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:light-dark(#fbfbfa,#202020);width:100%;min-width:0}
+.acform>.authb,.acact{grid-column:1/-1;justify-self:end}.acact{display:flex;gap:8px}.achint{color:var(--mut);font-size:12.5px;margin:10px 0 0}
+.tml{border:1px solid var(--line);border-radius:8px}.tmr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}.tmr:last-child{border-bottom:0}.tmn{flex:1;min-width:0}.tmn em{font-style:normal;color:var(--mut);font-weight:400}
+.tmr.editing{display:block;background:light-dark(#fbfbfa,#202020)}.role{font-size:12px;border-radius:4px;padding:2px 8px;background:var(--hov);color:var(--mut)}.role.owner{background:var(--cream);color:var(--ink)}
+@media(max-width:600px){.acform{grid-template-columns:1fr}.tmr{flex-wrap:wrap}}
 @media(max-width:600px){#syncSt{display:none}}
 </style>
 </head>
@@ -548,7 +560,7 @@ tr.rsel td{background:light-dark(#eef5fc,#1b2735)}
 
 <script>
 {
-const KEY='wmk-feed-planner-v1';
+const KEY='wmk-feed-planner-v1';try{const t=localStorage.getItem('wmk-theme');if(t)document.documentElement.dataset.theme=t}catch(_){}
 const STATUS=['Idea','Draft','Review','Ready','Posted'];
 const PILLARS=['Promotion','Product','Styling','Education','Lifestyle'];
 const VT={cal:'Calendar',table:'Table',board:'Board',gallery:'Gallery',list:'List',timeline:'Timeline'};
@@ -1800,18 +1812,23 @@ function cloudLive(){CL.sb.channel('wmk').on('postgres_changes',{event:'*',schem
   document.addEventListener('visibilitychange',async()=>{if(document.hidden||CL.busy)return;const old=JSON.stringify(S);try{await doPush();await cloudLoad()}catch(_){return}if(JSON.stringify(S)!==old)remoteRender()})}
 function acctBtn(){if($('sbAcct'))return;const b=document.createElement('button');b.className='sbi';b.id='sbAcct';b.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c1.2-3 3.4-4.5 6-4.5s4.8 1.5 6 4.5"/></svg>Akun & tim';$('sbTrash').after(b);b.onclick=openAcct;
   const s=document.createElement('span');s.id='syncSt';$('tBell').before(s)}
-async function openAcct(){const d=$('acctDlg');d.innerHTML=`<div class="dph"><b>Akun & tim</b><span class="sp"></span><button id="acX">Tutup</button></div><div class="acb">
-  <p>Login sebagai <b>${esc(CL.me.name)}</b> · ${esc(showId(CL.me.email))} · ${isOwner()?'Owner':'Tim'}</p><button id="acOut">Keluar</button>
-  ${isOwner()?`<h4>Tambah anggota tim</h4><div class="acf"><input id="tmName" placeholder="Nama" aria-label="Nama"><input id="tmId" placeholder="Username atau email" aria-label="Username atau email"><input id="tmPw" type="password" placeholder="Password (min. 6)" aria-label="Password"><button id="tmAdd" class="authb">Tambah</button></div>
-  <p class="trn">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p><h4>Daftar akun</h4><div id="tmList">Memuat…</div>`:''}</div>`;
+const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
+async function openAcct(){const d=$('acctDlg');const th=document.documentElement.dataset.theme||'light';
+  d.innerHTML=`<div class="ach"><b>Akun & tim</b><button class="acx" id="acX" aria-label="Tutup">×</button></div><div class="acb">
+  <section><h4>Akun saya</h4><div class="acme"><span class="acav">${ini(CL.me.name)}</span><div><b>${esc(CL.me.name)}</b><small>${esc(showId(CL.me.email))} · ${isOwner()?'Owner':'Tim'}</small></div><button class="acbtn" id="acOut">Keluar</button></div></section>
+  <section><h4>Tampilan</h4><div class="seg" role="radiogroup" aria-label="Tampilan">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div></section>
+  ${isOwner()?`<section><h4>Tambah anggota tim</h4><div class="acform"><label>Nama<input id="tmName" placeholder="mis. Sajiya"></label><label>Username atau email<input id="tmId" placeholder="mis. sajiya" autocomplete="off"></label><label>Password<input id="tmPw" type="password" placeholder="min. 6 karakter" autocomplete="new-password"></label><button id="tmAdd" class="authb">Tambah anggota</button></div>
+  <p class="achint">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p></section>
+  <section><h4>Daftar akun</h4><div id="tmList" class="tml"><p class="achint">Memuat…</p></div></section>`:''}</div>`;
   if(!d.open)d.showModal();$('acX').onclick=()=>d.close();$('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
+  d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}d.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))});
   if(isOwner()){$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
-      const b=$('tmAdd');b.disabled=true;try{await teamApi({action:'create',name,email:normId(id),password:pw});toast(name+' ditambahkan');['tmName','tmId','tmPw'].forEach(k=>$(k).value='');loadTeam()}catch(e){toast(e.message)}b.disabled=false};loadTeam()}}
+      const b=$('tmAdd');b.disabled=true;b.textContent='Menambahkan…';try{await teamApi({action:'create',name,email:normId(id),password:pw});toast(name+' ditambahkan');['tmName','tmId','tmPw'].forEach(k=>$(k).value='');loadTeam()}catch(e){toast(e.message)}b.disabled=false;b.textContent='Tambah anggota'};loadTeam()}}
 async function loadTeam(){const box=$('tmList');try{const {users}=await teamApi({action:'list'});CL.team=users;
-  box.innerHTML=users.map(u=>`<div class="tmr"><div><b>${esc(u.name||'—')}</b><small>${esc(showId(u.email))}</small></div><span class="chip">${u.role==='owner'?'Owner':'Tim'}</span><button data-tmed="${u.id}">Edit</button>${u.role!=='owner'?`<button class="danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.textContent=e.message}}
+  box.innerHTML=users.map(u=>`<div class="tmr"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':'Tim'}</span><button class="acbtn sm" data-tmed="${u.id}">Edit</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.textContent=e.message}}
 document.addEventListener('click',async e=>{const ed=e.target.closest('[data-tmed]'),dl=e.target.closest('[data-tmdel]');if(!ed&&!dl)return;const u=(CL.team||[]).find(x=>x.id===(ed||dl).dataset[ed?'tmed':'tmdel']);if(!u)return;
   if(dl){if(!confirm(`Hapus akun "${u.name}"? Akun ini tidak bisa login lagi.`))return;try{await teamApi({action:'delete',targetId:u.id});toast(u.name+' dihapus');loadTeam()}catch(x){toast(x.message)}return}
-  const row=ed.closest('.tmr');row.innerHTML=`<div class="acf"><input id="etName" value="${esc(u.name||'')}" aria-label="Nama"><input id="etId" value="${esc(showId(u.email))}" aria-label="Username atau email"><input id="etPw" type="password" placeholder="Password baru (kosongkan jika tetap)" aria-label="Password baru"><button class="authb" id="etOk">Simpan</button></div>`;
+  const row=ed.closest('.tmr');row.classList.add('editing');row.innerHTML=`<div class="acform"><label>Nama<input id="etName" value="${esc(u.name||'')}"></label><label>Username atau email<input id="etId" value="${esc(showId(u.email))}"></label><label>Password baru<input id="etPw" type="password" placeholder="kosongkan jika tetap" autocomplete="new-password"></label><div class="acact"><button class="acbtn" id="etNo">Batal</button><button class="authb" id="etOk">Simpan</button></div></div>`;$('etNo').onclick=loadTeam;
   $('etOk').onclick=async()=>{const pw=$('etPw').value;if(pw&&pw.length<6)return toast('Password minimal 6 karakter.');try{await teamApi({action:'update-member',targetId:u.id,name:$('etName').value.trim(),email:normId($('etId').value),password:pw||undefined});toast('Akun diperbarui');if(u.id===CL.me.id)CL.me.name=$('etName').value.trim();loadTeam()}catch(x){toast(x.message)}}});
 async function bootCloud(){authShow('<p class="authp">Memuat…</p>');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
