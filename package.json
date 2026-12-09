@@ -1,0 +1,8 @@
+{
+  "name": "wmk-planner",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}
