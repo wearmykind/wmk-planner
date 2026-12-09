@@ -573,7 +573,7 @@ const fmt=s=>s?pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const TODAY=ymd(new Date());
-const vids={m:new Map(),get(id){return this.m.get(id)||(S.items||[]).find(x=>x.id===id)?.video||''},set(id,v){this.m.set(id,v)}};
+const vids={m:new Map(),get(id){return this.m.get(id)||(S.items||[]).find(x=>x.id===id)?.video||(S.stories||[]).find(x=>x.id===id)?.video||''},set(id,v){this.m.set(id,v)}};
 
 function seed(){
   const t=new Date();const y=t.getFullYear(),m=t.getMonth();
@@ -611,7 +611,7 @@ function slides(it){const s=srcs(it);return s.length||pages(it.page).length}
 function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h}
 function bg(h){return 'background:var(--hov);color:var(--mut)'}
 function ph(it,label){const h=hue(it.id);return `<div class="ph" style="${bg(h)}">${esc(label||it.name)}</div>`}
-function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const s0=srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline autoplay preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video><span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
+function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const s0=it.poster?{src:it.poster}:srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline autoplay preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video><span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const h=t.dataset.h;const d=document.createElement('div');d.className='ph';d.style.cssText=bg(+h);d.textContent=t.dataset.fb;t.replaceWith(d)}},true);
 
 function list(){return applyFS(list0(),'feed')}
@@ -663,7 +663,7 @@ grid.addEventListener('click',e=>{if(V.plan)return;const t=e.target.closest('.ti
 grid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter'&&!V.plan)openPeek(t.dataset.id)});
 /* video di grid: putar otomatis saat terlihat, berhenti saat keluar layar */
 const VIO=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&S.gopt.autoplay!==false)v.play().catch(()=>{});else v.pause()}),{threshold:.25});
-function watchVids(root){(root||document).querySelectorAll('video[data-vfb]').forEach(v=>{if(v._w)return;v._w=1;if(S.gopt.autoplay===false)v.removeAttribute('autoplay');VIO.observe(v);v.addEventListener('error',()=>{const f=v.dataset.vfb;const t=v.closest('.tile,.gc,.car,div');if(f){const im=document.createElement('img');im.src=f;im.alt='';v.replaceWith(im)}else{const d=document.createElement('div');d.className='vfail';d.textContent='Video tidak bisa diputar di browser ini';v.replaceWith(d)}},{once:true})})}
+function watchVids(root){(root||document).querySelectorAll('video[data-vfb]').forEach(v=>{if(v._w)return;v._w=1;if(S.gopt.autoplay===false)v.removeAttribute('autoplay');VIO.observe(v);v.addEventListener('loadedmetadata',()=>{if(!v.videoWidth)v.dispatchEvent(new Event('error'))},{once:true});v.addEventListener('error',()=>{const f=v.dataset.vfb;const t=v.closest('.tile,.gc,.car,div');if(f){const im=document.createElement('img');im.src=f;im.alt='';v.replaceWith(im)}else{const d=document.createElement('div');d.className='vfail';d.textContent='Video tidak bisa diputar di browser ini';v.replaceWith(d)}},{once:true})})}
 new MutationObserver(()=>watchVids()).observe(document.body,{childList:true,subtree:true});
 grid.addEventListener('mouseover',e=>{const v=e.target.closest('.tile')?.querySelector('video');if(v)v.play().catch(()=>{})});
 grid.addEventListener('mouseout',e=>{const v=e.target.closest('.tile')?.querySelector('video');if(v&&!e.relatedTarget?.closest?.('.tile'))v.pause()});
@@ -1051,7 +1051,7 @@ const TPL={post:{name:'Single Post',type:'Post',body:[['h2','Konsep visual'],['p
 function addFromTpl(k){addItem('');const it=S.items[S.items.length-1];applyTpl(it,k)}
 
 function renderLight(){clearTimeout(renderLight.t);renderLight.t=setTimeout(()=>{$('view').innerHTML={cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](list());renderGrid();if(V.page==='story')renderStoryDB()},300)}
-async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f)}catch(e){toast(e.message)}}continue}it.imgs.push(await shrink(f))}save();render()}
+async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await shrink(f))}save();render()}
 function shrink(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1080/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)})}
 
 /* ---------- toast + undo ---------- */
@@ -1825,10 +1825,11 @@ async function openAcct(){const d=$('acctDlg');const th=document.documentElement
   ${isOwner()?`<section><h4>Tambah anggota tim</h4><div class="acform"><label>Nama<input id="tmName" placeholder="mis. Sajiya"></label><label>Username atau email<input id="tmId" placeholder="mis. sajiya" autocomplete="off"></label><label>Password<input id="tmPw" type="password" placeholder="min. 6 karakter" autocomplete="new-password"></label><button id="tmAdd" class="authb">Tambah anggota</button></div>
   <p class="achint">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p></section>
   <section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
+  <section><h4>Video untuk Windows</h4><div class="acme"><div><b>Ubah video .mov jadi MP4</b><small id="cvSt">${(()=>{const n=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video)).length;return n?n+' video .mov belum bisa diputar di Chrome Windows.':'Semua video sudah MP4.'})()}</small></div><button class="acbtn" id="cvGo">Ubah</button></div></section>
   <section><h4>Daftar akun</h4><div id="tmList" class="tml"><p class="achint">Memuat…</p></div></section>`:''}</div>`;
   if(!d.open)d.showModal();$('acX').onclick=()=>d.close();$('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
   d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}d.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))});
-  if(isOwner()){$('npGo').onclick=e=>notionPhotos(e.currentTarget);$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
+  if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget);$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
       const b=$('tmAdd');b.disabled=true;b.textContent='Menambahkan…';try{await teamApi({action:'create',name,email:normId(id),password:pw});toast(name+' ditambahkan');['tmName','tmId','tmPw'].forEach(k=>$(k).value='');loadTeam()}catch(e){toast(e.message)}b.disabled=false;b.textContent='Tambah anggota'};loadTeam()}}
 async function loadTeam(){const box=$('tmList');try{const {users}=await teamApi({action:'list'});CL.team=users;
   box.innerHTML=users.map(u=>`<div class="tmr"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':'Tim'}</span><button class="acbtn sm" data-tmed="${u.id}">Edit</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.textContent=e.message}}
@@ -1854,10 +1855,14 @@ async function notionPhotos(btn){const st=$('npSt');btn.disabled=true;let got=0,
       const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');scanned+=o.scanned;fail+=(o.failed||[]).length;cursor=o.next;
       for(const pg of o.pages){const it=(source==='feed'?S.items:S.stories).find(x=>x.id===pg.id);if(!it)continue;const all=Object.values(pg.files).flat();
         const imgs=(pg.files.Upload||pg.files.Media||[]).filter(f=>!f.video).map(f=>f.url);it.imgs=it.imgs||[];imgs.forEach(u=>{if(!it.imgs.includes(u))it.imgs.push(u)});
-        const v=all.find(f=>f.video);if(v)it.video=v.url;const c=(pg.files.Cover||[]).find(f=>!f.video);if(c)it.cover=c.url;got++}
+        const v=all.find(f=>f.video);if(v&&it.videoOrig!==v.url&&it.video!==v.url)it.video=v.url;const c=(pg.files.Cover||[]).find(f=>!f.video);if(c)it.cover=c.url;got++}
       save();render();}while(cursor)}
     st.textContent=`Selesai: ${got} post/story dapat foto dari Notion${fail?`, ${fail} file gagal`:''}.`}
   catch(e){st.textContent='Berhenti: '+e.message}btn.disabled=false}
+async function convertOne(it){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/convert-video',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({url:it.video})});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');it.videoOrig=it.video;it.video=o.video;it.poster=o.poster;vids.m.delete(it.id)}
+async function convertAll(btn){const st=$('cvSt');const list=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video));if(!list.length){st.textContent='Semua video sudah MP4.';return}
+  btn.disabled=true;let ok=0,fail=[];for(const [i,it] of list.entries()){st.textContent=`Mengubah video ${i+1} dari ${list.length}… (${textOf(it.name)||'tanpa judul'})`;try{await convertOne(it);ok++;save();render()}catch(e){fail.push((textOf(it.name)||'tanpa judul')+': '+e.message)}}
+  st.textContent=`Selesai: ${ok} video sudah bisa diputar di Windows.${fail.length?' Gagal: '+fail.join('; '):''}`;btn.disabled=false}
 async function bootCloud(){authShow('<p class="authp">Memuat…</p>');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
   catch(e){return authShow(`<div class="autherr">${esc(e.message)}. Periksa koneksi lalu muat ulang.</div>`)}
