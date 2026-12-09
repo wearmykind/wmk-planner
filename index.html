@@ -1823,11 +1823,11 @@ const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
 async function openAcct(){const d=$('acctDlg');const th=document.documentElement.dataset.theme||'light';
   d.innerHTML=`<div class="ach"><b>Akun & tim</b><button class="acx" id="acX" aria-label="Tutup">×</button></div><div class="acb">
   <section><h4>Akun saya</h4><div class="acme"><span class="acav">${ini(CL.me.name)}</span><div><b>${esc(CL.me.name)}</b><small>${esc(showId(CL.me.email))} · ${isOwner()?'Owner':'Tim'}</small></div><button class="acbtn" id="acOut">Keluar</button></div></section>
+<section><h4>Canva</h4><div class="acme"><div><b>Akun Canva kamu</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint" id="cnAll"></p><p class="achint">Setiap orang bisa menghubungkan akun Canva sendiri. Saat sinkron, aplikasi memakai akun Canva yang bisa membuka desain tersebut, lalu mengambil halaman sesuai kolom Canva Page.</p></section>
   <section><h4>Tampilan</h4><div class="seg" role="radiogroup" aria-label="Tampilan">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div></section>
   ${isOwner()?`<section><h4>Tambah anggota tim</h4><div class="acform"><label>Nama<input id="tmName" placeholder="mis. Sajiya"></label><label>Username atau email<input id="tmId" placeholder="mis. sajiya" autocomplete="off"></label><label>Password<input id="tmPw" type="password" placeholder="min. 6 karakter" autocomplete="new-password"></label><button id="tmAdd" class="authb">Tambah anggota</button></div>
   <p class="achint">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p></section>
   <section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
-  <section><h4>Canva</h4><div class="acme"><div><b>Integrasi Canva</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint">Sinkron mengambil halaman sesuai kolom Canva Page, lalu menampilkannya di grid dan story. Kalau desain diedit di Canva, klik Sinkron lagi.</p></section>
   <section><h4>Video untuk Windows</h4><div class="acme"><div><b>Ubah video .mov jadi MP4</b><small id="cvSt">${(()=>{const n=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video)).length;return n?n+' video .mov belum bisa diputar di Chrome Windows.':'Semua video sudah MP4.'})()}</small></div><button class="acbtn" id="cvGo">Ubah</button></div></section>
   <section><h4>Daftar akun</h4><div id="tmList" class="tml"><p class="achint">Memuat…</p></div></section>`:''}</div>`;
   if(!d.open)d.showModal();$('acX').onclick=()=>d.close();$('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
@@ -1875,20 +1875,21 @@ function canvaSaved(it){const x=canvaOf(it);return x&&it.canvaImgs&&it.canvaImgs
 async function canvaReturn(){const q=new URLSearchParams(location.search);if(!q.get('code')||!q.get('state'))return;history.replaceState(null,'',location.pathname);
   if(q.get('error')){toast('Menghubungkan Canva dibatalkan');return}
   try{const o=await canvaApi({action:'exchange',code:q.get('code'),state:q.get('state')});toast('Canva terhubung'+(o.name?' sebagai '+o.name:''));openAcct()}catch(e){toast(e.message)}}
-async function canvaStatus(){const box=$('cnSt'),btns=$('cnBtns');if(!box)return;try{const o=await canvaApi({action:'status'});
+async function canvaStatus(){const box=$('cnSt'),btns=$('cnBtns'),allEl=$('cnAll');if(!box)return;try{const o=await canvaApi({action:'status'});
   if(!o.ready){box.textContent='Belum siap: '+o.missing.join(', ')+' belum diisi di Vercel.';btns.innerHTML='';return}
   if(o.error){box.textContent=o.error;btns.innerHTML='';return}
-  const n=[...(S.items||[]),...(S.stories||[])].filter(x=>canvaOf(x)).length;
-  box.textContent=o.connected?`Terhubung${o.name?' sebagai '+o.name:''} · ${n} post/story punya link Canva.`:'Belum terhubung ke akun Canva.';
-  btns.innerHTML=o.connected?'<button class="acbtn" id="cnSync">Sinkron sekarang</button><button class="acbtn sm danger" id="cnOff">Putuskan</button>':'<button class="authb" id="cnOn">Hubungkan Canva</button>';
+  const n=[...(S.items||[]),...(S.stories||[])].filter(x=>canvaOf(x)).length,acc=o.accounts||[];
+  box.textContent=o.connected?`Terhubung${o.name?' sebagai '+o.name:''}.`:'Belum terhubung.';
+  allEl.textContent=acc.length?`Akun Canva terhubung di tim: ${acc.map(a=>a.name+(a.me?' (kamu)':'')).join(', ')} · ${n} post/story punya link Canva.`:'';
+  btns.innerHTML=(acc.length?'<button class="acbtn" id="cnSync">Sinkron sekarang</button>':'')+(o.connected?'<button class="acbtn sm danger" id="cnOff">Putuskan</button>':'<button class="authb" id="cnOn">Hubungkan Canva</button>');
   $('cnOn')&&($('cnOn').onclick=async()=>{try{const o=await canvaApi({action:'start',redirect:CANVA_REDIRECT()});location.href=o.url}catch(e){toast(e.message)}});
-  $('cnOff')&&($('cnOff').onclick=async()=>{if(!confirm('Putuskan koneksi Canva? Gambar yang sudah tersinkron tetap ada.'))return;await canvaApi({action:'disconnect'}).catch(e=>toast(e.message));canvaStatus()});
+  $('cnOff')&&($('cnOff').onclick=async()=>{if(!confirm('Putuskan akun Canva kamu dari aplikasi? Gambar yang sudah tersinkron tetap ada.'))return;await canvaApi({action:'disconnect'}).catch(e=>toast(e.message));canvaStatus()});
   $('cnSync')&&($('cnSync').onclick=e=>canvaSync(e.currentTarget))}catch(e){box.textContent=e.message;btns.innerHTML=''}}
 async function canvaSync(btn,only){const st=$('cnSt');const all=(only?[only]:[...(S.items||[]),...(S.stories||[])]).map(it=>({it,x:canvaOf(it)})).filter(o=>o.x);
   if(!all.length){toast('Belum ada link Canva');return}if(btn)btn.disabled=true;const say=t=>{if(st)st.textContent=t;else toast(t)};
   const need={};all.forEach(({x})=>{(need[x.c.id]=need[x.c.id]||new Set());x.ps.forEach(n=>need[x.c.id].add(n))});
   const got={};let done=0,fail=[];const jobs=[];for(const d in need){const ps=[...need[d]].sort((a,b)=>a-b);for(let i=0;i<ps.length;i+=12)jobs.push([d,ps.slice(i,i+12)])}
-  for(const [d,ps] of jobs){say(`Mengambil dari Canva… ${done}/${jobs.length} (${ps.length} halaman)`);try{const o=await canvaApi({action:'export',design:d,pages:ps});Object.assign(got[d]=got[d]||{},o.pages)}catch(e){fail.push(e.message)}done++}
+  for(const [d,ps] of jobs){say(`Mengambil dari Canva… ${done}/${jobs.length} (${ps.length} halaman)`);try{const o=await canvaApi({action:'export',design:d,pages:ps,prefer:(S.canvaVia||{})[d]});Object.assign(got[d]=got[d]||{},o.pages);if(o.via)(S.canvaVia=S.canvaVia||{})[d]=o.via}catch(e){fail.push(e.message)}done++}
   let n=0;all.forEach(({it,x})=>{const u=x.ps.map(p=>(got[x.c.id]||{})[p]);if(u.every(Boolean)){it.canvaImgs={k:x.key,u,at:Date.now()};n++}});
   save();render();if(typeof renderStoryDB==='function'&&V.page==='story')renderStoryDB();
   say(`Selesai: ${n} post/story diperbarui dari Canva.${fail.length?' Gagal: '+[...new Set(fail)].join('; '):''}`);if(btn)btn.disabled=false}
