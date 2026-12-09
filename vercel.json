@@ -1,10 +1,35 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/img/:path*", "destination": "https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev/:path*" }
+    {
+      "source": "/img/:path*",
+      "destination": "https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev/:path*"
+    }
   ],
   "headers": [
-    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/img/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, s-maxage=31536000, immutable" }] }
-  ]
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/img/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, s-maxage=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/convert-video.js": {
+      "maxDuration": 60,
+      "includeFiles": "node_modules/ffmpeg-static/**"
+    }
+  }
 }
