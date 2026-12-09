@@ -66,6 +66,7 @@ input,select,textarea{background:transparent;border:1px solid var(--line);border
 .tmr.editing{display:block;background:light-dark(#fbfbfa,#202020)}.role{font-size:12px;border-radius:4px;padding:2px 8px;background:var(--hov);color:var(--mut)}.role.owner{background:var(--cream);color:var(--ink)}
 @media(max-width:600px){.acform{grid-template-columns:1fr}.tmr{flex-wrap:wrap}}
 @media(max-width:600px){#syncSt{display:none}}
+.tile{position:relative}.vbadge{position:absolute;top:6px;right:6px;width:22px;height:22px;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.vbadge svg{width:18px;height:18px;fill:#fff}.vfail{display:grid;place-items:center;height:100%;font-size:11px;color:var(--mut);text-align:center;padding:8px;background:var(--hov)}
 </style>
 </head>
 <body>
@@ -610,7 +611,7 @@ function slides(it){const s=srcs(it);return s.length||pages(it.page).length}
 function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h}
 function bg(h){return 'background:var(--hov);color:var(--mut)'}
 function ph(it,label){const h=hue(it.id);return `<div class="ph" style="${bg(h)}">${esc(label||it.name)}</div>`}
-function media(it,i=0){const v=vids.get(it.id);if(v&&i===0)return `<video src="${v}" muted loop playsinline></video>`;const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
+function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const s0=srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline autoplay preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video><span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const h=t.dataset.h;const d=document.createElement('div');d.className='ph';d.style.cssText=bg(+h);d.textContent=t.dataset.fb;t.replaceWith(d)}},true);
 
 function list(){return applyFS(list0(),'feed')}
@@ -642,7 +643,7 @@ $('gRefresh').addEventListener('click',()=>{render();toast('Grid diperbarui')});
 $('gPlan').addEventListener('click',()=>{if(V.plan){V.plan=null;V.planDirty=false}else{V.plan=S.items.filter(x=>x.date).sort(byDate).map(x=>x.id);V.planDirty=false}renderGrid()});
 $('gCancel').addEventListener('click',()=>{V.plan=null;V.planDirty=false;renderGrid()});
 $('gSave').addEventListener('click',()=>{const its=V.plan.map(get).filter(Boolean);const ds=its.map(x=>x.date).sort().reverse();its.forEach((x,i)=>x.date=ds[i]);V.plan=null;V.planDirty=false;save();render();toast('Urutan grid disimpan. Tanggal sudah diperbarui.')});
-function renderGmenu(){const o=S.gopt;$('gmenu').innerHTML=`<label class="sw"><span>Tampilkan tanggal</span><input type="checkbox" data-go2="dates"${o.dates?' checked':''}></label><label class="sw"><span>Sembunyikan "no image yet"</span><input type="checkbox" data-go2="hideEmpty"${o.hideEmpty?' checked':''}></label><label class="sw"><span>Tampilkan profil & highlights</span><input type="checkbox" data-go2="profile"${o.profile?' checked':''}></label><hr><label for="gUser">Username IG</label><input id="gUser" value="${esc(S.igUser||'wearmykind')}">`}
+function renderGmenu(){const o=S.gopt;$('gmenu').innerHTML=`<label class="sw"><span>Tampilkan tanggal</span><input type="checkbox" data-go2="dates"${o.dates?' checked':''}></label><label class="sw"><span>Sembunyikan "no image yet"</span><input type="checkbox" data-go2="hideEmpty"${o.hideEmpty?' checked':''}></label><label class="sw"><span>Putar video otomatis</span><input type="checkbox" data-go2="autoplay"${o.autoplay!==false?' checked':''}></label><label class="sw"><span>Tampilkan profil & highlights</span><input type="checkbox" data-go2="profile"${o.profile?' checked':''}></label><hr><label for="gUser">Username IG</label><input id="gUser" value="${esc(S.igUser||'wearmykind')}">`}
 function renderGsmenu(){$('gsmenu').innerHTML=`<h4>Tampilkan status</h4>${STATUS.map(s=>`<label class="sw"><span><span class="pill ${pc('status',s)}">${s}</span></span><input type="checkbox" data-gs="${s}"${S.gsrc[s]!==false?' checked':''}></label>`).join('')}<hr><button id="gsAll">Tampilkan semua</button>`}
 $('gMore').addEventListener('click',()=>{renderGmenu();openPop('gmenu')});
 $('gSrc').addEventListener('click',()=>{renderGsmenu();openPop('gsmenu')});
@@ -660,6 +661,10 @@ grid.addEventListener('dragover',e=>{if(!V.plan)return;const t=e.target.closest(
 grid.addEventListener('drop',e=>{e.preventDefault();if(!V.plan)return;const t=e.target.closest('.tile');if(!t||!dragId||t.dataset.id===dragId)return;const a=V.plan.indexOf(dragId),b=V.plan.indexOf(t.dataset.id);[V.plan[a],V.plan[b]]=[V.plan[b],V.plan[a]];V.planDirty=true;dragId=null;renderGrid()});
 grid.addEventListener('click',e=>{if(V.plan)return;const t=e.target.closest('.tile');if(t)openPeek(t.dataset.id)});
 grid.addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&e.key==='Enter'&&!V.plan)openPeek(t.dataset.id)});
+/* video di grid: putar otomatis saat terlihat, berhenti saat keluar layar */
+const VIO=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&S.gopt.autoplay!==false)v.play().catch(()=>{});else v.pause()}),{threshold:.25});
+function watchVids(root){(root||document).querySelectorAll('video[data-vfb]').forEach(v=>{if(v._w)return;v._w=1;if(S.gopt.autoplay===false)v.removeAttribute('autoplay');VIO.observe(v);v.addEventListener('error',()=>{const f=v.dataset.vfb;const t=v.closest('.tile,.gc,.car,div');if(f){const im=document.createElement('img');im.src=f;im.alt='';v.replaceWith(im)}else{const d=document.createElement('div');d.className='vfail';d.textContent='Video tidak bisa diputar di browser ini';v.replaceWith(d)}},{once:true})})}
+new MutationObserver(()=>watchVids()).observe(document.body,{childList:true,subtree:true});
 grid.addEventListener('mouseover',e=>{const v=e.target.closest('.tile')?.querySelector('video');if(v)v.play().catch(()=>{})});
 grid.addEventListener('mouseout',e=>{const v=e.target.closest('.tile')?.querySelector('video');if(v&&!e.relatedTarget?.closest?.('.tile'))v.pause()});
 
