@@ -603,7 +603,7 @@ $('desc').addEventListener('input',e=>{S.desc=e.target.innerHTML;save()});
 function canva(url){const m=String(url||'').match(/canva\.com\/design\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)/);return m?{id:m[1],tok:m[2]}:null}
 function pages(s){const out=[];(String(s||'1').match(/\d+\s*(?:[-–]\s*\d+)?/g)||[]).forEach(p=>{const r=p.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+))?$/);if(!r)return;const a=+r[1],b=r[2]?+r[2]:a;for(let i=Math.min(a,b);i<=Math.max(a,b)&&out.length<20;i++)out.push(i)});return out.length?out:[1]}
 function srcs(it){
-  if(it.source==='canva'){const c=canva(it.canva);if(c)return pages(it.page).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`}))}
+  if(it.source==='canva'){const sv=canvaSaved(it);if(sv)return sv.map((u,i)=>({src:u,fb:'Canva · hal '+pages(it.page)[i]}));const c=canva(it.canva);if(c)return pages(it.page).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`}))}
   if(it.source==='link'&&it.link)return[{src:it.link,fb:'Link eksternal'}];
   return (it.imgs||[]).map(s=>({src:s,fb:'Foto'}));
 }
@@ -1017,7 +1017,7 @@ function fillPeek(){
 }
 const pk=$('pk');
 pk.addEventListener('input',e=>{const it=cur();if(!it)return;if(e.target.id==='pName'){it.name=e.target.value;save();renderLight();return}const p=e.target.dataset.p;if(p&&e.target.tagName==='TEXTAREA'){it[p]=e.target.value;save()}});
-pk.addEventListener('change',e=>{const it=cur();if(!it)return;const p=e.target.dataset.p;if(p&&e.target.tagName!=='TEXTAREA'){it[p]=e.target.value;save();render()}if(e.target.id==='pFile')upload(it,e.target.files);if(e.target.id==='pCover'&&e.target.files[0])shrink(e.target.files[0]).then(u=>{it.cover=u;save();render()})});
+pk.addEventListener('change',e=>{const it=cur();if(!it)return;const p=e.target.dataset.p;if(p&&e.target.tagName!=='TEXTAREA'){it[p]=e.target.value;save();render()}if(e.target.id==='pFile')upload(it,e.target.files);if(e.target.id==='pCover'&&e.target.files[0])imgIn(e.target.files[0]).then(u=>{it.cover=u;save();render()})});
 pk.addEventListener('click',e=>{const id=e.target.closest('button')?.id||e.target.id;const it=cur();
   if(id==='pClose')closePeek();
   if(id==='pDel'){const arr=isH()?S.hl:(S.stories.includes(it)?S.stories:S.items);const i=arr.indexOf(it);arr.splice(i,1);toTrash(isH()?'hl':isStory(it)?'story':'item',it.name||'New page',it);last={it,i,arr};closePeek();save();render();toast(`"${it.name||'New page'}" dipindah ke Trash`,true)}
@@ -1051,8 +1051,10 @@ const TPL={post:{name:'Single Post',type:'Post',body:[['h2','Konsep visual'],['p
 function addFromTpl(k){addItem('');const it=S.items[S.items.length-1];applyTpl(it,k)}
 
 function renderLight(){clearTimeout(renderLight.t);renderLight.t=setTimeout(()=>{$('view').innerHTML={cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](list());renderGrid();if(V.page==='story')renderStoryDB()},300)}
-async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await shrink(f))}save();render()}
-function shrink(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1080/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)})}
+async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await imgIn(f))}save();render()}
+/* Foto: di versi online, file asli disimpan ke R2 tanpa dikompres (kualitas penuh). Hanya file > 4 MB atau format lain yang diperkecil dengan kualitas tinggi. */
+async function imgIn(f){if(CL.me){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<=4*1024*1024){try{return await cloudUp(f)}catch(e){toast(e.message)}}return shrink(f,2160,.92)}return shrink(f)}
+function shrink(f,max=1080,q=.82){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(f)})}
 
 /* ---------- toast + undo ---------- */
 let last=null,tT;
@@ -1189,7 +1191,7 @@ if(!Array.isArray(S.stories)){const t=new Date();const mon=new Date(t.getFullYea
    [9,['Seasonal & Lifestyle','Engagement & Interaction'],'For Your Kind','']];
   S.stories=R.map(([n,p,name,brief])=>({id:uid(),kind:'story',date:d(n),pillars:p,name,brief,canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true}))}
 function sPages(it){if(String(it.page||'').trim())return pages(it.page);const m=[...String(it.brief||'').matchAll(/slide\s*(\d+)/gi)].map(x=>+x[1]);return m.length?Array.from({length:Math.min(Math.max(...m),20)},(_,i)=>i+1):[1]}
-function sSrcs(it){const c=canva(it.canva);if(c)return sPages(it).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`,n}));return (it.imgs||[]).map((s,i)=>({src:s,fb:'Foto',n:i+1}))}
+function sSrcs(it){const sv=canvaSaved(it);if(sv){const ps=sPages(it);return sv.map((u,i)=>({src:u,fb:'Canva · hal '+ps[i],n:ps[i]}))}const c=canva(it.canva);if(c)return sPages(it).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`,n}));return (it.imgs||[]).map((s,i)=>({src:s,fb:'Foto',n:i+1}))}
 const isStory=it=>it&&it.kind==='story';
 const SV=[['cal','Calendar'],['table','IG Stories'],['board','Pillar Board'],['gallery','Gallery'],['list','List'],['timeline','Timeline']];
 function sp(){return getP('story')}
@@ -1399,7 +1401,7 @@ DV.addEventListener('drop',e=>{e.preventDefault();DV.querySelectorAll('.over').f
 DV.addEventListener('dragend',()=>{dDrag=null});
 $('dprev').addEventListener('click',async e=>{if(e.target.id==='dPX'||e.target===$('dprev'))$('dprev').close();if(e.target.id==='dDl'){const f=S.drive.files.find(x=>x.id===V.prev);const b=f&&await idbGet(f.id).catch(()=>null);if(b)dlSave(f.name,b);else toast('File tidak ditemukan')}});
 $('dprev').addEventListener('change',async e=>{if(e.target.id!=='dUse'||!e.target.value)return;const f=S.drive.files.find(x=>x.id===V.prev);const it=get(e.target.value);if(!f||!it)return;const b=await idbGet(f.id).catch(()=>null);if(!b){toast('File tidak bisa dibaca');return}
-  const u=await shrink(b);it.imgs=(it.imgs||[]).concat(u);if(!isStory(it))it.source='upload';save();render();rerenderStory();toast(`Ditambahkan ke "${it.name||'New page'}"`);e.target.value=''});
+  const u=await imgIn(b);it.imgs=(it.imgs||[]).concat(u);if(!isStory(it))it.source='upload';save();render();rerenderStory();toast(`Ditambahkan ke "${it.name||'New page'}"`);e.target.value=''});
 
 /* ================= ICON & COVER ================= */
 const EMO='📄 📝 📌 📅 🗓️ 📸 🎬 🎨 👗 👚 👖 🧥 👜 👠 💄 ✨ 🌿 🌸 ☕ 🛍️ 💡 🔥 ⭐ ✅ 📦 📊 📈 💬 📣 🎯 🧵 🏷️ 💰 🗂️ 📁 🖼️ 🎥 📷 🌙 ☀️ 🤍 🖤 🤎 🎀 🪞 🛒 📍 🏠 🧺 🌼 🍂 🧶'.split(' ');
@@ -1784,7 +1786,7 @@ async function afterLogin(sess){const {data:prof}=await CL.sb.from('profiles').s
   if(!prof){await CL.sb.auth.signOut();return renderLogin('Akun ini belum terdaftar. Hubungi Kim.')}
   CL.me={...prof,email:sess.user.email};authShow('<p class="authp">Memuat workspace…</p>');
   try{await cloudLoad()}catch(e){return authShow(`<div class="autherr">Gagal memuat data: ${esc(e.message)}</div><button class="authb" onclick="location.reload()">Coba lagi</button>`)}
-  applySeed();rehydrate();renderSB();HIST.last=JSON.stringify(S);authHide();acctBtn();cloudPush();cloudLive()}
+  applySeed();rehydrate();renderSB();HIST.last=JSON.stringify(S);authHide();acctBtn();cloudPush();cloudLive();canvaReturn()}
 const TBL={feed_items:'items',stories:'stories',pages:'pages'};
 const wsOf=()=>{const o={};for(const k in S)if(!['items','stories','pages'].includes(k))o[k]=S[k];return o};
 const rowKey=(x,i)=>JSON.stringify(x)+'|'+i;
@@ -1825,11 +1827,12 @@ async function openAcct(){const d=$('acctDlg');const th=document.documentElement
   ${isOwner()?`<section><h4>Tambah anggota tim</h4><div class="acform"><label>Nama<input id="tmName" placeholder="mis. Sajiya"></label><label>Username atau email<input id="tmId" placeholder="mis. sajiya" autocomplete="off"></label><label>Password<input id="tmPw" type="password" placeholder="min. 6 karakter" autocomplete="new-password"></label><button id="tmAdd" class="authb">Tambah anggota</button></div>
   <p class="achint">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p></section>
   <section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
+  <section><h4>Canva</h4><div class="acme"><div><b>Integrasi Canva</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint">Sinkron mengambil halaman sesuai kolom Canva Page, lalu menampilkannya di grid dan story. Kalau desain diedit di Canva, klik Sinkron lagi.</p></section>
   <section><h4>Video untuk Windows</h4><div class="acme"><div><b>Ubah video .mov jadi MP4</b><small id="cvSt">${(()=>{const n=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video)).length;return n?n+' video .mov belum bisa diputar di Chrome Windows.':'Semua video sudah MP4.'})()}</small></div><button class="acbtn" id="cvGo">Ubah</button></div></section>
   <section><h4>Daftar akun</h4><div id="tmList" class="tml"><p class="achint">Memuat…</p></div></section>`:''}</div>`;
   if(!d.open)d.showModal();$('acX').onclick=()=>d.close();$('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
   d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}d.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))});
-  if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget);$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
+  canvaStatus();if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget);$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
       const b=$('tmAdd');b.disabled=true;b.textContent='Menambahkan…';try{await teamApi({action:'create',name,email:normId(id),password:pw});toast(name+' ditambahkan');['tmName','tmId','tmPw'].forEach(k=>$(k).value='');loadTeam()}catch(e){toast(e.message)}b.disabled=false;b.textContent='Tambah anggota'};loadTeam()}}
 async function loadTeam(){const box=$('tmList');try{const {users}=await teamApi({action:'list'});CL.team=users;
   box.innerHTML=users.map(u=>`<div class="tmr"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':'Tim'}</span><button class="acbtn sm" data-tmed="${u.id}">Edit</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.textContent=e.message}}
@@ -1859,10 +1862,36 @@ async function notionPhotos(btn){const st=$('npSt');btn.disabled=true;let got=0,
       save();render();}while(cursor)}
     st.textContent=`Selesai: ${got} post/story dapat foto dari Notion${fail?`, ${fail} file gagal`:''}.`}
   catch(e){st.textContent='Berhenti: '+e.message}btn.disabled=false}
-async function convertOne(it){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/convert-video',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({url:it.video})});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');it.videoOrig=it.video;it.video=o.video;it.poster=o.poster;vids.m.delete(it.id)}
-async function convertAll(btn){const st=$('cvSt');const list=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video));if(!list.length){st.textContent='Semua video sudah MP4.';return}
+async function convertOne(it){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/convert-video',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({url:it.videoOrig||it.video})});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');it.videoOrig=it.videoOrig||it.video;it.video=o.video;it.poster=o.poster;vids.m.delete(it.id)}
+async function convertAll(btn){const st=$('cvSt');const needs=x=>x.video&&(/\.mov$/i.test(x.video)||(x.videoOrig&&!x.video.includes('/conv2/')));const list=[...(S.items||[]),...(S.stories||[])].filter(needs);if(!list.length){st.textContent='Semua video sudah MP4.';return}
   btn.disabled=true;let ok=0,fail=[];for(const [i,it] of list.entries()){st.textContent=`Mengubah video ${i+1} dari ${list.length}… (${textOf(it.name)||'tanpa judul'})`;try{await convertOne(it);ok++;save();render()}catch(e){fail.push((textOf(it.name)||'tanpa judul')+': '+e.message)}}
   st.textContent=`Selesai: ${ok} video sudah bisa diputar di Windows.${fail.length?' Gagal: '+fail.join('; '):''}`;btn.disabled=false}
+/* ---------- Integrasi Canva (Connect API lewat /api/canva) ---------- */
+async function canvaApi(payload){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/canva',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(payload)});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal menghubungi Canva');return o}
+const CANVA_REDIRECT=()=>location.origin+'/';
+const cKey=(c,ps)=>c.id+'|'+ps.join(',');
+function canvaOf(it){const c=canva(it.canva);if(!c)return null;const ps=it.kind==='story'?sPages(it):pages(it.page);return {c,ps,key:cKey(c,ps)}}
+function canvaSaved(it){const x=canvaOf(it);return x&&it.canvaImgs&&it.canvaImgs.k===x.key&&it.canvaImgs.u.every(Boolean)?it.canvaImgs.u:null}
+async function canvaReturn(){const q=new URLSearchParams(location.search);if(!q.get('code')||!q.get('state'))return;history.replaceState(null,'',location.pathname);
+  if(q.get('error')){toast('Menghubungkan Canva dibatalkan');return}
+  try{const o=await canvaApi({action:'exchange',code:q.get('code'),state:q.get('state')});toast('Canva terhubung'+(o.name?' sebagai '+o.name:''));openAcct()}catch(e){toast(e.message)}}
+async function canvaStatus(){const box=$('cnSt'),btns=$('cnBtns');if(!box)return;try{const o=await canvaApi({action:'status'});
+  if(!o.ready){box.textContent='Belum siap: '+o.missing.join(', ')+' belum diisi di Vercel.';btns.innerHTML='';return}
+  if(o.error){box.textContent=o.error;btns.innerHTML='';return}
+  const n=[...(S.items||[]),...(S.stories||[])].filter(x=>canvaOf(x)).length;
+  box.textContent=o.connected?`Terhubung${o.name?' sebagai '+o.name:''} · ${n} post/story punya link Canva.`:'Belum terhubung ke akun Canva.';
+  btns.innerHTML=o.connected?'<button class="acbtn" id="cnSync">Sinkron sekarang</button><button class="acbtn sm danger" id="cnOff">Putuskan</button>':'<button class="authb" id="cnOn">Hubungkan Canva</button>';
+  $('cnOn')&&($('cnOn').onclick=async()=>{try{const o=await canvaApi({action:'start',redirect:CANVA_REDIRECT()});location.href=o.url}catch(e){toast(e.message)}});
+  $('cnOff')&&($('cnOff').onclick=async()=>{if(!confirm('Putuskan koneksi Canva? Gambar yang sudah tersinkron tetap ada.'))return;await canvaApi({action:'disconnect'}).catch(e=>toast(e.message));canvaStatus()});
+  $('cnSync')&&($('cnSync').onclick=e=>canvaSync(e.currentTarget))}catch(e){box.textContent=e.message;btns.innerHTML=''}}
+async function canvaSync(btn,only){const st=$('cnSt');const all=(only?[only]:[...(S.items||[]),...(S.stories||[])]).map(it=>({it,x:canvaOf(it)})).filter(o=>o.x);
+  if(!all.length){toast('Belum ada link Canva');return}if(btn)btn.disabled=true;const say=t=>{if(st)st.textContent=t;else toast(t)};
+  const need={};all.forEach(({x})=>{(need[x.c.id]=need[x.c.id]||new Set());x.ps.forEach(n=>need[x.c.id].add(n))});
+  const got={};let done=0,fail=[];const jobs=[];for(const d in need){const ps=[...need[d]].sort((a,b)=>a-b);for(let i=0;i<ps.length;i+=12)jobs.push([d,ps.slice(i,i+12)])}
+  for(const [d,ps] of jobs){say(`Mengambil dari Canva… ${done}/${jobs.length} (${ps.length} halaman)`);try{const o=await canvaApi({action:'export',design:d,pages:ps});Object.assign(got[d]=got[d]||{},o.pages)}catch(e){fail.push(e.message)}done++}
+  let n=0;all.forEach(({it,x})=>{const u=x.ps.map(p=>(got[x.c.id]||{})[p]);if(u.every(Boolean)){it.canvaImgs={k:x.key,u,at:Date.now()};n++}});
+  save();render();if(typeof renderStoryDB==='function'&&V.page==='story')renderStoryDB();
+  say(`Selesai: ${n} post/story diperbarui dari Canva.${fail.length?' Gagal: '+[...new Set(fail)].join('; '):''}`);if(btn)btn.disabled=false}
 async function bootCloud(){authShow('<p class="authp">Memuat…</p>');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
   catch(e){return authShow(`<div class="autherr">${esc(e.message)}. Periksa koneksi lalu muat ulang.</div>`)}
