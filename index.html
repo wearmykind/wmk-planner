@@ -572,7 +572,7 @@ const fmt=s=>s?pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const TODAY=ymd(new Date());
-const vids=new Map();
+const vids={m:new Map(),get(id){return this.m.get(id)||(S.items||[]).find(x=>x.id===id)?.video||''},set(id,v){this.m.set(id,v)}};
 
 function seed(){
   const t=new Date();const y=t.getFullYear(),m=t.getMonth();
@@ -1046,7 +1046,7 @@ const TPL={post:{name:'Single Post',type:'Post',body:[['h2','Konsep visual'],['p
 function addFromTpl(k){addItem('');const it=S.items[S.items.length-1];applyTpl(it,k)}
 
 function renderLight(){clearTimeout(renderLight.t);renderLight.t=setTimeout(()=>{$('view').innerHTML={cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](list());renderGrid();if(V.page==='story')renderStoryDB()},300)}
-async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));continue}it.imgs.push(await shrink(f))}save();render()}
+async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f)}catch(e){toast(e.message)}}continue}it.imgs.push(await shrink(f))}save();render()}
 function shrink(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1080/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)})}
 
 /* ---------- toast + undo ---------- */
@@ -1315,12 +1315,12 @@ pk.addEventListener('click',e=>{const b=e.target.closest('[data-msel]');if(b)ope
 if(!S.drive)S.drive={folders:[{id:'f1',name:'Foto Produk',parent:null},{id:'f2',name:'Video Reels',parent:null},{id:'f3',name:'Dokumen & Brief',parent:null},{id:'f4',name:'Logo & Brand Kit',parent:null}],files:[]};
 const blobURL=new Map();let IDB=null;
 function idb(){return new Promise((res,rej)=>{if(IDB)return res(IDB);try{const r=indexedDB.open('wmk-drive',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files');if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};r.onsuccess=()=>{IDB=r.result;res(IDB)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
-async function idbPut(id,blob){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbPut(id,blob){if(CL.me)cloudFile(id,blob);const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function idbGet(id){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('files');const q=t.objectStore('files').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function kvPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function kvGet(k){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function idbDel(id){try{const db=await idb();db.transaction('files','readwrite').objectStore('files').delete(id)}catch(e){}}
-async function urlOf(f){if(blobURL.has(f.id))return blobURL.get(f.id);try{const b=await idbGet(f.id);if(b){const u=URL.createObjectURL(b);blobURL.set(f.id,u);return u}}catch(e){}return ''}
+async function urlOf(f){if(S.cloudFiles&&S.cloudFiles[f.id])return S.cloudFiles[f.id];if(blobURL.has(f.id))return blobURL.get(f.id);try{const b=await idbGet(f.id);if(b){const u=URL.createObjectURL(b);blobURL.set(f.id,u);return u}}catch(e){}return ''}
 const kindOf=f=>f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type==='application/pdf'?'pdf':/sheet|excel|csv/.test(f.type+f.name)?'sheet':/word|document|text|rtf/.test(f.type)||/\.(docx?|txt|md)$/i.test(f.name)?'doc':/presentation|powerpoint/.test(f.type)?'slide':'file';
 const KC={image:'#d44c47',video:'#d44c47',pdf:'#d44c47',doc:'#2b6bb0',sheet:'#448361',slide:'#cb912f',file:'#787774'};
 const KL={image:'Gambar',video:'Video',pdf:'PDF',doc:'Dokumen',sheet:'Spreadsheet',slide:'Presentasi',file:'File'};
@@ -1792,7 +1792,7 @@ async function cloudLoad(){const [ws]=(await CL.sb.from('workspace').select('dat
 function syncSt(t,cls){const e=$('syncSt');if(e){e.textContent=t;e.className=cls||''}}
 function cloudPush(){if(!CL.me)return;clearTimeout(CL.t);syncSt('Menyimpan…');CL.t=setTimeout(doPush,700)}
 async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;
-  try{for(const tb in TBL){const arr=S[TBL[tb]]||[],prev=CL.last[tb]||{},now={},up=[];arr.forEach((x,i)=>{const k=rowKey(x,i);now[x.id]=k;if(prev[x.id]!==k)up.push({id:x.id,data:x,pos:i,deleted:false})});
+  try{await liftImages();for(const tb in TBL){const arr=S[TBL[tb]]||[],prev=CL.last[tb]||{},now={},up=[];arr.forEach((x,i)=>{const k=rowKey(x,i);now[x.id]=k;if(prev[x.id]!==k)up.push({id:x.id,data:x,pos:i,deleted:false})});
       for(let i=0;i<up.length;i+=200){const {error}=await CL.sb.from(tb).upsert(up.slice(i,i+200));if(error)throw error}
       const del=Object.keys(prev).filter(id=>!(id in now));if(del.length){const {error}=await CL.sb.from(tb).update({deleted:true}).in('id',del);if(error)throw error}
       CL.last[tb]=now}
@@ -1819,10 +1819,11 @@ async function openAcct(){const d=$('acctDlg');const th=document.documentElement
   <section><h4>Tampilan</h4><div class="seg" role="radiogroup" aria-label="Tampilan">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div></section>
   ${isOwner()?`<section><h4>Tambah anggota tim</h4><div class="acform"><label>Nama<input id="tmName" placeholder="mis. Sajiya"></label><label>Username atau email<input id="tmId" placeholder="mis. sajiya" autocomplete="off"></label><label>Password<input id="tmPw" type="password" placeholder="min. 6 karakter" autocomplete="new-password"></label><button id="tmAdd" class="authb">Tambah anggota</button></div>
   <p class="achint">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p></section>
+  <section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
   <section><h4>Daftar akun</h4><div id="tmList" class="tml"><p class="achint">Memuat…</p></div></section>`:''}</div>`;
   if(!d.open)d.showModal();$('acX').onclick=()=>d.close();$('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
   d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}d.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))});
-  if(isOwner()){$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
+  if(isOwner()){$('npGo').onclick=e=>notionPhotos(e.currentTarget);$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
       const b=$('tmAdd');b.disabled=true;b.textContent='Menambahkan…';try{await teamApi({action:'create',name,email:normId(id),password:pw});toast(name+' ditambahkan');['tmName','tmId','tmPw'].forEach(k=>$(k).value='');loadTeam()}catch(e){toast(e.message)}b.disabled=false;b.textContent='Tambah anggota'};loadTeam()}}
 async function loadTeam(){const box=$('tmList');try{const {users}=await teamApi({action:'list'});CL.team=users;
   box.innerHTML=users.map(u=>`<div class="tmr"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':'Tim'}</span><button class="acbtn sm" data-tmed="${u.id}">Edit</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.textContent=e.message}}
@@ -1830,6 +1831,28 @@ document.addEventListener('click',async e=>{const ed=e.target.closest('[data-tme
   if(dl){if(!confirm(`Hapus akun "${u.name}"? Akun ini tidak bisa login lagi.`))return;try{await teamApi({action:'delete',targetId:u.id});toast(u.name+' dihapus');loadTeam()}catch(x){toast(x.message)}return}
   const row=ed.closest('.tmr');row.classList.add('editing');row.innerHTML=`<div class="acform"><label>Nama<input id="etName" value="${esc(u.name||'')}"></label><label>Username atau email<input id="etId" value="${esc(showId(u.email))}"></label><label>Password baru<input id="etPw" type="password" placeholder="kosongkan jika tetap" autocomplete="new-password"></label><div class="acact"><button class="acbtn" id="etNo">Batal</button><button class="authb" id="etOk">Simpan</button></div></div>`;$('etNo').onclick=loadTeam;
   $('etOk').onclick=async()=>{const pw=$('etPw').value;if(pw&&pw.length<6)return toast('Password minimal 6 karakter.');try{await teamApi({action:'update-member',targetId:u.id,name:$('etName').value.trim(),email:normId($('etId').value),password:pw||undefined});toast('Akun diperbarui');if(u.id===CL.me.id)CL.me.name=$('etName').value.trim();loadTeam()}catch(x){toast(x.message)}}});
+/* ---------- Foto & file ke Cloudflare R2 (lewat /api/upload) ---------- */
+const extOf=b=>{const t=(b.type||'').split('/')[1]||'';const m={jpeg:'jpg','quicktime':'mov','svg+xml':'svg','vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','msword':'doc','vnd.ms-excel':'xls','plain':'txt'};return (b.name&&b.name.includes('.')?b.name.split('.').pop():(m[t]||t||'bin')).toLowerCase()};
+async function cloudUp(blob){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const ext=extOf(blob);
+  if(blob.size<=4*1024*1024){const r=await fetch('/api/upload?ext='+encodeURIComponent(ext),{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':blob.type||'application/octet-stream'},body:blob});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Unggah gagal');return o.url}
+  const r=await fetch('/api/upload?action=presign&ext='+encodeURIComponent(ext),{method:'POST',headers:{Authorization:'Bearer '+tok}});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Unggah gagal');
+  const p=await fetch(o.uploadUrl,{method:'PUT',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob}).catch(()=>null);if(!p||!p.ok)throw new Error('File besar (>4 MB) belum bisa diunggah. Aktifkan CORS di bucket R2.');return o.url}
+const LIFT=new Map();
+async function liftImages(){const found=[];const walk=(o,k,p)=>{const v=o[k];if(typeof v==='string'){if(v.length>200&&v.startsWith('data:image/'))found.push([o,k])}else if(v&&typeof v==='object')for(const kk in v)walk(v,kk)};for(const k in S)walk(S,k);
+  if(!found.length)return;syncSt('Mengunggah foto…');let n=0;
+  for(const [o,k] of found){const d=o[k];try{let u=LIFT.get(d);if(!u){const b=await (await fetch(d)).blob();u=await cloudUp(b);LIFT.set(d,u)}if(o[k]===d){o[k]=u;n++}}catch(e){toast('Foto belum tersimpan ke R2: '+e.message);break}}
+  if(n){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}}
+async function cloudFile(id,blob){try{const u=await cloudUp(blob);(S.cloudFiles=S.cloudFiles||{})[id]=u;save()}catch(e){toast(e.message)}}
+async function notionPhotos(btn){const st=$('npSt');btn.disabled=true;let got=0,fail=0;
+  try{for(const source of ['feed','story']){let cursor=null,scanned=0;do{st.textContent=`Menyalin foto ${source==='feed'?'Feed':'Story'}… (${scanned} halaman dicek, ${got} post dapat foto)`;
+      const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/notion-photos',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({source,cursor})});
+      const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');scanned+=o.scanned;fail+=(o.failed||[]).length;cursor=o.next;
+      for(const pg of o.pages){const it=(source==='feed'?S.items:S.stories).find(x=>x.id===pg.id);if(!it)continue;const all=Object.values(pg.files).flat();
+        const imgs=(pg.files.Upload||pg.files.Media||[]).filter(f=>!f.video).map(f=>f.url);it.imgs=it.imgs||[];imgs.forEach(u=>{if(!it.imgs.includes(u))it.imgs.push(u)});
+        const v=all.find(f=>f.video);if(v)it.video=v.url;const c=(pg.files.Cover||[]).find(f=>!f.video);if(c)it.cover=c.url;got++}
+      save();render();}while(cursor)}
+    st.textContent=`Selesai: ${got} post/story dapat foto dari Notion${fail?`, ${fail} file gagal`:''}.`}
+  catch(e){st.textContent='Berhenti: '+e.message}btn.disabled=false}
 async function bootCloud(){authShow('<p class="authp">Memuat…</p>');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
   catch(e){return authShow(`<div class="autherr">${esc(e.message)}. Periksa koneksi lalu muat ulang.</div>`)}
