@@ -1,5 +1,6 @@
 // api/convert-video.js — Vercel serverless function (Node runtime) untuk WMK Planner.
-// Mengubah video .mov (HEVC dari iPhone) menjadi MP4 H.264 supaya bisa diputar di Windows/Chrome,
+// Mengubah video .mov (HEVC dari iPhone) menjadi MP4 H.264 supaya bisa diputar di Windows/Chrome.
+// Kualitas dijaga: video H.264 hanya dibungkus ulang tanpa encode; HEVC di-encode ulang CRF 18, resolusi asli (maks 1080 lebar),
 // sekalian membuat gambar sampul (poster) .jpg. Hasil disimpan di R2 (planner/conv/...).
 // Butuh: package.json (ffmpeg-static) dan R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY di Vercel.
 
@@ -81,6 +82,16 @@ function run(args) {
   });
 }
 
+function probe(file) {
+  return new Promise((ok) => {
+    const p = spawn(ffmpegPath, ['-hide_banner', '-i', file], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    p.stderr.on('data', (d) => { err += d; });
+    p.on('close', () => ok(err));
+    p.on('error', () => ok(''));
+  });
+}
+
 async function putR2(key, buf, type) {
   const r = await fetch(r2Url('PUT', key, 300), { method: 'PUT', body: buf, headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable' } });
   if (!r.ok) throw new Error('unggah ke R2: HTTP ' + r.status);
@@ -96,7 +107,7 @@ export default async function handler(req, res) {
   const src = String(body.url || '');
   if (!/^\/img\/planner\/[\w\/.-]+\.(mov|mp4|m4v|webm|avi|mkv|3gp)$/i.test(src)) return res.status(400).json({ error: 'Alamat video tidak valid' });
   const key = src.slice(5);
-  const base = 'planner/conv/' + createHash('sha1').update(key).digest('hex').slice(0, 20);
+  const base = 'planner/conv2/' + createHash('sha1').update(key).digest('hex').slice(0, 20);
   const out = { video: `/img/${base}.mp4`, poster: `/img/${base}.jpg` };
   const dir = await mkdtemp(join(tmpdir(), 'v-'));
   try {
@@ -106,9 +117,27 @@ export default async function handler(req, res) {
     if (!dl.ok) return res.status(404).json({ error: 'Video asli tidak ditemukan di R2 (HTTP ' + dl.status + ')' });
     const inp = join(dir, 'in'), mp4 = join(dir, 'out.mp4'), jpg = join(dir, 'poster.jpg');
     await writeFile(inp, Buffer.from(await dl.arrayBuffer()));
-    await run(['-y', '-i', inp, '-t', '120', '-vf', "scale='min(720,iw)':-2,format=yuv420p", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26',
-      '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', mp4]);
-    await run(['-y', '-ss', '0.3', '-i', mp4, '-frames:v', '1', '-vf', "scale='min(720,iw)':-2", '-q:v', '4', jpg]);
+    const info = await probe(inp);
+    const vcodec = (info.match(/Video: (\w+)/) || [])[1] || '';
+    const hdr = /bt2020|smpte2084|arib-std-b67/.test(info);
+    const audio = /Audio: /.test(info) ? ['-c:a', 'aac', '-b:a', '192k'] : ['-an'];
+    if (vcodec === 'h264' && !hdr) {
+      // Sudah H.264: cukup ganti "bungkus" .mov -> .mp4, gambar tidak di-encode ulang (kualitas 100% sama)
+      await run(['-y', '-i', inp, '-map', '0:v:0', '-map', '0:a?', '-c:v', 'copy', ...audio, '-movflags', '+faststart', mp4]);
+    } else {
+      // HEVC (iPhone): encode ulang kualitas tinggi, resolusi asli (maks 1080 lebar = ukuran asli Instagram)
+      const enc = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-profile:v', 'high', '-tag:v', 'avc1', ...audio, '-movflags', '+faststart'];
+      const sc = "scale='min(1080,iw)':-2";
+      const tone = `zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,${sc},format=yuv420p`;
+      if (hdr) {
+        // Video HDR iPhone: ubah ke warna standar supaya tidak pucat di layar biasa
+        try { await run(['-y', '-i', inp, '-vf', tone, ...enc, mp4]); }
+        catch (_) { await run(['-y', '-i', inp, '-vf', `${sc},format=yuv420p`, ...enc, mp4]); }
+      } else {
+        await run(['-y', '-i', inp, '-vf', `${sc},format=yuv420p`, ...enc, mp4]);
+      }
+    }
+    await run(['-y', '-ss', '0.3', '-i', mp4, '-frames:v', '1', '-q:v', '2', jpg]);
     await putR2(base + '.mp4', await readFile(mp4), 'video/mp4');
     await putR2(base + '.jpg', await readFile(jpg), 'image/jpeg');
     return res.status(200).json(out);
