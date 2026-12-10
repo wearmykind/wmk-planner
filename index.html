@@ -1089,7 +1089,7 @@ function fillPeek(){
   const it=cur();if(!it){closePeek();return}
   const n=Math.max(srcs(it).length,1);
   const sl=Array.from({length:n},(_,i)=>`<div>${media(it,i)}</div>`).join('');
-  const ae=document.activeElement;const keep=ae&&ae.closest('#pk')?ae.id:null;
+  const ae=document.activeElement;const keep=ae&&ae.closest('#pk')?(ae.id?'#'+CSS.escape(ae.id):ae.dataset.p?`[data-p="${ae.dataset.p}"]`:null):null;
   if(isH())$('pk').innerHTML=`<div class="pkbar"><button id="pClose" aria-label="Tutup">✕ Tutup</button><button id="pDel" class="danger">Hapus highlight</button></div>
   <h2 style="margin:0"><input id="pName" value="${esc(it.name)}" placeholder="Nama highlight" aria-label="Nama highlight"></h2>
   <div class="car st" id="car">${sl}</div>
@@ -1101,11 +1101,11 @@ function fillPeek(){
   </div>`;
   else $('pk').innerHTML=isStory(it)?storyPeekHTML(it):pageHTML(it);
   $('pk').querySelectorAll('textarea').forEach(fit);
-  if(keep&&$(keep)){$(keep).focus();const el=$(keep);if(el.setSelectionRange&&el.type!=='date')try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}
+  const kel=keep&&$('pk').querySelector(keep);if(kel){kel.focus();const el=kel;if(el.setSelectionRange&&el.type!=='date')try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}
 }
 const pk=$('pk');
 pk.addEventListener('input',e=>{const it=cur();if(!it)return;if(e.target.id==='pName'){it.name=e.target.value;save();renderLight();return}const p=e.target.dataset.p;if(p&&e.target.tagName==='TEXTAREA'){it[p]=e.target.value;save()}});
-pk.addEventListener('change',e=>{const it=cur();if(!it)return;const p=e.target.dataset.p;if(p&&e.target.tagName!=='TEXTAREA'){it[p]=e.target.value;save();render()}if(e.target.id==='pFile')upload(it,e.target.files);if(e.target.id==='pCover'&&e.target.files[0])imgIn(e.target.files[0]).then(u=>{it.cover=u;save();render()})});
+pk.addEventListener('change',e=>{const it=cur();if(!it)return;const p=e.target.dataset.p;if(p&&e.target.tagName!=='TEXTAREA'){it[p]=e.target.value;save();setTimeout(render,0)}if(e.target.id==='pFile')upload(it,e.target.files);if(e.target.id==='pCover'&&e.target.files[0])imgIn(e.target.files[0]).then(u=>{it.cover=u;save();render()})});
 pk.addEventListener('click',e=>{const id=e.target.closest('button')?.id||e.target.id;const it=cur();
   if(id==='pClose')closePeek();
   if(id==='pDel'){const arr=isH()?S.hl:(S.stories.includes(it)?S.stories:S.tiktok.includes(it)?S.tiktok:S.items);const i=arr.indexOf(it);arr.splice(i,1);toTrash(isH()?'hl':isStory(it)?'story':it.kind==='tiktok'?'tiktok':'item',it.name||'New page',it);last={it,i,arr};closePeek();save();render();toast(`"${it.name||'New page'}" dipindah ke Trash`,true)}
@@ -2105,15 +2105,22 @@ async function canvaStatus(){const box=$('cnSt'),btns=$('cnBtns'),allEl=$('cnAll
   if(!canCanva()){btns.innerHTML='';allEl.textContent+=' Kamu tidak punya izin sinkron Canva.';return}btns.innerHTML=(acc.length?'<button class="acbtn" id="cnSync">Sinkron sekarang</button>':'')+(o.connected?'<button class="acbtn sm danger" id="cnOff">Putuskan</button>':'<button class="authb" id="cnOn">Hubungkan Canva</button>');
   $('cnOn')&&($('cnOn').onclick=async()=>{try{const o=await canvaApi({action:'start',redirect:CANVA_REDIRECT()});location.href=o.url}catch(e){toast(e.message)}});
   $('cnOff')&&($('cnOff').onclick=async()=>{if(!confirm('Putuskan akun Canva kamu dari aplikasi? Gambar yang sudah tersinkron tetap ada.'))return;await canvaApi({action:'disconnect'}).catch(e=>toast(e.message));canvaStatus()});
-  $('cnSync')&&($('cnSync').onclick=e=>canvaSync(e.currentTarget))}catch(e){box.textContent=e.message;btns.innerHTML=''}}
-async function canvaSync(btn,only){const st=$('cnSt');const all=(only?[only]:[...(S.items||[]),...(S.stories||[])]).map(it=>({it,x:canvaOf(it)})).filter(o=>o.x);
-  if(!all.length){toast('Belum ada link Canva');return}if(btn)btn.disabled=true;const say=t=>{if(st)st.textContent=t;else toast(t)};
+  $('cnSync')&&($('cnSync').onclick=e=>canvaSync(e.currentTarget));
+  const sn=S.canvaSeen||{},ds=Object.keys(sn),last=Math.max(0,...ds.map(d=>sn[d].c||0)),errs=ds.filter(d=>sn[d].err);$('cnAuto')?.remove();
+  if(acc.length)allEl.insertAdjacentHTML('afterend',`<p class="achint" id="cnAuto"><b>Sinkron otomatis aktif.</b> Server mengecek desain Canva tiap 30 menit dan hanya mengambil ulang desain yang diedit. Link atau Canva Page yang baru diisi langsung diambil beberapa detik kemudian.${last?' Terakhir dicek '+ago(last)+'.':''}${errs.length?`<br><span style="color:var(--red)">${errs.length} desain belum bisa diambil: ${errs.map(d=>esc(d)).join(', ')}. Hubungkan akun Canva pemilik desain, atau bagikan desainnya (Can edit) ke akun yang terhubung.</span>`:''}</p>`)}catch(e){box.textContent=e.message;btns.innerHTML=''}}
+async function canvaSync(btn,only){const st=$('cnSt');const quiet=!btn&&!!only&&!st;const all=(only?[].concat(only):[...(S.items||[]),...(S.stories||[])]).map(it=>({it,x:canvaOf(it)})).filter(o=>o.x);
+  if(!all.length){if(!quiet)toast('Belum ada link Canva');return}if(btn)btn.disabled=true;const say=t=>{if(quiet)return;if(st)st.textContent=t;else toast(t)};
   const need={};all.forEach(({x})=>{(need[x.c.id]=need[x.c.id]||new Set());x.ps.forEach(n=>need[x.c.id].add(n))});
   const got={};let done=0,fail=[];const jobs=[];for(const d in need){const ps=[...need[d]].sort((a,b)=>a-b);for(let i=0;i<ps.length;i+=12)jobs.push([d,ps.slice(i,i+12)])}
   for(const [d,ps] of jobs){say(`Mengambil dari Canva… ${done}/${jobs.length} (${ps.length} halaman)`);try{const o=await canvaApi({action:'export',design:d,pages:ps,prefer:(S.canvaVia||{})[d]});Object.assign(got[d]=got[d]||{},o.pages);if(o.via)(S.canvaVia=S.canvaVia||{})[d]=o.via}catch(e){fail.push(e.message)}done++}
   let n=0;all.forEach(({it,x})=>{const u=x.ps.map(p=>(got[x.c.id]||{})[p]);if(u.every(Boolean)){it.canvaImgs={k:x.key,u,at:Date.now()};n++}});
   save();render();if(typeof renderStoryDB==='function'&&V.page==='story')renderStoryDB();
-  say(`Selesai: ${n} post/story diperbarui dari Canva.${fail.length?' Gagal: '+[...new Set(fail)].join('; '):''}`);if(btn)btn.disabled=false}
+  say(`Selesai: ${n} post/story diperbarui dari Canva.${fail.length?' Gagal: '+[...new Set(fail)].join('; '):''}`);if(btn)btn.disabled=false;
+  if(quiet){if(n)toast(n>1?`Gambar Canva ${n} konten diperbarui`:'Gambar Canva diperbarui');else if(fail.length)toast('Canva belum bisa diambil: '+fail[0])}}
+/* sinkron otomatis: begitu link Canva / Canva Page / Story Brief diubah */
+const CAQ=new Set();let CAT=null;
+function canvaAuto(id){if(!CL.me||!canCanva()||!id)return;CAQ.add(id);clearTimeout(CAT);CAT=setTimeout(()=>{const its=[...CAQ].map(get).filter(it=>it&&canvaOf(it)&&!canvaSaved(it));CAQ.clear();if(its.length)canvaSync(null,its)},2500)}
+['change'].forEach(ev=>document.addEventListener(ev,e=>{const d=e.target&&e.target.dataset;if(!d)return;const f=d.p||d.f||d.sf;if(!['canva','page','brief'].includes(f))return;let id=null;if(e.target.closest('#pk')){const it=cur();id=it&&!isH()?it.id:null}else{const r=e.target.closest('[data-id],[data-sid]');id=r&&(r.dataset.id||r.dataset.sid)}setTimeout(()=>canvaAuto(id),0)},true));
 /* ---------- Integrasi Instagram & Telegram (tampilan) ---------- */
 async function fnCall(name,payload){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+tok},body:JSON.stringify(payload)});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');return o}
 async function apiCall(path,payload){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(payload)});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');return o}
