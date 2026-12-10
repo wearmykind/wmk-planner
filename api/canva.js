@@ -67,9 +67,9 @@ async function verifyMember(token) {
   const u = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } });
   const user = await u.json().catch(() => null);
   if (!u.ok || !user?.id) return null;
-  const p = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=id`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } });
+  const p = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=id,role`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } });
   const rows = await p.json().catch(() => null);
-  return p.ok && Array.isArray(rows) && rows.length ? user : null;
+  return p.ok && Array.isArray(rows) && rows.length ? { ...user, role: rows[0].role } : null;
 }
 
 /* ---------- Enkripsi token ---------- */
@@ -89,20 +89,35 @@ function unseal(str) {
 
 /* ---------- Penyimpanan token (pakai sesi user, dibatasi RLS anggota) ---------- */
 const kvHeaders = (tok) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' });
-async function kvGet(tok) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/secure_kv?id=eq.canva&select=data`, { headers: kvHeaders(tok) });
+const enc_ = encodeURIComponent;
+async function kvGet(tok, id) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/secure_kv?id=eq.${enc_(id)}&select=data`, { headers: kvHeaders(tok) });
   const j = await r.json().catch(() => null);
   if (!r.ok) throw new Error('Tabel secure_kv belum siap di Supabase');
   return j?.[0]?.data ? unseal(j[0].data) : null;
 }
-async function kvSet(tok, obj) {
+async function kvList(tok) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/secure_kv?id=like.${enc_('canva:*')}&select=id,data`, { headers: kvHeaders(tok) });
+  const j = await r.json().catch(() => []);
+  if (!r.ok) throw new Error('Tabel secure_kv belum siap di Supabase');
+  return j.map((x) => { try { return { id: x.id, ...unseal(x.data) }; } catch (_) { return null; } }).filter(Boolean);
+}
+async function kvSet(tok, id, obj) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/secure_kv`, { method: 'POST',
     headers: { ...kvHeaders(tok), Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ id: 'canva', data: seal(obj), updated_at: new Date().toISOString() }) });
+    body: JSON.stringify({ id, data: seal(obj), updated_at: new Date().toISOString() }) });
   if (!r.ok) throw new Error('Gagal menyimpan token Canva');
 }
-async function kvDel(tok) {
-  await fetch(`${SUPABASE_URL}/rest/v1/secure_kv?id=eq.canva`, { method: 'DELETE', headers: kvHeaders(tok) });
+async function kvDel(tok, id) {
+  await fetch(`${SUPABASE_URL}/rest/v1/secure_kv?id=eq.${enc_(id)}`, { method: 'DELETE', headers: kvHeaders(tok) });
+}
+/* Koneksi lama (sebelum per-akun) dipindah ke akun Owner yang membuatnya */
+async function migrateLegacy(tok, user) {
+  if (user.role !== 'owner') return;
+  const old = await kvGet(tok, 'canva').catch(() => null);
+  if (!old) return;
+  if (!(await kvGet(tok, 'canva:' + user.id))) await kvSet(tok, 'canva:' + user.id, old);
+  await kvDel(tok, 'canva');
 }
 
 /* ---------- OAuth Canva ---------- */
@@ -115,20 +130,27 @@ async function tokenCall(form) {
   if (!r.ok) throw new Error('Canva: ' + (j.error_description || j.message || j.error || 'HTTP ' + r.status));
   return j;
 }
-async function accessToken(tok) {
-  const st = await kvGet(tok);
+async function accessToken(tok, id) {
+  let st = await kvGet(tok, id);
   if (!st?.refresh) throw Object.assign(new Error('Canva belum terhubung'), { code: 'not_connected' });
   if (st.access && st.exp > Date.now() + 60000) return st.access;
-  const t = await tokenCall({ grant_type: 'refresh_token', refresh_token: st.refresh });
-  await kvSet(tok, { ...st, refresh: t.refresh_token || st.refresh, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 });
-  return t.access_token;
+  try {
+    const t = await tokenCall({ grant_type: 'refresh_token', refresh_token: st.refresh });
+    await kvSet(tok, id, { ...st, refresh: t.refresh_token || st.refresh, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 });
+    return t.access_token;
+  } catch (e) {
+    /* Bisa jadi akun lain baru saja memperbarui token yang sama: baca ulang sekali */
+    st = await kvGet(tok, id);
+    if (st?.access && st.exp > Date.now() + 60000) return st.access;
+    throw Object.assign(new Error('Koneksi Canva ' + (st?.name || '') + ' kedaluwarsa, hubungkan ulang'), { code: 'expired' });
+  }
 }
 async function canvaApi(at, path, opts = {}) {
   const r = await fetch(CANVA + path, { ...opts, headers: { Authorization: `Bearer ${at}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = r.status === 403 || r.status === 404 ? 'Desain tidak bisa dibuka oleh akun Canva yang terhubung (bukan pemilik/tidak dibagikan).' : (j.message || 'HTTP ' + r.status);
-    throw new Error('Canva: ' + msg);
+    throw Object.assign(new Error('Canva: ' + msg), { status: r.status });
   }
   return j;
 }
@@ -138,13 +160,19 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const miss = ['CANVA_CLIENT_ID', 'CANVA_CLIENT_SECRET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'].filter((k) => !process.env[k]);
   const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!(await verifyMember(tok))) return res.status(401).json({ error: 'Sesi tidak valid, silakan masuk ulang' });
+  const user = await verifyMember(tok);
+  if (!user) return res.status(401).json({ error: 'Sesi tidak valid, silakan masuk ulang' });
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   try {
     if (body.action === 'status') {
       if (miss.length) return res.status(200).json({ ready: false, connected: false, missing: miss });
-      const st = await kvGet(tok).catch((e) => ({ err: e.message }));
-      return res.status(200).json({ ready: true, connected: !!st?.refresh, name: st?.name || '', error: st?.err });
+      try {
+        await migrateLegacy(tok, user);
+        const all = await kvList(tok);
+        const mine = all.find((a) => a.id === 'canva:' + user.id);
+        return res.status(200).json({ ready: true, connected: !!mine?.refresh, name: mine?.name || '',
+          accounts: all.filter((a) => a.refresh).map((a) => ({ name: a.name || 'Akun Canva', me: a.id === 'canva:' + user.id })) });
+      } catch (e) { return res.status(200).json({ ready: true, connected: false, error: e.message }); }
     }
     if (miss.length) return res.status(500).json({ error: miss.join(', ') + ' belum di-set di Vercel Environment Variables' });
 
@@ -164,18 +192,32 @@ export default async function handler(req, res) {
       const t = await tokenCall({ grant_type: 'authorization_code', code: String(body.code || ''), code_verifier: s.v, redirect_uri: s.r });
       let name = '';
       try { const me = await canvaApi(t.access_token, '/users/me/profile'); name = me?.profile?.display_name || ''; } catch (_) {}
-      await kvSet(tok, { refresh: t.refresh_token, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000, name });
+      await kvSet(tok, 'canva:' + user.id, { refresh: t.refresh_token, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000, name });
       return res.status(200).json({ ok: true, name });
     }
-    if (body.action === 'disconnect') { await kvDel(tok); return res.status(200).json({ ok: true }); }
+    if (body.action === 'disconnect') { await kvDel(tok, 'canva:' + user.id); return res.status(200).json({ ok: true }); }
 
     if (body.action === 'export') {
       const design = String(body.design || '');
       if (!/^[A-Za-z0-9_-]{6,40}$/.test(design)) return res.status(400).json({ error: 'ID desain Canva tidak valid' });
       const pages = [...new Set((body.pages || []).map(Number).filter((n) => n >= 1 && n <= 500))].sort((a, b) => a - b).slice(0, 12);
       if (!pages.length) return res.status(400).json({ error: 'Nomor halaman kosong' });
-      const at = await accessToken(tok);
-      const job = (await canvaApi(at, '/exports', { method: 'POST', body: JSON.stringify({ design_id: design, format: { type: 'png', pages, export_quality: 'regular' } }) })).job;
+      /* Coba akun Canva milik pemanggil dulu, lalu akun lain yang terhubung; pakai yang bisa membuka desain ini */
+      const all = (await kvList(tok)).filter((a) => a.refresh);
+      if (!all.length) return res.status(409).json({ error: 'Belum ada akun Canva yang terhubung', code: 'not_connected' });
+      const order = [...all].sort((a, b) => (b.id === body.prefer) - (a.id === body.prefer) || (b.id === 'canva:' + user.id) - (a.id === 'canva:' + user.id));
+      let at = null, via = null, job = null; const tried = [];
+      for (const acc of order) {
+        try {
+          at = await accessToken(tok, acc.id);
+          job = (await canvaApi(at, '/exports', { method: 'POST', body: JSON.stringify({ design_id: design, format: { type: 'png', pages, export_quality: 'regular' } }) })).job;
+          via = acc; break;
+        } catch (e) {
+          tried.push((acc.name || 'akun') + ': ' + e.message);
+          if (!(e.status === 403 || e.status === 404 || e.code === 'expired')) throw e;
+        }
+      }
+      if (!job) return res.status(403).json({ error: 'Tidak ada akun Canva terhubung yang bisa membuka desain ' + design + '. Hubungkan akun Canva pemilik desain, atau bagikan desainnya. (' + tried.join('; ') + ')' });
       let j = job; const t0 = Date.now();
       while (j.status === 'in_progress' && Date.now() - t0 < 40000) {
         await new Promise((r) => setTimeout(r, 1500));
@@ -193,7 +235,7 @@ export default async function handler(req, res) {
         if (!put.ok) throw new Error('Unggah ke R2: HTTP ' + put.status);
         out[n] = `/img/${key}`;
       }));
-      return res.status(200).json({ pages: out });
+      return res.status(200).json({ pages: out, via: via.id, viaName: via.name || '' });
     }
     return res.status(400).json({ error: 'Aksi tidak dikenal' });
   } catch (e) {
