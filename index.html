@@ -132,6 +132,12 @@ tr.prv{outline:0!important}tr.prv::after{display:none}tr.prv td:first-child{box-
 .ttdb .dbbar{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}.ttdb .dbbar .sp{flex:1}.ttdb #ttQ{min-height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);color:var(--ink);width:160px}
 .ttt{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%}.ttt th{font-weight:500;color:var(--mut);font-size:13px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.ttt td{border-bottom:1px solid var(--line);padding:2px 4px;font-size:14px}
 .ttt input:not([type=date]){width:100%;border:0;background:none;color:var(--ink);padding:6px 4px;font:inherit}.ttdb .tw{overflow-x:auto}
+.tcar{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.tcar::-webkit-scrollbar{display:none}
+.tsl{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start}
+.tnav{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.9);color:#37352f;display:grid;place-items:center;font-size:17px;line-height:1;padding:0 0 2px;opacity:0;transition:opacity .15s;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tile:hover .tnav{opacity:1}.tnav.off{visibility:hidden}.tp{left:6px}.tn{right:6px}
+.tdots{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:2;pointer-events:none}.tdots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 2px rgba(0,0,0,.4)}.tdots i.on{background:#fff}
+@media(hover:none){.tnav{display:none}}
 @media(max-width:640px){.stn{flex-wrap:nowrap;scrollbar-width:none}.stn button{flex:none}.stn .stu{display:none}.hik{flex-direction:column;align-items:flex-start}.hov,.hnv{max-width:100%}.hik .acbtn{margin-left:0}.inacc b{font-size:17px}.intab{font-size:12px}.intab th:nth-child(n+6),.intab td:nth-child(n+6){display:none}.bkt .authb{width:100%}.igc .igrow{flex-wrap:wrap}#presBar .pav:nth-child(n+4){display:none}}
 @media(max-width:900px){.ttwrap{grid-template-columns:1fr}.ttphone{position:static;max-width:380px;margin:0 auto;width:100%}.inacc{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -698,7 +704,14 @@ function gridItems(){let it=S.items.filter(x=>x.date&&S.gsrc[x.status]!==false);
   if(V.ig==='reels')it=it.filter(x=>x.type==='Reels');if(V.ig==='drafts')it=it.filter(x=>!isDone(x));if(V.ig==='carousel')it=it.filter(x=>x.type==='Carousel');
   if(V.plan){const pos=new Map(V.plan.map((id,i)=>[id,i]));return it.filter(x=>pos.has(x.id)).sort((a,b)=>pos.get(a.id)-pos.get(b.id))}
   return it.sort(byDate)}
-function tileMedia(x){return (srcs(x).length||vids.get(x.id))?media(x):'<div class="noimg">no image yet</div>'}
+function tileMedia(x){const n=Math.min(srcs(x).length,20);
+  if(n>1&&!V.plan)return `<div class="tcar">${Array.from({length:n},(_,i)=>`<div class="tsl">${media(x,i)}</div>`).join('')}</div><button class="tnav tp off" data-tnav="-1" aria-label="Slide sebelumnya" tabindex="-1">‹</button><button class="tnav tn" data-tnav="1" aria-label="Slide berikutnya" tabindex="-1">›</button><span class="tdots">${Array.from({length:Math.min(n,10)},(_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span>`;
+  return (srcs(x).length||vids.get(x.id))?media(x):'<div class="noimg">no image yet</div>'}
+/* carousel di grid: geser (HP) atau panah (laptop), seperti di Instagram */
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-tnav]');if(!b)return;e.stopPropagation();e.preventDefault();const c=b.parentElement.querySelector('.tcar');if(c)c.scrollBy({left:+b.dataset.tnav*c.clientWidth,behavior:'smooth'})},true);
+$('grid').addEventListener('scroll',e=>{const c=e.target;if(!c.classList||!c.classList.contains('tcar'))return;const t=c.parentElement,n=c.children.length,i=Math.round(c.scrollLeft/Math.max(c.clientWidth,1));
+  const bd=t.querySelector('.badge');if(bd&&/^\d+\/\d+$/.test(bd.textContent))bd.textContent=(i+1)+'/'+bd.textContent.split('/')[1];
+  t.querySelectorAll('.tdots i').forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,9)));t.querySelector('.tp')?.classList.toggle('off',i<=0);t.querySelector('.tn')?.classList.toggle('off',i>=n-1)},true);
 function renderGrid(){
   const it=gridItems();
   $('igc').textContent=`${S.items.filter(x=>x.date).length} post terjadwal`;$('igu').textContent=S.igUser||'wearmykind';
