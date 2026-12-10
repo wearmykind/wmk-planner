@@ -90,6 +90,50 @@ body.nodel #pDel,body.nodel [data-bulk="del"],body.nodel [data-del],body.nodel .
 .igc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:14px}.igc a{font-size:13px}.igrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.igrow input[type=time]{width:auto;min-height:30px}.igerr{color:var(--red);font-size:12.5px}
 .tgf{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap}.tgf label{flex:1;min-width:220px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:500}.tgf input,.tgf select{font-size:14px;min-height:34px}.tgo{display:grid;gap:6px;margin:6px 0}.tgo input[type=time]{width:auto;min-height:28px;margin-left:4px}
 </style>
+<style>
+/* online, riwayat, bank, insight, tiktok */
+#presBar{display:inline-flex;align-items:center;margin-right:6px}#presBar .pav{margin-left:-6px;border:2px solid var(--bg)}
+.pav{width:24px;height:24px;flex:none;border-radius:50%;background:var(--pc,#888);color:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:600}.pav.away{opacity:.4}
+.prv{outline:2px solid var(--pc)!important;outline-offset:-2px;position:relative}
+.prv::after{content:attr(data-who);position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;z-index:3;pointer-events:none}
+tr.prv{outline:0!important}tr.prv::after{display:none}tr.prv td:first-child{box-shadow:inset 3px 0 0 var(--pc)}
+#pkPres{display:flex;align-items:center;gap:6px;margin:4px 0 8px;padding:6px 10px;border-radius:8px;background:var(--hov);font-size:13px;color:var(--mut)}#pkPres .pav{width:22px;height:22px}
+.prf{position:relative;box-shadow:inset 3px 0 0 var(--pc);border-radius:4px}
+.prf::before{content:attr(data-who);position:absolute;top:-9px;right:6px;background:var(--pc);color:#fff;font-size:10.5px;padding:1px 7px;border-radius:8px;z-index:3;white-space:nowrap}
+.wdlg{width:min(760px,95vw);max-height:88vh;padding:0}.wdlg .hst{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
+.hib{padding:10px 16px 16px;overflow:auto;max-height:calc(88vh - 52px)}
+.hir{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.hic{flex:1;min-width:0;font-size:14px}.hic time{color:var(--mut);font-size:12px;margin-left:4px}
+.hil{color:var(--blue);font-size:13px;padding:0 2px}.hil:hover{text-decoration:underline}
+.hid{margin-top:6px;display:grid;gap:4px}.hik{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;background:var(--hov);border-radius:6px;padding:5px 8px}
+.hkl{font-weight:500;min-width:90px}.hov{color:var(--mut);text-decoration:line-through;max-width:38%;overflow-wrap:anywhere}.har{color:var(--mut)}.hnv{max-width:38%;overflow-wrap:anywhere}.hik .acbtn{margin-left:auto}
+.bkt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}.bkt input{flex:1;min-width:140px;min-height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);color:var(--ink)}
+#bkSave{margin:0 16px 6px}.bkl{padding:4px 16px 16px;overflow:auto;max-height:calc(88vh - 150px);display:grid;gap:10px}
+.bki{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:6px}.bkn{font-weight:600;border:0;background:none;color:var(--ink);font-size:14px;padding:2px 0}
+.bki textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5}
+.bkf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkf .sp{flex:1}.capc{font-size:12px;color:var(--mut);margin-top:3px}.capc .bad{color:var(--red);font-weight:600}
+.igst{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:6px 0 4px}.igst div{background:var(--hov);border-radius:6px;padding:6px 8px}.igst b{display:block;font-size:15px}.igst small{color:var(--mut);font-size:11.5px}
+.tst{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;background:rgba(30,30,30,.72);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600;z-index:2}
+.inacc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}.inacc div{background:var(--hov);border-radius:8px;padding:10px}.inacc b{display:block;font-size:20px}.inacc small{color:var(--mut)}
+.inbar{display:flex;gap:14px;margin:12px 0 8px;font-size:13px;color:var(--mut)}.inbar select{margin-left:4px}
+.intab{width:100%;border-collapse:collapse;font-size:13px}.intab th{text-align:right;color:var(--mut);font-weight:500;padding:6px;border-bottom:1px solid var(--line)}.intab th:first-child,.intab td:first-child{text-align:left}
+.intab td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}.intab td small{display:block;color:var(--mut)}.intab tr[data-inopen]{cursor:pointer}.intab tr[data-inopen]:hover{background:var(--hov)}
+.ttwrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+.ttphone{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);position:sticky;top:56px}
+.ttph{text-align:center;padding:16px 10px 0}.ttav{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;background:var(--cream);display:grid;place-items:center;font-size:24px;font-weight:700}
+.ttstat{display:flex;justify-content:center;gap:18px;margin:10px 0;font-size:12px;color:var(--mut)}.ttstat b{display:block;color:var(--ink);font-size:15px}
+.tttab{border-bottom:2px solid var(--ink);width:60px;margin:0 auto;padding-bottom:6px}
+.ttgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px;max-height:620px;overflow:auto}
+.tttile{position:relative;aspect-ratio:3/4;background:var(--hov);overflow:hidden;padding:0;display:block;border-radius:0}.tttile img,.tttile video{width:100%;height:100%;object-fit:cover;display:block}
+.tttile .noimg{height:100%;display:grid;place-items:center;font-size:11px;color:var(--mut);padding:6px;text-align:center}
+.ttv{position:absolute;left:5px;bottom:4px;color:#fff;font-size:11.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ttd{position:absolute;top:5px;left:5px;background:rgba(40,40,40,.72);color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px}
+.tttile .badge{position:absolute;top:5px;right:5px;color:#fff;font-size:12px}
+.ttopt{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border-top:1px solid var(--line);font-size:13px}#ttUser{min-width:0;width:130px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+.ttdb .dbbar{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}.ttdb .dbbar .sp{flex:1}.ttdb #ttQ{min-height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);color:var(--ink);width:160px}
+.ttt{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%}.ttt th{font-weight:500;color:var(--mut);font-size:13px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.ttt td{border-bottom:1px solid var(--line);padding:2px 4px;font-size:14px}
+.ttt input:not([type=date]){width:100%;border:0;background:none;color:var(--ink);padding:6px 4px;font:inherit}.ttdb .tw{overflow-x:auto}
+@media(max-width:900px){.ttwrap{grid-template-columns:1fr}.ttphone{position:static;max-width:380px;margin:0 auto;width:100%}.inacc{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
 <style>
@@ -110,6 +154,7 @@ h1{font-size:clamp(32px,4vw,44px);line-height:1.1;margin:18px 0 6px;outline:none
   <div class="sbh"><span>Private</span><button class="act" id="sbAdd" title="Halaman baru" aria-label="Halaman baru">＋</button></div>
   <div id="sbTree"></div>
   <button class="sbi" id="sbNew"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>New page</button>
+  <button class="sbi" id="sbBank"><svg viewBox="0 0 20 20"><path d="M4 4.5h12v11H4z"/><path d="M7 8h6M7 11h4M12.5 13.5l1 1 2-2"/></svg>Bank caption</button>
   <button class="sbi" id="sbTrash"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10.5h6L14 6"/></svg>Trash</button>
 </aside>
 <div class="sbscrim" id="sbScrim"></div>
@@ -118,6 +163,7 @@ h1{font-size:clamp(32px,4vw,44px);line-height:1.1;margin:18px 0 6px;outline:none
   <div id="homePage" hidden></div>
   <div id="docPage" hidden></div>
   <div id="storyPage" hidden></div>
+  <div id="ttPage" hidden></div>
   <div id="drivePage" hidden></div>
   <div id="feedPage"><div id="feedHead"></div>
 <div class="page"><div id="feedCtl"></div>
@@ -158,7 +204,7 @@ h1{font-size:clamp(32px,4vw,44px);line-height:1.1;margin:18px 0 6px;outline:none
 </style>
 <aside class="ig" aria-label="Preview grid Instagram">
   <div class="igtool"><span class="vis" id="gVis"></span>
-    <button class="gb" id="gRefresh">Refresh</button><button class="gb gb2" id="gPlan">Plan grid</button><button class="gb gk" id="gMore" aria-label="Opsi grid"><svg viewBox="0 0 20 20"><circle cx="10" cy="5" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="10" cy="15" r="1.3"/></svg></button><span class="sp"></span><button class="gsrc" id="gSrc">Source</button>
+    <button class="gb" id="gRefresh">Refresh</button><button class="gb" id="gIns" data-ro-ok>Insight</button><button class="gb gb2" id="gPlan">Plan grid</button><button class="gb gk" id="gMore" aria-label="Opsi grid"><svg viewBox="0 0 20 20"><circle cx="10" cy="5" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="10" cy="15" r="1.3"/></svg></button><span class="sp"></span><button class="gsrc" id="gSrc">Source</button>
     <div class="pop gpop" id="gmenu" hidden></div><div class="pop gpop" id="gsmenu" hidden></div>
   </div>
   <div class="pbar" id="pbar" hidden><b>Plan grid: ON</b><span class="sp"></span><button id="gCancel">Cancel</button><button class="gsave" id="gSave" disabled>Save</button></div>
@@ -571,6 +617,9 @@ tr.rsel td{background:light-dark(#eef5fc,#1b2735)}
 <div class="pop" id="ipick" hidden></div>
 <div class="pop" id="fsPop" hidden></div>
 <dialog id="trashDlg" aria-label="Trash"></dialog>
+<dialog id="histDlg" class="wdlg" aria-label="Riwayat"></dialog>
+<dialog id="bankDlg" class="wdlg" aria-label="Bank caption"></dialog>
+<dialog id="insDlg" class="wdlg" aria-label="Insight Instagram"></dialog>
 <dialog id="acctDlg" aria-label="Akun dan tim"></dialog>
 <dialog id="dprev" aria-label="Preview file"></dialog>
 <dialog id="sdlg" aria-label="Search"><input id="sq" placeholder="Search or ask…" aria-label="Cari"><div id="sres"></div></dialog>
@@ -658,14 +707,16 @@ function renderGrid(){
   const g=$('grid');g.className='grid'+(V.ig==='reels'?' reels':'')+(V.plan?' planning':'');
   const RI='<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>';
   g.innerHTML=it.length?it.map(x=>`<div class="tile" ${V.plan?'draggable="true"':''} data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.name||'New page')}">${tileMedia(x)}${x.type==='Reels'?`<span class="badge">${RI}</span>`:slides(x)>1?`<span class="badge">1/${slides(x)}</span>`:''}${S.gopt.dates?`<span class="dt">${fmt(x.date)}</span>`:''}</div>`).join(''):'<div class="empty">Tidak ada konten yang tampil.</div>';
+  if(S.gopt.stats!==false)g.querySelectorAll('.tile').forEach(t=>{const x=get(t.dataset.id);if(x&&x.igStats)t.insertAdjacentHTML('beforeend',statBadge(x.igStats))});
   $('pbar').hidden=!V.plan;$('gSave').disabled=!V.planDirty;$('gPlan').classList.toggle('on',!!V.plan);
   $('ghint').textContent=V.plan?'Seret post untuk menukar posisi, lalu klik Save. Tanggal ikut menyesuaikan urutan baru.':'Seret foto dari komputer ke kotak grid untuk memasang foto. Klik Plan grid untuk mengatur ulang urutan.';
 }
 $('gRefresh').addEventListener('click',()=>{render();toast('Grid diperbarui')});
+$('gIns').addEventListener('click',()=>openIns());
 $('gPlan').addEventListener('click',()=>{if(V.plan){V.plan=null;V.planDirty=false}else{V.plan=S.items.filter(x=>x.date).sort(byDate).map(x=>x.id);V.planDirty=false}renderGrid()});
 $('gCancel').addEventListener('click',()=>{V.plan=null;V.planDirty=false;renderGrid()});
 $('gSave').addEventListener('click',()=>{const its=V.plan.map(get).filter(Boolean);const ds=its.map(x=>x.date).sort().reverse();its.forEach((x,i)=>x.date=ds[i]);V.plan=null;V.planDirty=false;save();render();toast('Urutan grid disimpan. Tanggal sudah diperbarui.')});
-function renderGmenu(){const o=S.gopt;$('gmenu').innerHTML=`<label class="sw"><span>Tampilkan tanggal</span><input type="checkbox" data-go2="dates"${o.dates?' checked':''}></label><label class="sw"><span>Sembunyikan "no image yet"</span><input type="checkbox" data-go2="hideEmpty"${o.hideEmpty?' checked':''}></label><label class="sw"><span>Putar video otomatis</span><input type="checkbox" data-go2="autoplay"${o.autoplay!==false?' checked':''}></label><label class="sw"><span>Tampilkan profil & highlights</span><input type="checkbox" data-go2="profile"${o.profile?' checked':''}></label><hr><label for="gUser">Username IG</label><input id="gUser" value="${esc(S.igUser||'wearmykind')}">`}
+function renderGmenu(){const o=S.gopt;$('gmenu').innerHTML=`<label class="sw"><span>Tampilkan angka insight</span><input type="checkbox" data-go2="stats"${o.stats!==false?' checked':''}></label><label class="sw"><span>Tampilkan tanggal</span><input type="checkbox" data-go2="dates"${o.dates?' checked':''}></label><label class="sw"><span>Sembunyikan "no image yet"</span><input type="checkbox" data-go2="hideEmpty"${o.hideEmpty?' checked':''}></label><label class="sw"><span>Putar video otomatis</span><input type="checkbox" data-go2="autoplay"${o.autoplay!==false?' checked':''}></label><label class="sw"><span>Tampilkan profil & highlights</span><input type="checkbox" data-go2="profile"${o.profile?' checked':''}></label><hr><label for="gUser">Username IG</label><input id="gUser" value="${esc(S.igUser||'wearmykind')}">`}
 function renderGsmenu(){$('gsmenu').innerHTML=`<h4>Tampilkan status</h4>${STATUS.map(s=>`<label class="sw"><span><span class="pill ${pc('status',s)}">${s}</span></span><input type="checkbox" data-gs="${s}"${S.gsrc[s]!==false?' checked':''}></label>`).join('')}<hr><button id="gsAll">Tampilkan semua</button>`}
 $('gMore').addEventListener('click',()=>{renderGmenu();openPop('gmenu')});
 $('gSrc').addEventListener('click',()=>{renderGsmenu();openPop('gsmenu')});
@@ -691,7 +742,7 @@ grid.addEventListener('mouseover',e=>{const v=e.target.closest('.tile')?.querySe
 grid.addEventListener('mouseout',e=>{const v=e.target.closest('.tile')?.querySelector('video');if(v&&!e.relatedTarget?.closest?.('.tile'))v.pause()});
 
 /* ---------- views ---------- */
-const get=id=>S.items.find(x=>x.id===id)||(S.stories||[]).find(x=>x.id===id);
+const get=id=>S.items.find(x=>x.id===id)||(S.stories||[]).find(x=>x.id===id)||(S.tiktok||[]).find(x=>x.id===id);
 function tagSrc(it){const n={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<span class="tag t-${it.source}">${n}</span>`}
 function thumbs(it){const s=srcs(it).slice(0,3);return s.length?`<div class="mini">${s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`).join('')}</div>`:''}
 function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${p.source&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
@@ -739,7 +790,7 @@ function render(){
   const items=list();
   $('view').innerHTML={cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](items);
   $('nodate').textContent=`No date (${S.items.filter(x=>!x.date).length})`;$('nodate').classList.toggle('on',V.nodate);
-  renderTabs();renderGrid();if(V.open)fillPeek();rerenderStory();
+  renderTabs();renderGrid();if(V.open)fillPeek();rerenderStory();rerenderTT();
 }
 const vtype=()=>(S.views.find(v=>v.id===V.view)||S.views[0]).type;
 function renderTabs(){
@@ -981,7 +1032,7 @@ function pageHTML(it){
   const empty=!it.tplDone&&(!it.body||!it.body.some(b=>b.x||b.t!=='p'));
   const tl=tplList();V.tsel=Math.min(V.tsel||0,tl.length);
   return `<div class="pkbar"><div class="grp"><button id="pClose" title="Tutup" aria-label="Tutup"><svg viewBox="0 0 20 20"><path d="M5 5l5 5-5 5M11 5l5 5-5 5"/></svg></button><button id="pMode" title="Ganti tampilan (side / center / full)" aria-label="Ganti tampilan"><svg viewBox="0 0 20 20"><path d="M11 4h5v5M9 16H4v-5M16 4l-6 6M4 16l6-6"/></svg></button></div>
-  <div class="grp"><button id="pFav" class="${it.fav?'on':''}" title="Favorite" aria-label="Favorite"><svg viewBox="0 0 20 20"><path d="M10 3l2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.8 5.7 16l.9-4.7L3.1 8l4.8-.6z" ${it.fav?'fill="currentColor"':''}/></svg></button><button id="pMore" aria-label="Menu halaman"><svg viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/></svg></button></div>
+  <div class="grp">${CL.me?'<button id="pHist" title="Riwayat perubahan" aria-label="Riwayat perubahan"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 4v3.5H7"/><path d="M10 6.5V10l2.5 1.5"/></svg></button>':''}<button id="pFav" class="${it.fav?'on':''}" title="Favorite" aria-label="Favorite"><svg viewBox="0 0 20 20"><path d="M10 3l2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.8 5.7 16l.9-4.7L3.1 8l4.8-.6z" ${it.fav?'fill="currentColor"':''}/></svg></button><button id="pMore" aria-label="Menu halaman"><svg viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/></svg></button></div>
   <div class="pop pmenu" id="pmenu" hidden><button data-pm="side">Buka sebagai side peek</button><button data-pm="center">Buka sebagai center peek</button><button data-pm="full">Buka sebagai full page</button><hr><button id="pTpl">Simpan sebagai template</button><button id="pDel" class="danger">Hapus</button></div></div>
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Judul">${esc(it.name)}</textarea>
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
@@ -991,15 +1042,15 @@ function pageHTML(it){
   ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="Empty" aria-label="Canva Page">`)}
   ${P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1))}
   ${P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0))}
-  ${P('type','Type',pillSel('type',it.type))}
+  ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('source','Link TikTok',`<div class="urlc"><input data-p="ttlink" value="${esc(it.ttlink||'')}" placeholder="Tempel link setelah diposting" aria-label="Link TikTok">${urlOpen(it.ttlink)}</div>`)+P('text','Sound',`<input data-p="sound" value="${esc(it.sound||'')}" placeholder="Judul lagu / sound" aria-label="Sound">`)+P('page','Views',`<input type="number" min="0" data-p="views" value="${esc(it.views||'')}" placeholder="Isi setelah diposting" aria-label="Views">`):P('type','Type',pillSel('type',it.type))}
   ${P('date','Reminder',remCtl(it))}
-  ${CL.me?P('source','Instagram',igCtl(it,it.kind==='story'?'story':'feed')):''}
-  ${P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
+  ${CL.me&&it.kind!=='tiktok'?P('source','Instagram',igCtl(it,'feed')):''}
+  ${it.kind==='tiktok'?'':P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
   ${it.source==='link'?P('source','Image URL',`<input data-p="link" value="${esc(it.link)}" placeholder="Empty" aria-label="Image URL">`):''}
   ${(S.props||[]).map(p=>P('text',esc(p.name),cpInput(p,(it.cp||{})[p.id]),p.id)).join('')}
   ${V.addProp?`<div class="pr addp"><input id="npName" placeholder="Nama properti" aria-label="Nama properti"><select id="npType" aria-label="Jenis properti">${Object.keys(PT).map(k=>`<option value="${k}">${PT[k]}</option>`).join('')}</select><button id="npOk">Tambah</button></div>`:`<button class="addprop" id="addProp">＋ Add a property</button>`}
   ${B('brief','Brief'+aiBtn('brief'),`<textarea data-p="brief" rows="1" placeholder="Empty" aria-label="Brief">${esc(it.brief)}</textarea>`)}
-  ${B('text','Caption'+aiBtn('caption'),`<textarea data-p="caption" rows="1" placeholder="Empty" aria-label="Caption">${esc(it.caption)}</textarea>`)}
+  ${B('text','Caption'+aiBtn('caption')+'<button class="aib" data-bank="1" title="Bank caption & hashtag">Bank</button>',`<textarea data-p="caption" rows="1" placeholder="Empty" aria-label="Caption">${esc(it.caption)}</textarea><div class="capc" data-capc>${capInfo(it.caption,it.kind==='tiktok')}</div>`)}
   ${B('status','Status',statusPill(it.status,'data-p="status"'))}
   ${srcs(it).length||vids.get(it.id)?`<div class="sec"><div class="car" id="car">${sl}</div>
   <div class="carnav"><button id="cPrev" aria-label="Slide sebelumnya">‹</button><span>${n} slide${it.source==='canva'&&!canva(it.canva)?' · tempel link Canva untuk melihat desain':''}</span><button id="cNext" aria-label="Slide berikutnya">›</button></div></div>`:''}
@@ -1016,8 +1067,8 @@ function applyTpl(it,k){if(k==='empty'){it.tplDone=true;it.body=[{id:uid(),t:'p'
 /* ---------- side peek ---------- */
 const isH=()=>String(V.open||'').startsWith('h:');
 const cur=()=>isH()?S.hl.find(h=>'h:'+h.id===V.open):get(V.open);
-function openPeek(id,focus){V.open=id;fillPeek();$('peek').classList.add('open');$('scrim').classList.add('on');if(focus)setTimeout(()=>$('pName')?.focus(),230)}
-function closePeek(){V.open=null;$('peek').classList.remove('open');$('scrim').classList.remove('on')}
+function openPeek(id,focus){V.open=id;fillPeek();if(CL.me)presTrack();$('peek').classList.add('open');$('scrim').classList.add('on');if(focus)setTimeout(()=>$('pName')?.focus(),230)}
+function closePeek(){V.open=null;if(CL.me)presTrack();$('peek').classList.remove('open');$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',closePeek);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.open)closePeek()});
 function fillPeek(){
@@ -1043,7 +1094,7 @@ pk.addEventListener('input',e=>{const it=cur();if(!it)return;if(e.target.id==='p
 pk.addEventListener('change',e=>{const it=cur();if(!it)return;const p=e.target.dataset.p;if(p&&e.target.tagName!=='TEXTAREA'){it[p]=e.target.value;save();render()}if(e.target.id==='pFile')upload(it,e.target.files);if(e.target.id==='pCover'&&e.target.files[0])imgIn(e.target.files[0]).then(u=>{it.cover=u;save();render()})});
 pk.addEventListener('click',e=>{const id=e.target.closest('button')?.id||e.target.id;const it=cur();
   if(id==='pClose')closePeek();
-  if(id==='pDel'){const arr=isH()?S.hl:(S.stories.includes(it)?S.stories:S.items);const i=arr.indexOf(it);arr.splice(i,1);toTrash(isH()?'hl':isStory(it)?'story':'item',it.name||'New page',it);last={it,i,arr};closePeek();save();render();toast(`"${it.name||'New page'}" dipindah ke Trash`,true)}
+  if(id==='pDel'){const arr=isH()?S.hl:(S.stories.includes(it)?S.stories:S.tiktok.includes(it)?S.tiktok:S.items);const i=arr.indexOf(it);arr.splice(i,1);toTrash(isH()?'hl':isStory(it)?'story':it.kind==='tiktok'?'tiktok':'item',it.name||'New page',it);last={it,i,arr};closePeek();save();render();toast(`"${it.name||'New page'}" dipindah ke Trash`,true)}
   if(id==='cPrev'||id==='cNext'){const c=$('car');c.scrollBy({left:(id==='cNext'?1:-1)*c.clientWidth*.75,behavior:'smooth'})}
   const rm=e.target.dataset.rm;if(rm!==undefined){it.imgs.splice(+rm,1);save();render()}});
 function setMode(m){S.pmode=m;save();const p=$('peek');p.classList.remove('side','center','full');p.classList.add(m);if(V.open)fillPeek()}
@@ -1124,7 +1175,7 @@ if(!Array.isArray(S.pages)){const mk=(title,body,parent)=>({id:uid(),title,kind:
   S.pages=[{id:'feed',title:'',kind:'feed',parent:null,open:true,fav:true},loc,mk('Photo & Video Catalog',[['p','Baru:'],['todo','Gemma Leather Top'],['todo','Jane Cardigan'],['todo','Nora NEW color',1]]),mk('Quick Note',[])]}
 const pgTitle=p=>p.kind==='feed'?(S.title||'WMK Feed Planner'):(p.title||'New page');
 const STI='<svg viewBox="0 0 20 20"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></svg>';const DRI='<svg viewBox="0 0 20 20"><path d="M2.5 6V15a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5V8A1.5 1.5 0 0016 6.5H9.5L8 4.5H4A1.5 1.5 0 002.5 6z"/></svg>';
-const pgIcon=p=>p&&p.icon?`<span class="sbic">${iconHTML(p.icon)}</span>`:p.kind==='feed'?FDI:p.kind==='story'?STI:p.kind==='drive'?DRI:PGI;
+const pgIcon=p=>p&&p.icon?`<span class="sbic">${iconHTML(p.icon)}</span>`:p.kind==='feed'?FDI:p.kind==='story'?STI:p.kind==='drive'?DRI:p.kind==='tiktok'?TTI:PGI;
 const getP=id=>S.pages.find(p=>p.id===id);
 if(!getP('story'))S.pages.splice(1,0,{id:'story',title:'WMK Story Planner',kind:'story',parent:null,open:true,fav:true});
 if(!getP('drive'))S.pages.splice(2,0,{id:'drive',title:'Assets',kind:'drive',parent:null,open:true,fav:false});
@@ -1140,14 +1191,14 @@ function renderSB(){
 function newPage(parent){const p={id:uid(),title:'',kind:'doc',parent:parent||null,open:true,fav:false,body:[]};S.pages.push(p);if(parent){const pp=getP(parent);if(pp)pp.open=true}save();go(p.id);setTimeout(()=>$('dTitle')?.focus(),50)}
 function go(id){if(V.sel&&V.sel.size)selClear();if(id!=='home'&&!getP(id))id='feed';if(CL.me&&id!=='home'&&!can(pageArea(getP(id)),'view')){toast('Kamu tidak punya akses ke halaman ini');id='home'}V.page=id;S.recent=[id].concat((S.recent||[]).filter(x=>x!==id)).slice(0,8);save();
   try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)}catch(e){}
-  if(V.open)closePeek();renderPage();if(innerWidth<820)$('app').classList.add('nosb');scrollTo(0,0)}
+  if(V.open)closePeek();renderPage();if(CL.me)presTrack();if(innerWidth<820)$('app').classList.add('nosb');scrollTo(0,0)}
 function crumbs(p){const c=[];let x=p;while(x){c.unshift(x);x=x.parent?getP(x.parent):null}return c}
-function renderPage(){const id=V.page;const p=getP(id);const k=id==='home'?'home':p?p.kind:'doc';$('homePage').hidden=k!=='home';$('feedPage').hidden=k!=='feed';$('docPage').hidden=k!=='doc';$('storyPage').hidden=k!=='story';$('drivePage').hidden=k!=='drive';
+function renderPage(){const id=V.page;const p=getP(id);const k=id==='home'?'home':p?p.kind:'doc';$('homePage').hidden=k!=='home';$('feedPage').hidden=k!=='feed';$('docPage').hidden=k!=='doc';$('storyPage').hidden=k!=='story';$('drivePage').hidden=k!=='drive';$('ttPage').hidden=k!=='tiktok';
   $('crumb').innerHTML=id==='home'?'<b style="padding:0 6px">Home</b>':crumbs(p).map(x=>`<button data-go="${x.id}">${x.icon?iconHTML(x.icon)+' ':''}${esc(pgTitle(x))}</button>`).join('<i>/</i>');
   $('tFav').hidden=!p;$('tMore').hidden=!p;if(p){$('tFav').classList.toggle('on',!!p.fav);$('tFav').innerHTML=`<svg viewBox="0 0 20 20"><path d="M10 3l2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.8 5.7 16l.9-4.7L3.1 8l4.8-.6z" ${p.fav?'fill="currentColor"':''}/></svg>`}
   document.title=id==='home'?'Home':pgTitle(p);
   if(k==='feed'){$('feedHead').innerHTML=headHTML(p);$('feedCtl').innerHTML=ctlHTML(p)}
-  if(id==='home')renderHome();else if(p&&p.kind==='doc')renderDoc(p);else if(k==='story')renderStory();else if(k==='drive')renderDrive();
+  if(id==='home')renderHome();else if(p&&p.kind==='doc')renderDoc(p);else if(k==='story')renderStory();else if(k==='drive')renderDrive();else if(k==='tiktok')renderTT();
   renderSB()}
 function renderDoc(p){const k=kids(p.id);
   $('docPage').innerHTML=`${headHTML(p)}<div class="doc${p.cover?' hasc':''}">${ctlHTML(p)}<h1 id="dTitle" contenteditable="true" spellcheck="false">${esc(p.title)}</h1>${k.length?`<div class="subp">${k.map(c=>`<button data-go="${c.id}">${PGI}${esc(pgTitle(c))}</button>`).join('')}</div>`:''}<div class="body" data-body-of="${p.id}">${bodyHTML(p)}</div></div>`}
@@ -1155,7 +1206,7 @@ function renderHome(){const h=new Date().getHours();const g=h<12?'Good morning':
   const rec=(S.recent||[]).filter(x=>getP(x));const t=TODAY,end=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
   const up=S.items.filter(x=>x.date&&x.date>=t&&x.date<=end).sort((a,b)=>a.date.localeCompare(b.date));
   $('homePage').innerHTML=`<div class="hp"><h1>${g}, Kim</h1>
-  <h4><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Recently visited</h4><div class="rv">${(rec.length?rec.map(getP):S.pages.slice(0,4)).map(p=>`<button data-go="${p.id}"><div class="cv"></div><b>${esc(pgTitle(p))}</b><small>${{feed:'Feed planner',story:'Story planner',drive:'Assets'}[p.kind]||'Page'}</small></button>`).join('')}</div>
+  <h4><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Recently visited</h4><div class="rv">${(rec.length?rec.map(getP):S.pages.slice(0,4)).map(p=>`<button data-go="${p.id}"><div class="cv"></div><b>${esc(pgTitle(p))}</b><small>${{feed:'Feed planner',story:'Story planner',tiktok:'TikTok planner',drive:'Assets'}[p.kind]||'Page'}</small></button>`).join('')}</div>
   <h4><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>Upcoming content · 7 hari ke depan</h4>
   <div class="up">${up.length?up.map(x=>`<button data-goi="${x.id}"><time>${fmt(x.date)}</time><span style="flex:1">${esc(x.name||'New page')}</span><span class="pill ${pc('type',x.type)}">${x.type}</span><span class="pill ${pc('status',x.status)}">${x.status}</span></button>`).join(''):'<div class="empty">Tidak ada konten terjadwal 7 hari ke depan.</div>'}</div></div>`}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!e.target.closest('.pop')){go(g.dataset.go);return}
@@ -1178,7 +1229,7 @@ $('sbOpen').addEventListener('click',()=>{$('app').classList.remove('nosb');S.sb
 $('tFav').addEventListener('click',()=>{const p=getP(V.page);if(p){p.fav=!p.fav;save();renderPage()}});
 $('tMore').addEventListener('click',()=>{const p=getP(V.page);if(!p)return;$('tmenu').innerHTML=pageMenuHTML(p);$('tmenu').hidden=!$('tmenu').hidden});
 $('tmenu').addEventListener('click',e=>{const p=getP(V.page);const b=e.target.closest('button');if(!b||!p)return;$('tmenu').hidden=true;
-  if('pfav2' in b.dataset){p.fav=!p.fav;save();renderPage()}if('psub2' in b.dataset)newPage(p.id);if('pdel2' in b.dataset){sbMenu=null;const row=document.createElement('button');row.dataset.pdelp=p.id;$('sb').appendChild(row);row.click();row.remove()}});
+  if('phist2' in b.dataset){openHist('pages',p.id);return}if('pfav2' in b.dataset){p.fav=!p.fav;save();renderPage()}if('psub2' in b.dataset)newPage(p.id);if('pdel2' in b.dataset){sbMenu=null;const row=document.createElement('button');row.dataset.pdelp=p.id;$('sb').appendChild(row);row.click();row.remove()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#tmenu,#tMore'))$('tmenu').hidden=true;if(!e.target.closest('#pmenu,#pMore')&&$('pmenu'))$('pmenu').hidden=true});
 /* doc page editing: title + shared block editor */
 const DP=$('docPage');
@@ -1283,7 +1334,7 @@ function closeMsel(){if(!$('msel').hidden){$('msel').hidden=true;V.msel=null}}
 function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${svg(k)}<span class="plt">${l}</span></span><div class="pv">${v}</div></div>`;
   const s=sSrcs(it);const n=sPages(it).length;
   return `<div class="pkbar"><div class="grp"><button id="pClose" title="Tutup" aria-label="Tutup"><svg viewBox="0 0 20 20"><path d="M5 5l5 5-5 5M11 5l5 5-5 5"/></svg></button><button id="pMode" title="Ganti tampilan" aria-label="Ganti tampilan"><svg viewBox="0 0 20 20"><path d="M11 4h5v5M9 16H4v-5M16 4l-6 6M4 16l6-6"/></svg></button></div>
-  <div class="grp"><button id="pMore" aria-label="Menu halaman"><svg viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/></svg></button><div class="pop pmenu" id="pmenu" hidden><button data-pm="side">Buka sebagai side peek</button><button data-pm="center">Buka sebagai center peek</button><button data-pm="full">Buka sebagai full page</button><hr><button id="pDel" class="danger">Hapus</button></div></div></div>
+  <div class="grp">${CL.me?'<button id="pHist" title="Riwayat perubahan" aria-label="Riwayat perubahan"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 4v3.5H7"/><path d="M10 6.5V10l2.5 1.5"/></svg></button>':''}<button id="pMore" aria-label="Menu halaman"><svg viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/></svg></button><div class="pop pmenu" id="pmenu" hidden><button data-pm="side">Buka sebagai side peek</button><button data-pm="center">Buka sebagai center peek</button><button data-pm="full">Buka sebagai full page</button><hr><button id="pDel" class="danger">Hapus</button></div></div></div>
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Content Title">${esc(it.name)}</textarea>
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('date','Reminder',remCtl(it))}
@@ -1444,14 +1495,34 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-icon],[dat
 $('ipick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.emo)pickApply(b.dataset.emo);if(b.dataset.cv)pickApply(b.dataset.cv);if(b.dataset.pk==='rand')pickApply(EMO[Math.floor(Math.random()*EMO.length)]);if(b.dataset.pk==='rm')pickApply('')});
 $('ipick').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const k=V.pick.kind;const u=await new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=k==='icon'?160:1600;const s=Math.min(1,W/im.width);const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)});pickApply(u)});
 /* ================= UNDO / REDO ================= */
-const HIST={u:[],r:[],last:null};
-function snap(str){if(HIST.last!==null&&str!==HIST.last){HIST.u.push(HIST.last);const cap=str.length>2e6?6:30;while(HIST.u.length>cap)HIST.u.shift();HIST.r=[]}HIST.last=str;histPersist()}
-let HPT;function histPersist(){clearTimeout(HPT);HPT=setTimeout(()=>{kvPut('hist',{u:HIST.u,r:HIST.r,last:HIST.last,ts:Date.now()}).catch(()=>{})},800)}
-async function histLoad(){try{const h=await kvGet('hist');if(!h||!Array.isArray(h.u))return;const cur=HIST.last;HIST.u=h.u.concat(h.last&&h.last!==cur?[h.last]:[]);HIST.r=h.last===cur?(h.r||[]):[];const cap=cur.length>2e6?6:30;while(HIST.u.length>cap)HIST.u.shift()}catch(e){}}
+const HIST={u:[],r:[],last:null,obj:null};
+const HARR=['items','stories','pages','tiktok'];
+const hsame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const hclone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+/* Undo hanya membalik perubahan kamu sendiri (per kolom), tidak menimpa perubahan anggota lain */
+function sdiff(a,b){const d={a:{},w:{}};let n=0;
+  for(const k of HARR){const A=a[k]||[],Bv=b[k]||[];const ma=new Map(A.map((x,i)=>[x.id,[x,i]])),mb=new Map(Bv.map((x,i)=>[x.id,[x,i]]));const e={ch:{},add:[],rm:[]};let m=0;
+    for(const [id,[x,i]] of ma){const y=mb.get(id);if(!y){e.rm.push({it:x,i});m++;continue}const f={};for(const kk of new Set([...Object.keys(x),...Object.keys(y[0])]))if(!hsame(x[kk],y[0][kk]))f[kk]=[x[kk],y[0][kk]];if(Object.keys(f).length){e.ch[id]=f;m++}}
+    for(const [id,[y,i]] of mb)if(!ma.has(id)){e.add.push({it:y,i});m++}
+    const ia=A.map(x=>x.id).filter(id=>mb.has(id)),ib=Bv.map(x=>x.id).filter(id=>ma.has(id));if(!hsame(ia,ib)){e.ord=[A.map(x=>x.id),Bv.map(x=>x.id)];m++}
+    if(m){d.a[k]=hclone(e);n+=m}}
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(HARR.includes(k)||k==='recent')continue;if(!hsame(a[k],b[k])){d.w[k]=hclone([a[k],b[k]]);n++}}
+  return n?d:null}
+function applyDiff(d,dir){const pick=v=>hclone(dir<0?v[0]:v[1]);
+  for(const k in d.a){const arr=S[k]=S[k]||[],e=d.a[k];const out=dir<0?e.add:e.rm,inn=dir<0?e.rm:e.add;
+    out.forEach(o=>{const j=arr.findIndex(x=>x.id===o.it.id);if(j>=0)arr.splice(j,1)});
+    inn.slice().sort((p,q)=>p.i-q.i).forEach(o=>{if(!arr.some(x=>x.id===o.it.id))arr.splice(Math.min(o.i,arr.length),0,hclone(o.it))});
+    for(const id in e.ch){const it=arr.find(x=>x.id===id);if(!it)continue;for(const kk in e.ch[id]){const v=pick(e.ch[id][kk]);if(v===undefined)delete it[kk];else it[kk]=v}}
+    if(e.ord){const o=dir<0?e.ord[0]:e.ord[1];const ix=new Map(o.map((id,i)=>[id,i]));arr.sort((p,q)=>(ix.has(p.id)?ix.get(p.id):1e9)-(ix.has(q.id)?ix.get(q.id):1e9))}}
+  for(const k in d.w){const v=pick(d.w[k]);if(v===undefined)delete S[k];else S[k]=v}}
+function snap(str){let o;try{o=JSON.parse(str)}catch(_){return}if(HIST.obj){const d=sdiff(HIST.obj,o);if(d){HIST.u.push(d);while(HIST.u.length>50)HIST.u.shift();HIST.r=[]}}HIST.obj=o;HIST.last=str;histPersist()}
+function histReset(){HIST.last=JSON.stringify(S);HIST.obj=JSON.parse(HIST.last)}
+let HPT;function histPersist(){clearTimeout(HPT);HPT=setTimeout(()=>{kvPut('hist2',{u:HIST.u,r:HIST.r,ts:Date.now()}).catch(()=>{})},800)}
+async function histLoad(){try{const h=await kvGet('hist2');if(!h||!Array.isArray(h.u)||Date.now()-(h.ts||0)>864e5)return;HIST.u=h.u.concat(HIST.u).slice(-50);HIST.r=h.r||[]}catch(e){}}
 function flush(){if(saveT){clearTimeout(saveT);saveT=null;const str=JSON.stringify(S);try{localStorage.setItem(KEY,str)}catch(e){}snap(str);if(CL.me)cloudPush()}}
 function rehydrate(){$('title').textContent=S.title||'WMK Feed Planner';if(S.desc)$('desc').innerHTML=S.desc;$('brand').textContent=S.brand||'wear my kind.';if(V.open&&!cur())closePeek();BOX.clear();render();renderPage();if(V.open)fillPeek()}
 function histGo(dir){flush();const from=dir<0?HIST.u:HIST.r,to=dir<0?HIST.r:HIST.u;if(!from.length){toast(dir<0?'Tidak ada yang bisa di-undo':'Tidak ada yang bisa di-redo');return}
-  to.push(HIST.last);HIST.last=from.pop();S=JSON.parse(HIST.last);try{localStorage.setItem(KEY,HIST.last)}catch(e){}if(CL.me)cloudPush();histPersist();rehydrate();toast(dir<0?'Undo':'Redo')}
+  const d=from.pop();applyDiff(d,dir);to.push(d);histReset();try{localStorage.setItem(KEY,HIST.last)}catch(e){}if(CL.me)cloudPush();histPersist();rehydrate();toast(dir<0?'Undo':'Redo')}
 document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if(!mod)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
   const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')&&!t.dataset.noundo)return;
   e.preventDefault();histGo(k==='y'||(k==='z'&&e.shiftKey)?1:-1)},true);
@@ -1462,11 +1533,11 @@ function toTrash(kind,label,data){S.trash.unshift({id:uid(),ts:Date.now(),kind,l
 function trashPurge(t,silent){if(t.kind==='file')idbDel(t.data.id);if(t.kind==='folder')(t.data.files||[]).forEach(f=>idbDel(f.id))}
 function trashRestore(id){const t=S.trash.find(x=>x.id===id);if(!t)return;const d=t.data;
   if(t.kind==='page'){d.forEach(p=>{if(p.parent&&!getP(p.parent)&&!d.some(x=>x.id===p.parent))p.parent=null});S.pages.push(...d)}
-  if(t.kind==='item')S.items.push(d);if(t.kind==='story')S.stories.push(d);if(t.kind==='hl')S.hl.push(d);
+  if(t.kind==='item')S.items.push(d);if(t.kind==='story')S.stories.push(d);if(t.kind==='tiktok')(S.tiktok=S.tiktok||[]).push(d);if(t.kind==='hl')S.hl.push(d);
   if(t.kind==='file'){if(d.folder&&!dget(d.folder))d.folder=null;S.drive.files.push(d)}
   if(t.kind==='folder'){S.drive.folders.push(...d.folders);S.drive.files.push(...d.files)}
   S.trash=S.trash.filter(x=>x.id!==id);save();render();renderPage();renderTrash();toast(`"${t.label}" dikembalikan`)}
-const TK={page:'Halaman',item:'Konten feed',story:'Story',hl:'Highlight',file:'File',folder:'Folder'};
+const TK={page:'Halaman',item:'Konten feed',story:'Story',tiktok:'Konten TikTok',hl:'Highlight',file:'File',folder:'Folder'};
 function renderTrash(){const q=(V.tq||'').toLowerCase();const l=S.trash.filter(t=>t.label.toLowerCase().includes(q));
   $('trashDlg').innerHTML=`<div class="dph"><b>Trash</b><span class="sp"></span><button id="trX">Tutup</button></div><div class="trb"><input id="trQ" placeholder="Cari di Trash" value="${esc(V.tq||'')}" aria-label="Cari di Trash">
   ${l.length?l.map(t=>`<div class="tri"><div><b>${esc(t.label)}</b><small>${TK[t.kind]} · dihapus ${new Date(t.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div><button data-trr="${t.id}" title="Kembalikan">↺ Restore</button><button class="danger" data-trd="${t.id}" title="Hapus permanen">Hapus permanen</button></div>`).join(''):'<div class="empty">Trash kosong.</div>'}
@@ -1598,7 +1669,7 @@ function bodyLines(body,ind){const out=[];let n=0;(body||[]).forEach(b=>{if(MEDI
   else if(b.t==='cols')(b.cols||[]).forEach(c=>out.push(...bodyLines(c.body,ind)));else out.push({t:(b.t==='ul'||b.t==='toggle'?'- ':b.t==='ol'?n+'. ':b.t==='todo'?(b.c?'[x] ':'[ ] '):b.t==='quote'||b.t==='callout'?'| ':'')+x,i})});return out}
 function dbLines(kind){const st=kind==='story';return dbRows(kind).flatMap(it=>[{t:`${it.date?fmt(it.date):'No date'}  -  ${textOf(it.name)||'New page'}`,s:12,b:1,g:2},{t:[st?(it.pillars||[]).join(', '):[it.type,it.pillar].filter(Boolean).join(' / '),it.status].filter(Boolean).join('  |  '),s:9.5,g:2},...(it.brief?[{t:textOf(it.brief),s:10.5,i:10,g:2}]:[]),...(!st&&it.caption?[{t:'Caption: '+textOf(it.caption),s:10.5,i:10,g:2}]:[]),{hr:1}])}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Disalin ke clipboard')}catch(_){toast('Tidak bisa menyalin otomatis di sini.')}}
-function pageMenuHTML(p){const doc=p.kind==='doc',db=p.kind==='feed'||p.kind==='story';return `<button data-pfav2>${p.fav?'Hapus dari Favorites':'Tambah ke Favorites'}</button><button data-psub2>Tambah sub-halaman</button><hr>
+function pageMenuHTML(p){const doc=p.kind==='doc',db=p.kind==='feed'||p.kind==='story';return `${CL.me?'<button data-phist2>Riwayat perubahan</button>':''}<button data-pfav2>${p.fav?'Hapus dari Favorites':'Tambah ke Favorites'}</button><button data-psub2>Tambah sub-halaman</button><hr>
   ${doc?'<button data-ex="pdf">Export PDF</button><button data-ex="md">Export Markdown</button><button data-ex="share">Bagikan sebagai file HTML</button><button data-ex="copy">Salin isi (Markdown)</button>':''}
   ${db?'<button data-ex="notion">Import / sinkron dari Notion</button><hr><button data-ex="csv">Export CSV</button><button data-ex="pdf">Export PDF (daftar konten)</button><button data-ex="share">Bagikan jadwal (HTML)</button><button data-ex="ics">Export jadwal (.ics)</button>':''}
   ${doc?'<hr><button class="danger" data-pdel2>Hapus halaman</button>':''}`}
@@ -1813,50 +1884,108 @@ async function afterLogin(sess){const {data:prof}=await CL.sb.from('profiles').s
   if(!prof){await CL.sb.auth.signOut();return renderLogin('Akun ini belum terdaftar. Hubungi Kim.')}
   CL.me={...prof,email:sess.user.email};authShow('<p class="authp">Memuat workspace…</p>');
   try{await cloudLoad()}catch(e){return authShow(`<div class="autherr">Gagal memuat data: ${esc(e.message)}</div><button class="authb" onclick="location.reload()">Coba lagi</button>`)}
-  applySeed();rehydrate();renderSB();HIST.last=JSON.stringify(S);authHide();acctBtn();cloudPush();cloudLive();canvaReturn();igReturn();setTimeout(migrateLocalFiles,3000)}
-const TBL={feed_items:'items',stories:'stories',pages:'pages'};
-const wsOf=()=>{const o={};for(const k in S)if(!['items','stories','pages'].includes(k))o[k]=S[k];return o};
-const rowKey=(x,i)=>JSON.stringify(x)+'|'+i;
+  applySeed();ensureSys();rehydrate();renderSB();histReset();authHide();acctBtn();cloudPush();cloudLive();canvaReturn();igReturn();setTimeout(migrateLocalFiles,3000)}
+/* ---------- Sinkron multi-user: hanya kolom yang berubah yang dikirim, digabung di server ---------- */
+const TBL={feed_items:'items',stories:'stories',pages:'pages',tiktok_items:'tiktok'};
+const ARRK=['items','stories','pages','tiktok'];
+const LOCALK=['recent','pmode','sbHidden','collapsed','scollapsed'];/* pilihan tampilan per orang, tidak dibagi ke tim */
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const wsSkip=k=>ARRK.includes(k)||LOCALK.includes(k);
+const wsOf=()=>{const o={};for(const k in S)if(!wsSkip(k))o[k]=S[k];return o};
+CL.base={};CL.wsBase={};
 async function selAll(tb){const out=[];for(let f=0;;f+=1000){const {data,error}=await CL.sb.from(tb).select('id,data,pos,deleted').range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)return out}}
-async function cloudLoad(){const [ws]=(await CL.sb.from('workspace').select('data').eq('id','main')).data||[];
-  if(!ws){CL.last={};return}/* pertama kali: data di browser ini yang dikirim */
-  const ns=Object.assign({},ws.data);CL.last={ws:JSON.stringify(ws.data)};
-  for(const tb in TBL){const rows=(await selAll(tb)).filter(r=>!r.deleted).sort((a,b)=>(a.pos??0)-(b.pos??0));ns[TBL[tb]]=rows.map(r=>r.data);CL.last[tb]={};ns[TBL[tb]].forEach((x,i)=>CL.last[tb][x.id]=rowKey(x,i))}
-  S=ns;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
+function setK(o,k,v){if(v===undefined)delete o[k];else o[k]=clone(v)}
+/* perubahan dari orang lain juga dicatat di titik awal undo, supaya Undo hanya membalik perubahan kamu */
+const hArr=(key,f)=>{if(HIST.obj){HIST.obj[key]=HIST.obj[key]||[];f(HIST.obj[key])}};
+const hItem=(key,id,f)=>{const o=HIST.obj&&(HIST.obj[key]||[]).find(x=>x.id===id);if(o)f(o)};
+const hWs=(k,sub,v,isSub)=>{if(!HIST.obj)return;if(!isSub)setK(HIST.obj,k,v);else{if(!isMap(HIST.obj[k]))HIST.obj[k]={};setK(HIST.obj[k],sub,v)}};
+const hDel=(key,id)=>hArr(key,a=>{const j=a.findIndex(x=>x.id===id);if(j>=0)a.splice(j,1)});
+/* gabungkan 1 baris dari server ke data lokal: kolom yang sedang kamu ubah (belum terkirim) tidak ditimpa */
+function mergeRow(tb,r){const key=TBL[tb];if(!key||!r||!r.id)return false;const arr=S[key]=S[key]||[];const B=CL.base[tb]=CL.base[tb]||{};const ob=B[r.id];
+  const data=r.data!==undefined&&r.data!==null?r.data:(ob?ob.d:undefined);if(data===undefined)return false;
+  const nb={d:data,pos:r.pos??(ob?ob.pos:0),del:!!r.deleted};B[r.id]=nb;if(String(r.id).startsWith('__'))return false;
+  const i=arr.findIndex(x=>x.id===r.id);
+  if(nb.del){if(i<0)return false;const it=arr[i];arr.splice(i,1);hDel(key,r.id);if(V.open===r.id){closePeek();toast(`"${textOf(it.name||it.title)||'Konten'}" dihapus oleh anggota lain`)}return true}
+  if(i<0){if(ob&&!ob.del)return false;/* kamu baru menghapusnya, menunggu terkirim */insertByPos(tb,arr,clone(data),nb.pos);hArr(key,a=>{if(!a.some(x=>x.id===r.id))a.splice(Math.max(0,arr.findIndex(x=>x.id===r.id)),0,clone(data))});return true}
+  const it=arr[i],od=ob?ob.d:{};let ch=false;
+  for(const k of new Set([...Object.keys(od||{}),...Object.keys(data),...Object.keys(it)])){if(k==='id')continue;if(jeq(it[k],od[k])&&!jeq(it[k],data[k])){setK(it,k,data[k]);hItem(key,r.id,o=>setK(o,k,data[k]));ch=true}}
+  if(ob&&ob.pos!==nb.pos){arr.splice(arr.indexOf(it),1);insertByPos(tb,arr,it,nb.pos);hArr(key,a=>{const j=a.findIndex(x=>x.id===r.id);if(j<0)return;const [o]=a.splice(j,1);a.splice(Math.min(arr.indexOf(it),a.length),0,o)});ch=true}
+  return ch}
+function insertByPos(tb,arr,it,pos){const B=CL.base[tb];let j=arr.findIndex(x=>{const p=B[x.id];return x.id!==it.id&&p&&!p.del&&p.pos>pos});if(j<0)j=arr.length;arr.splice(j,0,it)}
+function mergeWs(d){if(!d)return false;const ob=CL.wsBase||{};CL.wsBase=clone(d);let ch=false;
+  for(const k of new Set([...Object.keys(ob),...Object.keys(d)])){if(wsSkip(k))continue;const lv=S[k],bv=ob[k],rv=d[k];if(jeq(lv,rv))continue;
+    if(jeq(lv,bv)){setK(S,k,rv);hWs(k,null,rv);ch=true;continue}
+    if(isMap(lv)&&isMap(rv)){const bm=isMap(bv)?bv:{};for(const s of new Set([...Object.keys(bm),...Object.keys(rv)])){if(jeq(lv[s],bm[s])&&!jeq(lv[s],rv[s])){setK(lv,s,rv[s]);hWs(k,s,rv[s],1);ch=true}}}}
+  return ch}
+async function cloudLoad(o={}){const [ws]=(await CL.sb.from('workspace').select('data').eq('id','main')).data||[];
+  if(!ws){CL.base={};CL.wsBase={};for(const tb in TBL)CL.base[tb]={};CL.loaded=1;return false}/* pertama kali: data di browser ini yang dikirim */
+  if(!CL.loaded||o.reset){const ns=clone(ws.data);LOCALK.forEach(k=>{if(S&&S[k]!==undefined)ns[k]=S[k]});CL.wsBase=clone(ws.data);
+    for(const tb in TBL){const rows=await selAll(tb);CL.base[tb]={};rows.forEach(r=>CL.base[tb][r.id]={d:r.data,pos:r.pos??0,del:!!r.deleted});
+      ns[TBL[tb]]=rows.filter(r=>!r.deleted&&!String(r.id).startsWith('__')).sort((a,b)=>(a.pos??0)-(b.pos??0)).map(r=>clone(r.data))}
+    S=ns;ensureSys();histReset();CL.loaded=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}return true}
+  let ch=mergeWs(ws.data);for(const tb in TBL){const rows=await selAll(tb);for(const r of rows)if(mergeRow(tb,r))ch=true}
+  return ch}
 function syncSt(t,cls){const e=$('syncSt');if(e){e.textContent=t;e.className=cls||''}}
 function cloudPush(){if(!CL.me)return;clearTimeout(CL.t);syncSt('Menyimpan…');CL.t=setTimeout(doPush,700)}
-async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;
-  try{await liftImages();for(const tb in TBL){const arr=S[TBL[tb]]||[],prev=CL.last[tb]||{},now={},up=[];arr.forEach((x,i)=>{const k=rowKey(x,i);now[x.id]=k;if(prev[x.id]!==k)up.push({id:x.id,data:x,pos:i,deleted:false})});
-      for(let i=0;i<up.length;i+=200){const {error}=await CL.sb.from(tb).upsert(up.slice(i,i+200));if(error)throw error}
-      const del=Object.keys(prev).filter(id=>!(id in now));if(del.length){const {error}=await CL.sb.from(tb).update({deleted:true}).in('id',del);if(error)throw error}
-      CL.last[tb]=now}
-    const w=wsOf(),wj=JSON.stringify(w);if(wj!==CL.last.ws&&canEditAny()){const {error}=await CL.sb.from('workspace').upsert({id:'main',data:w});if(error)throw error;CL.last.ws=wj}
-    syncSt('Tersimpan','ok')}
-  catch(e){if(e&&(e.code==='42501'||/row-level security/i.test(e.message||''))){syncSt('Tidak tersimpan: tidak ada izin','err');toast('Perubahan tidak tersimpan karena kamu tidak punya izin mengubah bagian ini');try{await cloudLoad();remoteRender()}catch(_){}}
+const FLAB={name:'Judul',title:'Judul',caption:'Caption',brief:'Brief',status:'Status',date:'Tanggal',time:'Jam',pillar:'Pillar',pillars:'Content Pillar',type:'Type',canva:'Canva Link',page:'Canva Page',imgs:'Foto/Media',cover:'Cover',video:'Video',body:'Isi halaman',comments:'Komentar',rem:'Reminder',remT:'Jam reminder',autoPost:'Posting otomatis',rel:'Related post',source:'Source',link:'Link',cp:'Properti tambahan',fav:'Favorit',icon:'Icon',parent:'Letak halaman',ttlink:'Link TikTok',sound:'Sound',views:'Views',assignee:'PIC'};
+const flab=k=>FLAB[k]||k;
+/* pos: urutan item. Hanya diubah kalau kamu memindah urutan, supaya tidak bentrok dengan orang lain */
+function planPos(arr,B){const want={};let mono=true,last=-Infinity;for(const x of arr){const b=B[x.id];if(b&&!b.del){if(b.pos<last){mono=false;break}last=b.pos}}
+  if(!mono){arr.forEach((x,i)=>want[x.id]=i*1024);return want}
+  const known=x=>want[x.id]!=null?want[x.id]:(B[x.id]&&!B[x.id].del?B[x.id].pos:null);
+  for(let i=0;i<arr.length;i++){const x=arr[i],b=B[x.id];if(b&&!b.del)continue;let p=null,n=null;for(let j=i-1;j>=0;j--){const v=known(arr[j]);if(v!=null){p=v;break}}for(let j=i+1;j<arr.length;j++){const bb=B[arr[j].id];if(bb&&!bb.del){n=bb.pos;break}}want[x.id]=p==null?(n==null?0:n-1024):(n==null?p+1024:(p+n)/2)}
+  return want}
+function buildRows(tb){const arr=S[TBL[tb]]||[],B=CL.base[tb]=CL.base[tb]||{},rows=[],snap={};const want=planPos(arr,B);
+  for(const x of arr){const b=B[x.id],row={id:x.id};let any=false;
+    if(!b||b.del){row.patch=clone(x);row.base={};row.unset=b&&b.d?Object.keys(b.d).filter(k=>!(k in x)):[];if(b&&b.del)row.del=false;any=true}
+    else{const p={},bs={},un=[];for(const k in x)if(!jeq(x[k],b.d[k])){p[k]=x[k];bs[k]=b.d[k]===undefined?null:b.d[k]}for(const k in b.d)if(!(k in x))un.push(k);
+      if(Object.keys(p).length||un.length){row.patch=clone(p);row.base=clone(bs);row.unset=un;any=true}}
+    if(want[x.id]!=null&&(!b||b.del||b.pos!==want[x.id])){row.pos=want[x.id];any=true}
+    if(any){if(!row.patch)row.patch={};rows.push(row);snap[x.id]=clone(x)}}
+  const ids=new Set(arr.map(x=>x.id));for(const id in B)if(!B[id].del&&!ids.has(id)&&!String(id).startsWith('__'))rows.push({id,patch:{},del:true});
+  return {rows,snap}}
+function wsOps(){const w=wsOf(),B=CL.wsBase||{},ops=[];
+  for(const k in w){if(jeq(w[k],B[k]))continue;if(isMap(w[k])&&isMap(B[k])){for(const s in w[k])if(!jeq(w[k][s],B[k][s]))ops.push({p:[k,s],v:w[k][s]===undefined?null:w[k][s]});for(const s in B[k])if(!(s in w[k]))ops.push({p:[k,s],del:true})}else ops.push({p:[k],v:w[k]===undefined?null:w[k]})}
+  for(const k in B)if(!(k in w)&&!wsSkip(k))ops.push({p:[k],del:true});
+  return {ops:clone(ops),snap:clone(w)}}
+async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;let changed=false;const conf=[];
+  try{await liftImages();
+    for(const tb in TBL){if(!CL.base[tb])CL.base[tb]={};const {rows,snap}=buildRows(tb);if(!rows.length)continue;const arr=S[TBL[tb]]=S[TBL[tb]]||[],B=CL.base[tb];
+      for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);const {data,error}=await CL.sb.rpc('wmk_patch',{tbl:tb,rows:part});if(error)throw error;
+        for(const r of data||[]){B[r.id]={d:r.data,pos:r.pos??0,del:!!r.deleted};const it=arr.find(x=>x.id===r.id),sn=snap[r.id],sent=part.find(z=>z.id===r.id);
+          if(r.deleted){if(it&&!(sent&&sent.del)){arr.splice(arr.indexOf(it),1);hDel(TBL[tb],r.id);changed=true;if(V.open===r.id)closePeek();toast(`"${textOf(it.name||it.title)||'Konten'}" sudah dihapus anggota lain. Bisa dikembalikan dari Trash.`)}continue}
+          if(it&&sn){for(const k of new Set([...Object.keys(r.data),...Object.keys(it)])){if(k==='id')continue;if(jeq(it[k],sn[k])&&!jeq(it[k],r.data[k])){setK(it,k,r.data[k]);hItem(TBL[tb],r.id,o=>setK(o,k,r.data[k]));changed=true}}}
+          if(r.conflicts&&r.conflicts.length)conf.push({t:textOf((it||r.data).name||(it||r.data).title)||'konten',keys:r.conflicts,by:r.by})}}}
+    if(canEditAny()){const {ops,snap}=wsOps();if(ops.length){const {data,error}=await CL.sb.rpc('wmk_ws_ops',{ops});if(error)throw error;const ob=CL.wsBase;CL.wsBase=clone(data);
+        for(const k of new Set([...Object.keys(data),...Object.keys(snap)])){if(wsSkip(k))continue;if(jeq(S[k],snap[k])&&!jeq(S[k],data[k])){setK(S,k,data[k]);hWs(k,null,data[k]);changed=true}}}}
+    syncSt('Tersimpan','ok');
+    if(conf.length){const c=conf[0];toast(`${c.by||'Anggota lain'} juga baru mengubah ${c.keys.map(flab).join(', ')} di "${c.t}". Versi kamu yang dipakai, versi sebelumnya ada di Riwayat.`)}}
+  catch(e){if(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))){syncSt('Tidak tersimpan: tidak ada izin','err');toast('Perubahan tidak tersimpan karena kamu tidak punya izin mengubah bagian ini');try{await cloudLoad({reset:true});changed=true}catch(_){}}
     else{syncSt(navigator.onLine?'Gagal simpan, mencoba lagi…':'Offline, menunggu koneksi…','err');clearTimeout(CL.rt);CL.rt=setTimeout(doPush,6000)}}
-  finally{CL.busy=0;if(CL.again){CL.again=0;doPush()}}}
-function remoteRender(){const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!a.closest('#auth')){CL.uiDirty=1;return}CL.uiDirty=0;HIST.last=JSON.stringify(S);rehydrate();renderSB()}
+  finally{CL.busy=0;if(changed)remoteRender();if(CL.again){CL.again=0;doPush()}}}
+function remoteRender(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!a.closest('#auth')&&!a.closest('dialog')){CL.uiDirty=1;return}CL.uiDirty=0;rehydrate();renderSB()}
 document.addEventListener('focusout',()=>{if(CL.uiDirty)setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body)remoteRender()},300)});
 function onRemote(p){const tb=p.table,r=p.new||{};if(!r.id)return;
-  if(tb==='workspace'){const j=JSON.stringify(r.data);if(j===CL.last.ws)return;CL.last.ws=j;for(const k in r.data)S[k]=r.data[k];for(const k in S)if(!(k in r.data)&&!TBL[k]&&!['items','stories','pages'].includes(k))delete S[k];return remoteRender()}
-  const key=TBL[tb];if(!key)return;const arr=S[key]=S[key]||[];const i=arr.findIndex(x=>x.id===r.id);
-  if(r.deleted){if(i<0)return;arr.splice(i,1)}else{if(i>=0&&JSON.stringify(arr[i])===JSON.stringify(r.data))return;if(i>=0)arr[i]=r.data;else arr.splice(Math.min(r.pos??arr.length,arr.length),0,r.data)}
-  CL.last[tb]=Object.fromEntries(arr.map((x,j)=>[x.id,rowKey(x,j)]));remoteRender()}
-function cloudLive(){CL.sb.channel('wmk').on('postgres_changes',{event:'*',schema:'public'},onRemote).subscribe();
-  addEventListener('online',()=>cloudPush());
-  document.addEventListener('visibilitychange',async()=>{if(document.hidden||CL.busy)return;const old=JSON.stringify(S);try{await doPush();await cloudLoad()}catch(_){return}if(JSON.stringify(S)!==old)remoteRender()})}
-function acctBtn(){if($('sbAcct'))return;const b=document.createElement('button');b.className='sbi';b.id='sbAcct';b.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c1.2-3 3.4-4.5 6-4.5s4.8 1.5 6 4.5"/></svg>Pengaturan & tim';$('sbTrash').after(b);b.onclick=()=>openAcct();
+  if(tb==='workspace'){if(mergeWs(r.data))remoteRender();return}
+  if(TBL[tb]&&mergeRow(tb,r))remoteRender()}
+function cloudLive(){CL.sb.channel('wmk').on('postgres_changes',{event:'*',schema:'public'},onRemote).subscribe(s=>{if(s==='SUBSCRIBED'&&CL.wasDown){CL.wasDown=0;resync()}if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED')CL.wasDown=1});
+  addEventListener('online',()=>{cloudPush();resync()});presStart();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync();presTrack()})}
+async function resync(){if(CL.busy)return;try{await doPush();if(await cloudLoad())remoteRender()}catch(_){}}
+function acctBtn(){if($('sbAcct'))return;const b=document.createElement('button');b.className='sbi';b.id='sbAcct';b.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c1.2-3 3.4-4.5 6-4.5s4.8 1.5 6 4.5"/></svg>Pengaturan & tim';$('sbTrash').after(b);b.onclick=()=>openAcct();const ac=document.createElement('button');ac.className='sbi';ac.id='sbAct';ac.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Aktivitas tim';$('sbTrash').before(ac);
   const s=document.createElement('span');s.id='syncSt';$('tBell').before(s)}
 const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
 /* ---------- Hak akses ---------- */
-const AREAS=[['feed','Feed Planner'],['story','Story Planner'],['assets','Assets'],['docs','Dokumen & halaman']];
+const AREAS=[['feed','Feed Planner'],['story','Story Planner'],['tiktok','TikTok Planner'],['assets','Assets'],['docs','Dokumen & halaman']];
 const LV={edit:'Bisa edit',view:'Hanya lihat',none:'Tidak bisa akses'};
-const permOf=u=>Object.assign({feed:'edit',story:'edit',assets:'edit',docs:'edit',del:true,canva:true},(u&&u.perms)||{});
+const permOf=u=>Object.assign({feed:'edit',story:'edit',tiktok:'edit',assets:'edit',docs:'edit',del:true,canva:true},(u&&u.perms)||{});
 function can(area,lvl){if(!CL.me||isOwner())return true;const v=permOf(CL.me)[area];return lvl==='edit'?v==='edit':v!=='none'}
 const canDel=()=>!CL.me||isOwner()||permOf(CL.me).del!==false;
 const canCanva=()=>!CL.me||isOwner()||permOf(CL.me).canva!==false;
 const canEditAny=()=>AREAS.some(([a])=>can(a,'edit'));
-const pageArea=p=>p?({feed:'feed',story:'story',drive:'assets'}[p.kind]||'docs'):'docs';
+const pageArea=p=>p?({feed:'feed',story:'story',tiktok:'tiktok',drive:'assets'}[p.kind]||'docs'):'docs';
 function presetOf(p){const v=AREAS.map(([a])=>p[a]);if(v.every(x=>x==='edit')&&p.del&&p.canva)return 'editor';if(v.every(x=>x==='view')&&!p.del&&!p.canva)return 'viewer';return 'custom'}
 function permSummary(u){if(u.role==='owner')return 'Akses penuh';const p=permOf(u),pr=presetOf(p);if(pr==='editor')return 'Editor — bisa edit semua';if(pr==='viewer')return 'Viewer — hanya lihat';return AREAS.map(([a,l])=>`${l}: ${LV[p[a]].toLowerCase()}`).join(' · ')+(p.del?'':' · tidak bisa hapus')}
 /* ---------- Pengaturan (tab) ---------- */
@@ -1904,14 +2033,14 @@ document.addEventListener('click',async e=>{const ed=e.target.closest('[data-tme
   if(dl){if(!confirm(`Hapus akun "${u.name}"? Akun ini tidak bisa login lagi.`))return;try{await teamApi({action:'delete',targetId:u.id});toast(u.name+' dihapus');loadTeam()}catch(x){toast(x.message)}return}
   memberForm(u)});
 /* ---------- Terapkan hak akses di tampilan ---------- */
-function curArea(){const pk=$('peek');if(pk&&!pk.hidden&&V.open){return (S.stories||[]).some(x=>x.id===V.open)?'story':'feed'}return pageArea(getP(V.page))}
+function curArea(){const pk=$('peek');if(pk&&!pk.hidden&&V.open){return (S.stories||[]).some(x=>x.id===V.open)?'story':(S.tiktok||[]).some(x=>x.id===V.open)?'tiktok':'feed'}return pageArea(getP(V.page))}
 let ROq=0;function applyRO(){if(ROq)return;ROq=requestAnimationFrame(()=>{ROq=0;if(!CL.me)return;const ro=!can(curArea(),'edit');document.querySelectorAll('[data-go]').forEach(el0=>{const el=el0.closest('.sbrow')||el0;const pg=getP(el0.dataset.go);const hide=!!pg&&!can(pageArea(pg),'view');if(hide!==!!el.dataset.rohide){el.style.display=hide?'none':'';if(hide)el.dataset.rohide=1;else delete el.dataset.rohide}});document.body.classList.toggle('ro',ro);document.body.classList.toggle('nodel',!canDel());document.body.classList.toggle('nocanva',!canCanva());
   const zones=document.querySelectorAll('#main,#peek');zones.forEach(z=>{z.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.dbbar,#tabs,#fsPop,#sdlg,#tmenu,.tlbar,.igtool,.tabs,#crumb,.topbar,.fsearch,#qBox,[data-ro-ok]'))return;const isNav=el.tagName==='BUTTON'&&(el.matches('[data-open],[data-sopen],[data-relopen],[data-go],[data-tlnav],[data-igt],.opn,#pClose,[data-mopen],.lrow,.thc,.tile')||el.closest('.cal-nav,.calnav,.mnav'));
       if(ro&&!isNav&&!el.disabled&&el.tagName!=='BUTTON'){el.disabled=true;el.dataset.rodis=1}else if(!ro&&el.dataset.rodis){el.disabled=false;delete el.dataset.rodis}});
     z.querySelectorAll('[contenteditable]').forEach(el=>{if(ro&&el.getAttribute('contenteditable')==='true'){el.setAttribute('contenteditable','false');el.dataset.roce=1}else if(!ro&&el.dataset.roce){el.setAttribute('contenteditable','true');delete el.dataset.roce}})})})}
 new MutationObserver(()=>applyRO()).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('dragstart',e=>{if(document.body.classList.contains('ro')&&e.target.closest&&e.target.closest('#main,#peek')){e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener('click',e=>{if(!document.body.classList.contains('ro'))return;const b=e.target.closest('#new,#newDd,#sNew,.addrow,[data-coladd],.bplus,#gPlan,#pDel,.mdel,[data-cdel],#bulk button,[data-add],.cadd,[data-newday]');if(b&&b.closest('#main,#peek,#bulk')){e.preventDefault();e.stopPropagation();toast('Kamu hanya punya akses lihat di bagian ini')}},true);
+document.addEventListener('click',e=>{if(!document.body.classList.contains('ro'))return;const b=e.target.closest('#new,#newDd,#sNew,#ttNew,[data-ttadd],.addrow,[data-coladd],.bplus,#gPlan,#pDel,.mdel,[data-cdel],#bulk button,[data-add],.cadd,[data-newday]');if(b&&b.closest('#main,#peek,#bulk')){e.preventDefault();e.stopPropagation();toast('Kamu hanya punya akses lihat di bagian ini')}},true);
 /* ---------- Foto & file ke Cloudflare R2 (lewat /api/upload) ---------- */
 const extOf=b=>{const t=(b.type||'').split('/')[1]||'';const m={jpeg:'jpg','quicktime':'mov','svg+xml':'svg','vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','msword':'doc','vnd.ms-excel':'xls','plain':'txt'};return (b.name&&b.name.includes('.')?b.name.split('.').pop():(m[t]||t||'bin')).toLowerCase()};
 async function cloudUp(blob){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const ext=extOf(blob);
@@ -2006,7 +2135,7 @@ const IGS={published:['c-green','Sudah diposting'],publishing:['c-blue','Sedang 
 function igCtl(it,kind){const s=IGS[it.igStatus];const can0=!CL.me||can(kind,'edit');
   return `<div class="igc" data-igid="${it.id}" data-igkind="${kind}">${s?`<span class="pill ${s[0]}">${s[1]}</span>`:''}${it.igLink?` <a href="${esc(it.igLink)}" target="_blank" rel="noopener">Lihat di Instagram ↗</a>`:''}${it.igStatus==='failed'&&it.igError?`<div class="igerr">${esc(it.igError)}</div>`:''}
   ${it.igStatus==='published'?'':`<div class="igrow"><label class="pmchk"><input type="checkbox" data-igauto${it.autoPost?' checked':''}${can0?'':' disabled'}> Posting otomatis pada</label><input type="time" data-igtime value="${esc(it.time||'09:00')}"${can0?'':' disabled'}><span class="fse">${it.date?fmt(it.date):'(isi tanggal dulu)'} WIB</span></div>`}
-  ${CL.me&&can0?`<button class="acbtn sm" data-igpost>${it.igStatus==='published'?'Posting ulang':'Posting sekarang'}</button>`:''}</div>`}
+  ${it.igStats?igStatsHTML(it):''}${it.igId&&CL.me?'<button class="acbtn sm" data-igins>Perbarui angka</button> ':''}${CL.me&&can0?`<button class="acbtn sm" data-igpost>${it.igStatus==='published'?'Posting ulang':'Posting sekarang'}</button>`:''}</div>`}
 document.addEventListener('change',e=>{const w=e.target.closest&&e.target.closest('[data-igid]');if(!w)return;const it=get(w.dataset.igid);if(!it)return;
   if(e.target.matches('[data-igauto]')){if(e.target.checked&&!it.date){e.target.checked=false;return toast('Isi tanggal konten dulu')}it.autoPost=e.target.checked;if(it.igStatus==='failed')it.igStatus='';save();toast(it.autoPost?'Akan diposting otomatis '+fmt(it.date)+' jam '+(it.time||'09:00')+' WIB':'Posting otomatis dimatikan')}
   if(e.target.matches('[data-igtime]')){it.time=e.target.value||'09:00';save()}});
@@ -2028,8 +2157,164 @@ async function bootCloud(){if('serviceWorker' in navigator)navigator.serviceWork
   if(session)await afterLogin(session);else renderLogin();
   CL.sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&CL.me){CL.me=null;location.reload()}})}
 
+/* ================= SIAPA YANG SEDANG ONLINE ================= */
+const PR={ch:null,others:[],warned:''};
+const PCOLS=['#e16259','#d9730d','#cb912f','#448361','#337ea9','#9065b0','#c14c8a','#64473a'];
+const ucol=id=>PCOLS[hue(String(id||'x'))%8];
+const avHTML=(u,cls)=>`<span class="pav ${cls||''}" style="--pc:${ucol(u.uid)}" title="${esc(u.name)}">${ini(u.name)}</span>`;
+function presStart(){if(PR.ch||!CL.sb||!CL.me)return;PR.ch=CL.sb.channel('wmk-presence',{config:{presence:{key:CL.me.id}}});
+  PR.ch.on('presence',{event:'sync'},presSync).subscribe(s=>{if(s==='SUBSCRIBED')presTrack()});
+  if(!$('presBar')){const b=document.createElement('span');b.id='presBar';$('tBell').before(b)}
+  new MutationObserver(()=>{clearTimeout(PR.mt);PR.mt=setTimeout(presPaint,120)}).observe($('main'),{childList:true,subtree:true});
+  new MutationObserver(()=>{clearTimeout(PR.mt2);PR.mt2=setTimeout(presPaint,120)}).observe($('pk'),{childList:true})}
+const presField=a=>{if(!a||!a.closest||!a.closest('#pk'))return null;return a.dataset.p||(a.id&&a.id!=='pk'?a.id:null)||(a.closest('[data-body-of]')?'body':null)};
+function presTrack(){clearTimeout(PR.t);PR.t=setTimeout(()=>{if(!PR.ch||!CL.me)return;PR.ch.track({uid:CL.me.id,name:CL.me.name,page:V.page,open:V.open||null,field:document.hidden?null:presField(document.activeElement),away:document.hidden,at:Date.now()}).catch(()=>{})},150)}
+function presSync(){const st=PR.ch.presenceState();const o=[];for(const k in st){if(k===CL.me.id)continue;const m=st[k][st[k].length-1];if(m)o.push(m)}PR.others=o;presPaint()}
+const pageName=id=>id==='home'?'Home':(getP(id)?pgTitle(getP(id)):'—');
+function presPaint(){const bar=$('presBar');if(!bar)return;const o=PR.others;
+  const h=o.map(u=>`<span class="pav${u.away?' away':''}" style="--pc:${ucol(u.uid)}" title="${esc(u.name)} · ${u.away?'tidak aktif':esc(pageName(u.page))}${u.open&&get(u.open)?' · membuka "'+esc(textOf(get(u.open).name)||'konten')+'"':''}">${ini(u.name)}</span>`).join('');if(bar.innerHTML!==h)bar.innerHTML=h;
+  document.querySelectorAll('.prv').forEach(el=>{el.classList.remove('prv');el.removeAttribute('data-who')});
+  o.forEach(u=>{if(!u.open||u.away)return;document.querySelectorAll(`#main [data-id="${u.open}"],#main [data-sid="${u.open}"],#main [data-sopen="${u.open}"],#main [data-ttopen="${u.open}"]`).forEach(el=>{const t=el.closest('tr')||el;t.classList.add('prv');t.style.setProperty('--pc',ucol(u.uid));t.dataset.who=(String(u.name||'?').trim()[0]||'?').toUpperCase()})});
+  const pk=$('pk');if(!pk)return;pk.querySelectorAll('.prf').forEach(el=>{el.classList.remove('prf');el.removeAttribute('data-who')});
+  const here=V.open?o.filter(u=>u.open===V.open&&!u.away):[];let ban=pk.querySelector('#pkPres');
+  if(here.length){const t=`${here.map(u=>avHTML(u)).join('')}<span>${here.map(u=>esc(u.name)).join(', ')} juga membuka ini${here.some(u=>u.field)?' · '+here.filter(u=>u.field).map(u=>`${esc(u.name)} sedang mengubah ${esc(flab(u.field==='pName'?'name':u.field))}`).join(', '):''}</span>`;
+    if(!ban){ban=document.createElement('div');ban.id='pkPres';const bar2=pk.querySelector('.pkbar');if(bar2)bar2.after(ban);else pk.prepend(ban)}if(ban.innerHTML!==t)ban.innerHTML=t}else if(ban)ban.remove();
+  here.forEach(u=>{if(!u.field)return;const el=u.field==='body'?pk.querySelector('[data-body-of]'):(pk.querySelector(`[data-p="${CSS.escape(u.field)}"]`)||pk.querySelector('#'+CSS.escape(u.field)));const box=el&&(el.closest('.pr,.pb,.sec')||el);if(box){box.classList.add('prf');box.style.setProperty('--pc',ucol(u.uid));box.dataset.who=u.name+' sedang mengetik'}})}
+document.addEventListener('focusin',e=>{if(!CL.me)return;presTrack();const f=presField(e.target);if(!f||!V.open)return;const u=PR.others.find(x=>x.open===V.open&&x.field===f&&!x.away);const key=V.open+f;if(u&&PR.warned!==key){PR.warned=key;toast(`${u.name} sedang mengubah ${flab(f==='pName'?'name':f)} ini. Kalau kalian mengubah kolom yang sama, yang terakhir disimpan yang dipakai (versi lain tetap ada di Riwayat).`)}});
+document.addEventListener('focusout',()=>{if(CL.me)presTrack()});
+addEventListener('hashchange',()=>{if(CL.me)presTrack()});
+
+/* ================= RIWAYAT PERUBAHAN ================= */
+const TBLOF=it=>!it?null:it.kind==='story'?'stories':it.kind==='tiktok'?'tiktok_items':S.pages.includes(it)?'pages':'feed_items';
+const objOf=(tb,id)=>tb==='pages'?getP(id):get(id);
+function hval(v){if(v===undefined||v===null||v==='')return '<i>kosong</i>';if(v&&v._big)return '<i>(isi panjang)</i>';if(Array.isArray(v))return v.length?v.length+' item':'<i>kosong</i>';if(typeof v==='boolean')return v?'Ya':'Tidak';if(typeof v==='object')return '<i>(diubah)</i>';const t=textOf(String(v));return esc(t.length>160?t.slice(0,160)+'…':t)}
+function ago(ts){const s=(Date.now()-new Date(ts))/1e3;if(s<60)return 'baru saja';if(s<3600)return Math.floor(s/60)+' menit lalu';if(s<86400)return Math.floor(s/3600)+' jam lalu';return new Date(ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+const KV={create:'membuat',delete:'menghapus',restore:'mengembalikan',update:'mengubah'};
+const TBN={feed_items:'Feed',stories:'Story',pages:'Halaman',tiktok_items:'TikTok'};
+async function openHist(tb,id){const d=$('histDlg');const it=id?objOf(tb,id):null;
+  d.innerHTML=`<div class="dph"><b>${id?'Riwayat perubahan':'Aktivitas tim'}</b>${it?`<span class="hst">${esc(textOf(it.name||it.title)||'Tanpa judul')}</span>`:''}<span class="sp"></span><button id="hiX">Tutup</button></div><div class="hib" id="hiB"><p class="achint">Memuat…</p></div>`;
+  if(!d.open)d.showModal();$('hiX').onclick=()=>d.close();
+  let q=CL.sb.from('activity').select('*').order('at',{ascending:false}).limit(id?80:150);if(id)q=q.eq('tbl',tb).eq('item_id',id);
+  const {data,error}=await q;const B=$('hiB');if(!B)return;if(error){B.innerHTML=`<p class="achint">${esc(error.message)}</p>`;return}
+  if(!data.length){B.innerHTML='<div class="empty">Belum ada catatan perubahan. Perubahan baru akan tercatat mulai sekarang.</div>';return}
+  B.innerHTML=data.map(a=>{const ks=Object.keys(a.changes||{});const ob=objOf(a.tbl,a.item_id);const ed=ob&&canEditTbl(a.tbl);
+    return `<div class="hir"><span class="pav" style="--pc:${ucol(a.uid)}">${ini(a.name)}</span><div class="hic"><div><b>${esc(a.name||'Sistem')}</b> ${KV[a.kind]||a.kind}${a.kind==='update'?' '+ks.map(flab).map(esc).join(', '):''}${id?'':` <button class="hil" data-hopen="${a.tbl}|${a.item_id}">${TBN[a.tbl]||''} · ${esc(a.title||'Tanpa judul')}</button>`} <time>${ago(a.at)}</time></div>
+      ${a.kind==='update'?`<div class="hid">${ks.map(k=>{const c=a.changes[k];const big=(c.o&&c.o._big);return `<div class="hik"><span class="hkl">${esc(flab(k))}</span><span class="hov">${hval(c.o)}</span><span class="har">→</span><span class="hnv">${hval(c.n)}</span>${ed&&!big?`<button class="acbtn sm" data-hrev="${a.id}|${esc(k)}" title="Kembalikan ke nilai sebelum perubahan ini">Kembalikan</button>`:''}</div>`}).join('')}</div>`:''}</div></div>`}).join('');
+  B.onclick=e=>{const o=e.target.closest('[data-hopen]');if(o){const [t,i]=o.dataset.hopen.split('|');d.close();openObj(t,i);return}
+    const r=e.target.closest('[data-hrev]');if(r){const [aid,k]=r.dataset.hrev.split('|');const a=data.find(x=>String(x.id)===aid);if(!a)return;const ob=objOf(a.tbl,a.item_id);if(!ob)return toast('Konten ini sudah tidak ada');
+      const v=a.changes[k].o;if(v===undefined||v===null)delete ob[k];else ob[k]=hclone(v);save();render();renderPage();if(V.open)fillPeek();toast(`${flab(k)} dikembalikan`);r.disabled=true;r.textContent='Dikembalikan'}}}
+function canEditTbl(tb){return can({feed_items:'feed',stories:'story',pages:'docs',tiktok_items:'tiktok'}[tb],'edit')}
+function openObj(tb,id){if(tb==='pages'){if(getP(id))go(id);else toast('Halaman ini sudah dihapus');return}const it=get(id);if(!it)return toast('Konten ini sudah dihapus');go(tb==='stories'?'story':tb==='tiktok_items'?'tiktok':'feed');openPeek(id)}
+document.addEventListener('click',e=>{const b=e.target.closest('#pHist');if(b){const it=cur();if(it)openHist(TBLOF(it),it.id);return}
+  if(e.target.closest('#sbAct')){openHist(null,null);return}});
+
+/* ================= BANK CAPTION & HASHTAG ================= */
+if(!isMap(S.cbCaps))S.cbCaps={};if(!isMap(S.cbTags))S.cbTags={};
+const BK={tab:'cap',q:'',target:null};
+const tagCount=t=>(String(t||'').match(/(^|\s)#[^\s#]+/g)||[]).length;
+function capInfo(t,tt){const n=String(t||'').length,h=tagCount(t),max=tt?4000:2200;return `<span class="${n>max?'bad':''}">${n}/${max} karakter</span> · <span class="${!tt&&h>30?'bad':''}">${h}${tt?'':'/30'} hashtag</span>`}
+function openBank(targetId){BK.target=targetId||null;BK.q='';renderBank();const d=$('bankDlg');if(!d.open)d.showModal()}
+function bankList(){const m=BK.tab==='cap'?S.cbCaps:S.cbTags;const q=BK.q.toLowerCase();return Object.values(m).filter(x=>!q||((x.title||x.name||'')+' '+x.text).toLowerCase().includes(q)).sort((a,b)=>(b.ts||0)-(a.ts||0))}
+function renderBank(){const d=$('bankDlg');const t=BK.target?get(BK.target):null;const ed=canEditAny();const cap=BK.tab==='cap';
+  d.innerHTML=`<div class="dph"><b>Bank caption & hashtag</b>${t?`<span class="hst">untuk "${esc(textOf(t.name)||'konten ini')}"</span>`:''}<span class="sp"></span><button id="bkX">Tutup</button></div>
+  <div class="bkt"><div class="seg"><button aria-checked="${cap}" data-bktab="cap">Caption (${Object.keys(S.cbCaps).length})</button><button aria-checked="${!cap}" data-bktab="tag">Grup hashtag (${Object.keys(S.cbTags).length})</button></div><input id="bkQ" placeholder="Cari…" value="${esc(BK.q)}" aria-label="Cari">${ed?`<button class="authb" id="bkNew">+ ${cap?'Caption':'Grup'} baru</button>`:''}</div>
+  ${t&&ed&&cap&&String(t.caption||'').trim()?'<button class="acbtn sm" id="bkSave">Simpan caption konten ini ke bank</button>':''}
+  <div class="bkl" id="bkL">${bankList().map(x=>`<div class="bki" data-bk="${x.id}"><input class="bkn" data-bkf="${cap?'title':'name'}" value="${esc(cap?x.title:x.name)}" placeholder="${cap?'Judul, mis. Promo payday':'Nama grup, mis. Denim'}"${ed?'':' disabled'}><textarea data-bkf="text" rows="3" placeholder="${cap?'Tulis caption…':'#wearmykind #ootdindo …'}"${ed?'':' disabled'}>${esc(x.text)}</textarea>
+    <div class="bkf"><span class="capc">${capInfo(x.text,t&&t.kind==='tiktok')}</span><span class="sp"></span>${t?(cap?`<button class="acbtn sm" data-bkuse="replace">Pakai (ganti)</button><button class="acbtn sm" data-bkuse="append">Tambahkan</button>`:`<button class="acbtn sm" data-bkuse="append">Tambahkan ke caption</button>`):''}<button class="acbtn sm" data-bkcopy>Salin</button>${ed?'<button class="acbtn sm danger" data-bkdel>Hapus</button>':''}</div></div>`).join('')||`<div class="empty">${BK.q?'Tidak ada yang cocok.':cap?'Belum ada caption tersimpan. Simpan caption yang sering dipakai di sini.':'Belum ada grup hashtag. Buat grup, mis. "Denim" berisi hashtag yang biasa dipakai.'}</div>`}</div>`;
+  d.querySelectorAll('textarea').forEach(fit)}
+document.addEventListener('click',e=>{const d=$('bankDlg');if(e.target.closest('[data-bank]')){const it=cur();openBank(it&&it.id);return}if(e.target.closest('#sbBank')){openBank(null);return}
+  if(!d||!d.contains(e.target))return;const m=()=>BK.tab==='cap'?S.cbCaps:S.cbTags;
+  if(e.target.id==='bkX'){d.close();return}
+  const tb=e.target.closest('[data-bktab]');if(tb){BK.tab=tb.dataset.bktab;renderBank();return}
+  if(e.target.id==='bkNew'){const id='b'+uid();m()[id]=BK.tab==='cap'?{id,title:'',text:'',ts:Date.now()}:{id,name:'',text:'',ts:Date.now()};save();BK.q='';renderBank();d.querySelector(`[data-bk="${id}"] input`)?.focus();return}
+  if(e.target.id==='bkSave'){const t=get(BK.target);const id='b'+uid();S.cbCaps[id]={id,title:textOf(t.name)||'Caption',text:t.caption||'',ts:Date.now()};save();BK.tab='cap';renderBank();toast('Caption disimpan ke bank');return}
+  const row=e.target.closest('[data-bk]');if(!row)return;const x=m()[row.dataset.bk];if(!x)return;
+  if(e.target.closest('[data-bkdel]')){if(!confirm('Hapus dari bank?'))return;delete m()[x.id];save();renderBank();return}
+  if(e.target.closest('[data-bkcopy]')){navigator.clipboard.writeText(x.text||'').then(()=>toast('Disalin'),()=>toast('Tidak bisa menyalin'));return}
+  const u=e.target.closest('[data-bkuse]');if(u){const t=get(BK.target);if(!t)return;const c=String(t.caption||'');t.caption=u.dataset.bkuse==='replace'||!c.trim()?x.text:c.replace(/\s+$/,'')+'\n\n'+x.text;x.ts=Date.now();save();d.close();if(V.open)fillPeek();render();toast('Caption diperbarui')}});
+document.addEventListener('input',e=>{const d=$('bankDlg');if(!d||!d.contains(e.target))return;if(e.target.id==='bkQ'){BK.q=e.target.value;const p=e.target.selectionStart;renderBank();const q=$('bkQ');q.focus();q.setSelectionRange(p,p);return}
+  const row=e.target.closest('[data-bk]');const f=e.target.dataset.bkf;if(!row||!f)return;const m=BK.tab==='cap'?S.cbCaps:S.cbTags;const x=m[row.dataset.bk];if(!x)return;x[f]=e.target.value;save();if(f==='text'){fit(e.target);const t=BK.target?get(BK.target):null;row.querySelector('.capc').innerHTML=capInfo(x.text,t&&t.kind==='tiktok')}});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#pk textarea[data-p="caption"]')){const c=$('pk').querySelector('[data-capc]');const it=cur();if(c&&it)c.innerHTML=capInfo(e.target.value,it.kind==='tiktok')}});
+
+/* ================= INSIGHT INSTAGRAM ================= */
+const nfmt=n=>n==null||n===''?'–':(n=+n,n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'jt':n>=1e4?Math.round(n/1e3)+'rb':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'rb':String(n));
+const IGM=[['views','Views'],['reach','Reach'],['likes','Likes'],['comments','Komentar'],['saved','Disimpan'],['shares','Dibagikan'],['replies','Balasan']];
+function igStatsHTML(it){const s=it.igStats;if(!s)return '';return `<div class="igst">${IGM.filter(([k])=>s[k]!=null).map(([k,l])=>`<div><b>${nfmt(s[k])}</b><small>${l}</small></div>`).join('')}</div><div class="fse">Angka dari Instagram · diperbarui ${ago(s.at)}${s.reach?` · engagement ${((((s.likes||0)+(s.comments||0)+(s.saved||0)+(s.shares||0))/s.reach)*100).toFixed(1)}% dari reach`:''}</div>`}
+const statBadge=s=>`<span class="tst">${s.views!=null?`<span>▷ ${nfmt(s.views)}</span>`:''}${s.likes!=null?`<span>♥ ${nfmt(s.likes)}</span>`:''}</span>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-igins]');if(!b)return;const w=b.closest('[data-igid]');const it=get(w.dataset.igid);if(!it)return;b.disabled=true;b.textContent='Mengambil…';
+  try{const o=await fnCall('instagram',{action:'insights',id:it.id,kind:w.dataset.igkind});if(o.stats){it.igStats=o.stats;if(CL.base[TBLOF(it)]&&CL.base[TBLOF(it)][it.id])CL.base[TBLOF(it)][it.id].d.igStats=o.stats;fillPeek();renderGrid();toast('Angka insight diperbarui')}else toast(o.error||'Belum ada angka')}catch(x){toast(x.message)}b.disabled=false;b.textContent='Perbarui angka'});
+const INS={by:'reach',days:30};
+function openIns(){renderIns();const d=$('insDlg');if(!d.open)d.showModal()}
+function renderIns(){const d=$('insDlg');const a=S.igAccount||null;const lim=ymd(new Date(Date.now()-INS.days*864e5));
+  const rows=[...S.items.map(x=>[x,'Feed']),...S.stories.map(x=>[x,'Story'])].filter(([x])=>x.igStats&&(INS.days>365||(x.igAt?ymd(new Date(+x.igAt)):(x.date||''))>=lim));
+  const sum=k=>rows.reduce((t,[x])=>t+(+x.igStats[k]||0),0);const reach=sum('reach'),inter=sum('likes')+sum('comments')+sum('saved')+sum('shares');
+  rows.sort((p,q)=>(+q[0].igStats[INS.by]||0)-(+p[0].igStats[INS.by]||0));
+  d.innerHTML=`<div class="dph"><b>Insight Instagram</b>${a&&a.username?`<span class="hst">@${esc(a.username)}</span>`:''}<span class="sp"></span><button id="inX">Tutup</button></div><div class="hib">
+  ${a?`<div class="inacc"><div><b>${nfmt(a.followers_count)}</b><small>Followers</small></div><div><b>${nfmt(a.media_count)}</b><small>Total postingan</small></div><div><b>${nfmt(reach)}</b><small>Reach ${INS.days>365?'semua':INS.days+' hari'}</small></div><div><b>${reach?(inter/reach*100).toFixed(1)+'%':'–'}</b><small>Engagement rata-rata</small></div></div><p class="fse">Akun diperbarui ${ago(a.at)}. Angka tiap post diperbarui otomatis tiap beberapa jam.</p>`:'<p class="achint">Belum ada data. Insight muncul setelah Instagram terhubung dan ada konten yang diposting lewat aplikasi ini.</p>'}
+  <div class="inbar"><label>Urutkan <select id="inBy">${IGM.map(([k,l])=>`<option value="${k}"${INS.by===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Periode <select id="inDays">${[[7,'7 hari'],[30,'30 hari'],[90,'90 hari'],[9999,'Semua']].map(([v,l])=>`<option value="${v}"${INS.days==v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  ${rows.length?`<table class="intab"><thead><tr><th>Konten</th>${IGM.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(([x,k])=>`<tr data-inopen="${x.id}"><td><b>${esc(textOf(x.name)||'Tanpa judul')}</b><small>${k} · ${x.date?fmt(x.date):''}</small></td>${IGM.map(([m])=>`<td>${nfmt(x.igStats[m])}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada konten dengan angka insight di periode ini.</div>'}</div>`;
+  $('inX').onclick=()=>d.close();$('inBy').onchange=e=>{INS.by=e.target.value;renderIns()};$('inDays').onchange=e=>{INS.days=+e.target.value;renderIns()};
+  d.querySelectorAll('[data-inopen]').forEach(r=>r.onclick=()=>{const it=get(r.dataset.inopen);d.close();go(isStory(it)?'story':'feed');openPeek(it.id)})}
+
+/* ================= TIKTOK PLANNER ================= */
+if(!Array.isArray(S.tiktok))S.tiktok=[];
+const TTI='<svg viewBox="0 0 20 20"><path d="M11.5 3v9.2a2.8 2.8 0 1 1-2.4-2.8M11.5 3c.4 2 1.8 3.3 3.8 3.5"/></svg>';
+const TTT=['Video','Photo','Live'];
+function ensureSys(){if(!Array.isArray(S.pages))return;if(!getP('tiktok')){const i=S.pages.findIndex(p=>p.id==='story');S.pages.splice(i>=0?i+1:S.pages.length,0,{id:'tiktok',title:'WMK TikTok Planner',kind:'tiktok',parent:null,open:true,fav:true})}if(!Array.isArray(S.tiktok))S.tiktok=[];if(!isMap(S.cbCaps))S.cbCaps={};if(!isMap(S.cbTags))S.cbTags={}}
+ensureSys();
+const ttp=()=>getP('tiktok');
+function ttList(){const q=(V.ttq||'').toLowerCase();return S.tiktok.filter(x=>!q||((x.name||'')+' '+(x.caption||'')+' '+(x.brief||'')).toLowerCase().includes(q))}
+function ttMedia(x){const v=vids.get(x.id);const s=x.cover||x.poster||(srcs(x)[0]||{}).src;if(v)return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline autoplay preload="metadata"${s?` poster="${esc(s)}"`:''} data-vfb="${s?esc(s):''}"></video>`;return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<div class="noimg">${esc(x.name||'no image yet')}</div>`}
+function renderTTPrev(){const its=S.tiktok.filter(x=>x.date&&(!V.tthide||['Ready','Posted'].includes(x.status))).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));const tv=S.tiktok.reduce((t,x)=>t+(+x.views||0),0);
+  return `<div class="ttph"><div class="ttav">${esc(String(S.brand||'w')[0])}</div><b>@${esc(S.ttUser||'wearmykind')}</b><div class="ttstat"><span><b>${its.length}</b>Konten</span><span><b>${nfmt(tv)}</b>Views</span><span><b>${S.tiktok.filter(x=>x.status==='Posted').length}</b>Posted</span></div><div class="tttab">▦</div></div>
+  <div class="ttgrid">${its.map(x=>`<button class="tttile" data-ttopen="${x.id}" aria-label="${esc(x.name||'Konten')}">${ttMedia(x)}<span class="ttv">▷ ${x.views?nfmt(x.views):'0'}</span><span class="ttd">${fmt(x.date)}</span>${x.type==='Photo'?'<span class="badge">▤</span>':''}</button>`).join('')||'<p class="fse" style="grid-column:1/-1;padding:16px">Belum ada konten bertanggal.</p>'}</div>
+  <div class="ttopt"><label class="pmchk"><input type="checkbox" id="ttHide"${V.tthide?' checked':''} data-ro-ok> Hanya Ready & Posted</label><input id="ttUser" placeholder="username TikTok" value="${esc(S.ttUser||'')}" aria-label="Username TikTok"></div>`}
+const TTV=[['table','Table'],['cal','Calendar'],['board','Status Board']];
+function ttRow(it){return `<tr data-ttid="${it.id}"><td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-tf="date" value="${esc(it.date)}" aria-label="Tanggal"></td>
+  <td><div class="nmw"><input data-tf="name" value="${esc(it.name)}" placeholder="Judul konten" aria-label="Judul"><button class="opn" data-ttopen="${it.id}">Open</button></div></td>
+  <td><select class="pill ${pc('type',it.type)}" data-tf="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select></td>
+  <td>${cellSel('pillar',it.pillar,1).replace('data-f=','data-tf=')}</td><td>${statusPill(it.status,'data-tf="status"')}</td>
+  <td><input data-tf="caption" value="${esc(it.caption)}" placeholder="Caption" aria-label="Caption"></td>
+  <td><button class="thc" data-ttopen="${it.id}">${it.cover||srcs(it)[0]?`<img src="${esc(it.cover||srcs(it)[0].src)}" alt="">`:''}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td></tr>`}
+function ttTable(items){const r=items.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));return `<div class="tw"><table class="ttt"><colgroup><col style="width:100px"><col style="width:220px"><col style="width:100px"><col style="width:130px"><col style="width:110px"><col style="width:260px"><col style="width:90px"></colgroup><thead><tr><th>Date</th><th>Judul</th><th>Type</th><th>Pillar</th><th>Status</th><th>Caption</th><th>Media</th></tr></thead><tbody>${r.map(ttRow).join('')}</tbody></table></div><button class="addrow" data-ttadd="">+ New</button>`}
+function ttCard(it){return `<button class="cc" draggable="true" data-ttopen="${it.id}" data-ttdrag="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b><span class="pills"><span class="pill ${pc('status',it.status)}">${esc(it.status)}</span>${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}</span></button>`}
+function ttCal(items){const y=V.tty??now.getFullYear(),m=V.ttm??now.getMonth();const first=new Date(y,m,1);const start=new Date(y,m,1-((first.getDay()+6)%7));const last=new Date(y,m+1,0);const span=Math.ceil(((first.getDay()+6)%7+last.getDate())/7)*7;
+  const by={};items.forEach(it=>{if(it.date)(by[it.date]=by[it.date]||[]).push(it)});
+  let h=`<div class="mh"><h2>${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><button data-ttnav="-1" aria-label="Bulan sebelumnya">‹</button><button data-ttnav="0">Today</button><button data-ttnav="1" aria-label="Bulan berikutnya">›</button></div><div class="cal">`+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<span;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);const k=ymd(d);h+=`<div class="day${d.getMonth()!==m?' out':''}" data-ttday="${k}"><button class="add" data-ttadd="${k}" aria-label="Tambah di ${k}">+</button><div class="dn${k===TODAY?' today':''}">${d.getDate()}</div>${(by[k]||[]).map(ttCard).join('')}</div>`}
+  return h+'</div>'}
+function ttBoard(items){return `<div class="board" style="grid-template-columns:repeat(${STATUS.length},minmax(220px,240px))">${STATUS.map(s=>{const c=items.filter(i=>i.status===s);return `<div class="col k-${pc('status',s).slice(2)}" data-ttst="${esc(s)}"><div class="ch"><span class="pill ${pc('status',s)}">${esc(s)}</span><span class="n">${c.length}</span></div>${c.map(ttCard).join('')}<button class="addc" data-ttadd="" data-ttaddst="${esc(s)}">+ New</button></div>`}).join('')}</div>`}
+function renderTTDB(){const v=V.ttv||'table',items=ttList();
+  $('ttbar').innerHTML=`<div class="vtabs">${TTV.map(([k,l])=>`<button class="vt${k===v?' on':''}" data-ttv="${k}"><span class="vi">${VI[k==='board'?'list':k==='cal'?'timeline':'list']||''}</span> ${l}</button>`).join('')}</div><span class="sp"></span><input id="ttQ" type="search" placeholder="Cari…" value="${esc(V.ttq||'')}" aria-label="Cari TikTok"><button class="new" id="ttNew">New</button>`;
+  $('ttview').innerHTML=v==='cal'?ttCal(items):v==='board'?ttBoard(items):ttTable(items)}
+function renderTT(){const p=ttp();if(!p)return;$('ttPage').innerHTML=`${headHTML(p)}<div class="spg ttpg${p.cover?' hasc':''}">${ctlHTML(p)}<h1 class="sttl" id="ttTitle" contenteditable="true" spellcheck="false">${esc(p.title||'WMK TikTok Planner')}</h1>
+  <p class="achint">Rencana konten TikTok. Posting otomatis ke TikTok baru bisa setelah aplikasi lolos audit TikTok, jadi untuk sekarang posting manual dari aplikasi TikTok lalu tempel link-nya di konten.</p>
+  <div class="ttwrap"><div class="ttphone" id="ttPrev">${renderTTPrev()}</div><div class="ttdb"><div class="dbbar" id="ttbar"></div><div id="ttview"></div></div></div></div>`;renderTTDB()}
+function rerenderTT(){if(V.page!=='tiktok'||!$('ttPrev'))return;$('ttPrev').innerHTML=renderTTPrev();const a=document.activeElement;if(a&&a.closest&&a.closest('#ttview')&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;renderTTDB()}
+function newTT(date,st){const it={id:uid(),kind:'tiktok',name:'',date:date||'',time:'',type:'Video',status:st||'Idea',pillar:'',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:'',sound:'',ttlink:'',views:'',comments:[],body:[],tplDone:true};S.tiktok.push(it);save();rerenderTT();openPeek(it.id,true)}
+const TTP=$('ttPage');
+TTP.addEventListener('click',e=>{const g=s=>e.target.closest(s);
+  if(g('[data-ttopen]')&&!g('[data-ttadd]')){openPeek(g('[data-ttopen]').dataset.ttopen);return}
+  if(g('[data-ttadd]')){const b=g('[data-ttadd]');newTT(b.dataset.ttadd,b.dataset.ttaddst);return}
+  if(g('#ttNew')){newTT('');return}
+  if(g('[data-ttv]')){V.ttv=g('[data-ttv]').dataset.ttv;renderTTDB();return}
+  const n=g('[data-ttnav]');if(n){const d=+n.dataset.ttnav;if(!d){V.tty=now.getFullYear();V.ttm=now.getMonth()}else{const x=new Date(V.tty??now.getFullYear(),(V.ttm??now.getMonth())+d,1);V.tty=x.getFullYear();V.ttm=x.getMonth()}renderTTDB();return}
+  if(e.target.matches('.dc input')){try{e.target.showPicker()}catch(_){}}});
+TTP.addEventListener('input',e=>{if(e.target.id==='ttTitle'){const p=ttp();p.title=e.target.textContent;save();renderSB();document.title=pgTitle(p);return}
+  if(e.target.id==='ttQ'){V.ttq=e.target.value;const p=e.target.selectionStart;renderTTDB();const q=$('ttQ');q.focus();q.setSelectionRange(p,p);return}
+  if(e.target.id==='ttUser'){S.ttUser=e.target.value.trim();save();return}
+  const f=e.target.dataset.tf;if(f&&e.target.tagName==='INPUT'&&e.target.type!=='date'){const it=get(e.target.closest('[data-ttid]').dataset.ttid);if(it){it[f]=e.target.value;save();$('ttPrev').innerHTML=renderTTPrev()}}});
+TTP.addEventListener('change',e=>{if(e.target.id==='ttHide'){V.tthide=e.target.checked;$('ttPrev').innerHTML=renderTTPrev();return}
+  const f=e.target.dataset.tf;if(f&&(e.target.tagName==='SELECT'||e.target.type==='date')){const it=get(e.target.closest('[data-ttid]').dataset.ttid);if(it){it[f]=e.target.value;save();rerenderTT()}}});
+TTP.addEventListener('keydown',e=>{if(e.target.id==='ttTitle'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+let TTD=null;
+TTP.addEventListener('dragstart',e=>{const c=e.target.closest('[data-ttdrag]');if(c){TTD=c.dataset.ttdrag;e.dataTransfer.setData('text/plain',TTD);e.dataTransfer.effectAllowed='move'}});
+TTP.addEventListener('dragover',e=>{if(TTD&&e.target.closest('[data-ttday],[data-ttst]'))e.preventDefault()});
+TTP.addEventListener('drop',e=>{const z=e.target.closest('[data-ttday],[data-ttst]');if(!z||!TTD)return;e.preventDefault();const it=get(TTD);if(it){if(z.dataset.ttday)it.date=z.dataset.ttday;if(z.dataset.ttst)it.status=z.dataset.ttst;save();rerenderTT()}TTD=null});
+TTP.addEventListener('dragend',()=>{TTD=null});
+
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
-render();renderPage();HIST.last=JSON.stringify(S);histLoad();}
+render();renderPage();histReset();histLoad();}
 }
 </script>
 </body>
