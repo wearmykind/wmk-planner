@@ -4,6 +4,10 @@
     {
       "source": "/img/:path*",
       "destination": "https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev/:path*"
+    },
+    {
+      "source": "/ig-callback",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -29,6 +33,10 @@
   "functions": {
     "api/convert-video.js": {
       "maxDuration": 60,
+      "includeFiles": "node_modules/ffmpeg-static/**"
+    },
+    "api/jpg.js": {
+      "maxDuration": 30,
       "includeFiles": "node_modules/ffmpeg-static/**"
     }
   }
