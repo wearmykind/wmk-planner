@@ -155,10 +155,120 @@ async function canvaApi(at, path, opts = {}) {
   return j;
 }
 
+
+/* ---------- Ekspor halaman Canva -> R2 ---------- */
+async function finishExport(at, design, pages, job) {
+  let j = job; const t0 = Date.now();
+  while (j.status === 'in_progress' && Date.now() - t0 < 40000) {
+    await new Promise((r) => setTimeout(r, 1500));
+    j = (await canvaApi(at, `/exports/${job.id}`)).job;
+  }
+  if (j.status !== 'success') throw new Error('Ekspor Canva ' + (j.status === 'failed' ? 'gagal: ' + (j.error?.message || '') : 'terlalu lama, coba lagi'));
+  const stamp = Date.now().toString(36), out = {};
+  await Promise.all((j.urls || []).map(async (u, i) => {
+    const n = pages[i];
+    const dl = await fetch(u);
+    if (!dl.ok) throw new Error('Unduh hasil Canva: HTTP ' + dl.status);
+    const key = `planner/canva/${design}-p${n}-${stamp}.png`;
+    const put = await fetch(r2Url('PUT', key, 300), { method: 'PUT', body: Buffer.from(await dl.arrayBuffer()),
+      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+    if (!put.ok) throw new Error('Unggah ke R2: HTTP ' + put.status);
+    out[n] = `/img/${key}`;
+  }));
+  return out;
+}
+async function exportPages(at, design, pages) {
+  const job = (await canvaApi(at, '/exports', { method: 'POST', body: JSON.stringify({ design_id: design, format: { type: 'png', pages, export_quality: 'regular' } }) })).job;
+  return finishExport(at, design, pages, job);
+}
+
+/* ---------- Sinkron otomatis (dipanggil pg_cron tiap 30 menit) ----------
+   Hanya desain yang diedit sejak sinkron terakhir (atau halamannya berubah) yang diekspor ulang. */
+async function rpc(fn, args) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const t = await r.text();
+  if (!r.ok) throw Object.assign(new Error('DB: ' + t.slice(0, 200)), { status: r.status });
+  return t ? JSON.parse(t) : null;
+}
+export function pagesOf(s) {
+  const out = [];
+  (String(s || '1').match(/\d+\s*(?:[-–]\s*\d+)?/g) || []).forEach((p) => {
+    const r = p.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+))?$/); if (!r) return;
+    const a = +r[1], b = r[2] ? +r[2] : a;
+    for (let i = Math.min(a, b); i <= Math.max(a, b) && out.length < 20; i++) out.push(i);
+  });
+  return out.length ? out : [1];
+}
+export function storyPagesOf(it) {
+  if (String(it.page || '').trim()) return pagesOf(it.page);
+  const m = [...String(it.brief || '').matchAll(/slide\s*(\d+)/gi)].map((x) => +x[1]);
+  return m.length ? Array.from({ length: Math.min(Math.max(...m), 20) }, (_, i) => i + 1) : [1];
+}
+async function cronToken(key, acc) {
+  if (acc.access && acc.exp > Date.now() + 60000) return acc.access;
+  try {
+    const t = await tokenCall({ grant_type: 'refresh_token', refresh_token: acc.refresh });
+    Object.assign(acc, { refresh: t.refresh_token || acc.refresh, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 });
+    await rpc('canva_cron_kv', { k: key, kid: acc.id, kdata: seal({ refresh: acc.refresh, access: acc.access, exp: acc.exp, name: acc.name }) });
+    return acc.access;
+  } catch (e) { throw Object.assign(new Error('Koneksi Canva ' + (acc.name || '') + ' kedaluwarsa, hubungkan ulang'), { code: 'expired' }); }
+}
+const synced = (it, after = 0) => it.imgs && it.imgs.k === it.key && Array.isArray(it.imgs.u) && it.imgs.u.length && it.imgs.u.every(Boolean) && (it.imgs.at || 0) >= after;
+export async function cronRun(key, budgetMs = 45000) {
+  const t0 = Date.now();
+  const ctx = await rpc('canva_cron_ctx', { k: key });
+  const accs = (ctx.kv || []).map((x) => { try { return { id: x.id, ...unseal(x.data) }; } catch (_) { return null; } }).filter((a) => a && a.refresh);
+  if (!accs.length) return { ok: true, skipped: 'Belum ada akun Canva yang terhubung' };
+  const via = { ...(ctx.ws?.canvaVia || {}) }, seen = { ...(ctx.ws?.canvaSeen || {}) };
+  const groups = {};
+  for (const it of ctx.items || []) {
+    const m = String(it.canva || '').match(/canva\.com\/design\/([A-Za-z0-9_-]+)/); if (!m) continue;
+    const ps = it.kind === 'story' ? storyPagesOf(it) : pagesOf(it.page);
+    (groups[m[1]] = groups[m[1]] || []).push({ ...it, ps, key: m[1] + '|' + ps.join(',') });
+  }
+  const missing = (d) => groups[d].filter((it) => !synced(it)).length;
+  const designs = Object.keys(groups).sort((a, b) => missing(b) - missing(a) || (seen[a]?.c || 0) - (seen[b]?.c || 0));
+  const ops = [], out = [];
+  for (const d of designs) {
+    if (Date.now() - t0 > budgetMs * 0.75) break;
+    const items = groups[d], order = [...accs].sort((a, b) => (b.id === via[d]) - (a.id === via[d]));
+    let at = null, acc = null, meta = null; const tried = [];
+    for (const a of order) {
+      try { at = await cronToken(key, a); meta = (await canvaApi(at, '/designs/' + d)).design; acc = a; break; }
+      catch (e) { tried.push((a.name || 'akun') + ': ' + e.message); if (!(e.status === 403 || e.status === 404 || e.code === 'expired')) break; }
+    }
+    if (!meta) { seen[d] = { ...(seen[d] || {}), c: Date.now(), err: 'Tidak ada akun Canva terhubung yang bisa membuka desain ini. ' + tried.join('; ') }; ops.push({ p: ['canvaSeen', d], v: seen[d] }); out.push({ d, err: seen[d].err }); continue; }
+    const upd = Number(meta.updated_at || 0) * 1000;
+    const stale = items.filter((it) => !synced(it, upd));
+    let n = 0, fail = '';
+    if (stale.length) {
+      const need = [...new Set(stale.flatMap((it) => it.ps))].sort((a, b) => a - b), got = {};
+      for (let i = 0; i < need.length; i += 12) {
+        if (Date.now() - t0 > budgetMs) { fail = 'Waktu habis, dilanjutkan di jadwal berikutnya'; break; }
+        try { Object.assign(got, await exportPages(at, d, need.slice(i, i + 12))); } catch (e) { fail = e.message; break; }
+      }
+      const byT = {};
+      for (const it of stale) { const u = it.ps.map((p) => got[p]); if (u.every(Boolean)) { (byT[it.tbl] = byT[it.tbl] || []).push({ id: it.id, patch: { canvaImgs: { k: it.key, u, at: Date.now() } }, base: {} }); n++; } }
+      for (const tb in byT) await rpc('canva_cron_apply', { k: key, tbl: tb, rows: byT[tb] });
+    }
+    if (via[d] !== acc.id) { via[d] = acc.id; ops.push({ p: ['canvaVia', d], v: acc.id }); }
+    seen[d] = { u: upd, c: Date.now(), ...(fail ? { err: fail } : {}) }; ops.push({ p: ['canvaSeen', d], v: seen[d] });
+    out.push({ d, updated: n, ...(fail ? { fail } : {}) });
+  }
+  if (ops.length) await rpc('canva_cron_ws', { k: key, ops });
+  return { ok: true, out };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const miss = ['CANVA_CLIENT_ID', 'CANVA_CLIENT_SECRET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'].filter((k) => !process.env[k]);
+  const cronKey = req.headers['x-cron-key'];
+  if (cronKey) {
+    if (miss.length) return res.status(500).json({ error: miss.join(', ') + ' belum di-set' });
+    try { return res.status(200).json(await cronRun(String(cronKey))); }
+    catch (e) { return res.status(/forbidden/.test(e.message) ? 403 : 500).json({ error: e.message }); }
+  }
   const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const user = await verifyMember(tok);
   if (!user) return res.status(401).json({ error: 'Sesi tidak valid, silakan masuk ulang' });
@@ -218,23 +328,7 @@ export default async function handler(req, res) {
         }
       }
       if (!job) return res.status(403).json({ error: 'Tidak ada akun Canva terhubung yang bisa membuka desain ' + design + '. Hubungkan akun Canva pemilik desain, atau bagikan desainnya. (' + tried.join('; ') + ')' });
-      let j = job; const t0 = Date.now();
-      while (j.status === 'in_progress' && Date.now() - t0 < 40000) {
-        await new Promise((r) => setTimeout(r, 1500));
-        j = (await canvaApi(at, `/exports/${job.id}`)).job;
-      }
-      if (j.status !== 'success') return res.status(502).json({ error: 'Ekspor Canva ' + (j.status === 'failed' ? 'gagal: ' + (j.error?.message || '') : 'terlalu lama, coba lagi') });
-      const stamp = Date.now().toString(36), out = {};
-      await Promise.all((j.urls || []).map(async (u, i) => {
-        const n = pages[i];
-        const dl = await fetch(u);
-        if (!dl.ok) throw new Error('Unduh hasil Canva: HTTP ' + dl.status);
-        const key = `planner/canva/${design}-p${n}-${stamp}.png`;
-        const put = await fetch(r2Url('PUT', key, 300), { method: 'PUT', body: Buffer.from(await dl.arrayBuffer()),
-          headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' } });
-        if (!put.ok) throw new Error('Unggah ke R2: HTTP ' + put.status);
-        out[n] = `/img/${key}`;
-      }));
+      const out = await finishExport(at, design, pages, job);
       return res.status(200).json({ pages: out, via: via.id, viaName: via.name || '' });
     }
     return res.status(400).json({ error: 'Aksi tidak dikenal' });
