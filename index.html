@@ -67,6 +67,7 @@ input,select,textarea{background:transparent;border:1px solid var(--line);border
 @media(max-width:600px){.acform{grid-template-columns:1fr}.tmr{flex-wrap:wrap}}
 @media(max-width:600px){#syncSt{display:none}}
 .tile{position:relative}.vbadge{position:absolute;top:6px;right:6px;width:22px;height:22px;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.vbadge svg{width:18px;height:18px;fill:#fff}.vfail{display:grid;place-items:center;height:100%;font-size:11px;color:var(--mut);text-align:center;padding:8px;background:var(--hov)}
+.urlc{display:flex;align-items:center;gap:2px;min-width:0}.urlc input{flex:1;min-width:0}.urlc input:not(:focus){color:light-dark(#2f6fb5,#7fb2ea);text-decoration:underline;text-decoration-color:light-dark(#b9cfe8,#3c5a7a);text-underline-offset:2px}.uopen{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:5px;color:var(--mut)}.uopen:hover{background:var(--hov);color:var(--ink)}.uopen svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -965,7 +966,7 @@ function pageHTML(it){
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('pillar','Pillar',pillSel('pillar',it.pillar,1))}
   ${P('source','Source',`<select class="pill ${it.source?pc('source',it.source):'c-none'}" data-p="source" aria-label="Source"><option value="">Empty</option><option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select>`)}
-  ${P('source','Canva Link',`<input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">`)}
+  ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
   ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="Empty" aria-label="Canva Page">`)}
   ${P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1))}
   ${P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0))}
@@ -1008,7 +1009,7 @@ function fillPeek(){
   <div class="carnav"><button id="cPrev" aria-label="Story sebelumnya">‹</button><span>${n} story · halaman pertama jadi cover${it.source==='canva'&&!canva(it.canva)?' · tempel link Canva':''}</span><button id="cNext" aria-label="Story berikutnya">›</button></div>
   <div class="props">
     <label for="pSrc">Source</label><select id="pSrc" data-p="source"><option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>Upload foto</option></select>
-    ${it.source==='canva'?`<label for="pCanva">Canva Link</label><input id="pCanva" data-p="canva" value="${esc(it.canva)}" placeholder="https://www.canva.com/design/…/…/view"><span class="help">Desain Canva ukuran story 9:16.</span>
+    ${it.source==='canva'?`<label for="pCanva">Canva Link</label><div class="urlc"><input id="pCanva" data-p="canva" value="${esc(it.canva)}" placeholder="https://www.canva.com/design/…/…/view">${urlOpen(it.canva)}</div><span class="help">Desain Canva ukuran story 9:16.</span>
     <label for="pPage">Page</label><input id="pPage" data-p="page" value="${esc(it.page)}" placeholder="mis. 1-5"><span class="help">Halaman pertama di range dipakai sebagai cover lingkaran.</span>`:`<label for="pFile">Foto story</label><input id="pFile" type="file" accept="image/*" multiple>${it.imgs.length?`<span></span><div class="ups">${it.imgs.map((s,i)=>`<div><img src="${s}" alt=""><button data-rm="${i}" aria-label="Hapus foto">×</button></div>`).join('')}</div>`:''}`}
   </div>`;
   else $('pk').innerHTML=isStory(it)?storyPeekHTML(it):pageHTML(it);
@@ -1265,7 +1266,7 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('date','Reminder',remCtl(it))}
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
-  ${P('source','Canva Link',`<input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">`)}
+  ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
   ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'Empty'}" aria-label="Canva Page">`)}
   ${P('file','Media',fileCell(it.imgs||[],'data-rm','pFile','image/*',1))}
   ${P('source','Related post',`<select data-p="rel" class="relsel" aria-label="Related post">${feedOpts(it.rel)}</select>${it.rel&&get(it.rel)?` <button class="relchip" data-relopen="${it.rel}">Buka</button>`:''}`)}
@@ -1665,8 +1666,11 @@ function applySeed(){if(typeof NOTION_SEED==='undefined'||!NOTION_SEED)return;co
   N.story.forEach(r=>upsert(S.stories,{id:'n_'+r[0],notion:'https://app.notion.com/p/'+r[0],kind:'story',name:r[1],date:r[2],pillars:r[3],brief:r[4],canva:r[5],page:r[6],status:r[7],source:'upload',tplDone:true,imgs:[],comments:[],body:[]},['imgs','comments','body','rem','remT']));
   S.lastNotionSync=Date.now();S.seedV=N.v;save()}
 /*N8*/
+document.addEventListener('input',e=>{const w=e.target.closest&&e.target.closest('.urlc');if(!w)return;const v=e.target.value.trim(),a=w.querySelector('.uopen');if(/^https?:\/\//i.test(v)){if(a)a.href=v;else w.insertAdjacentHTML('beforeend',urlOpen(v))}else if(a)a.remove()});
+document.addEventListener('click',e=>{const a=e.target.closest('.uopen');if(a)e.stopPropagation()},true);
 window.__V=V;window.__get=get;window.__S=()=>S;
 /* ================= KOLOM TABEL YANG BISA DIATUR ================= */
+const urlOpen=u=>/^https?:\/\//i.test(String(u||'').trim())?`<a class="uopen" href="${esc(String(u).trim())}" target="_blank" rel="noopener" title="Buka link" aria-label="Buka link di tab baru"><svg viewBox="0 0 20 20"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/></svg></a>`:'';
 const relStories=id=>(S.stories||[]).filter(s=>s.rel===id);
 function feedOpts(sel){return `<option value="">—</option>`+S.items.filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${fmt(x.date)} · ${esc(textOf(x.name)||'New page')}</option>`).join('')}
 function cpCell(p,it,attr){const v=(it.cp||{})[p.id];if(p.type==='checkbox')return `<td><input type="checkbox" ${attr}="${p.id}"${v?' checked':''} style="width:auto;margin:6px"></td>`;return `<td><input ${p.type==='number'?'type="number"':p.type==='date'?'type="date"':''} ${attr}="${p.id}" value="${esc(v||'')}" aria-label="${esc(p.name)}"></td>`}
@@ -1676,7 +1680,7 @@ const COLF={
  pillar:{l:'Pillar',ic:'pillar',w:120,c:it=>`<td>${cellSel('pillar',it.pillar,1)}</td>`},
  brief:{l:'Brief',ic:'text',w:190,c:it=>`<td><input data-f="brief" value="${esc(it.brief)}" aria-label="Brief"></td>`},
  source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source"><option value=""></option><option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
- canva:{l:'Canva Link',ic:'source',w:120,c:it=>`<td><input data-f="canva" value="${esc(it.canva)}" aria-label="Canva Link"></td>`},
+ canva:{l:'Canva Link',ic:'source',w:120,c:it=>`<td><div class="urlc"><input data-f="canva" value="${esc(it.canva)}" aria-label="Canva Link">${urlOpen(it.canva)}</div></td>`},
  page:{l:'Canva Page',ic:'page',w:96,c:it=>`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
  upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td>`}},
  cover:{l:'Cover',ic:'file',w:90,c:it=>`<td><button class="thc" data-open="${it.id}">${it.cover?`<img src="${it.cover}" alt="">`:''}</button></td>`},
@@ -1689,7 +1693,7 @@ const COLS={
  pillars:{l:'Content Pillar',ic:'pillar',w:150,c:(it,lk)=>`<td><button class="chips" data-msel="${it.id}"${lk}>${pillChips(it)}</button></td>`},
  name:{l:'Content Title',ic:'type',w:190,c:(it,lk)=>`<td><div class="nmw"><textarea class="auto" data-sf="name" rows="1" aria-label="Content Title"${lk}>${esc(it.name)}</textarea><button class="opn" data-sopen="${it.id}">Open</button></div></td>`},
  brief:{l:'Story Brief',ic:'text',w:360,c:(it,lk)=>`<td><textarea class="auto" data-sf="brief" rows="1" aria-label="Story Brief"${lk}>${esc(it.brief)}</textarea></td>`},
- canva:{l:'Canva Link',ic:'source',w:120,c:(it,lk)=>`<td><input data-sf="canva" value="${esc(it.canva)}" aria-label="Canva Link"${lk}></td>`},
+ canva:{l:'Canva Link',ic:'source',w:120,c:(it,lk)=>`<td><div class="urlc"><input data-sf="canva" value="${esc(it.canva)}" aria-label="Canva Link"${lk}>${urlOpen(it.canva)}</div></td>`},
  page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`},
  media:{l:'Media',ic:'file',w:90,c:it=>`<td><button class="thc" data-sopen="${it.id}">${(it.imgs||[]).slice(0,3).map(s=>`<img src="${s}" alt="">`).join('')}</button></td>`},
  status:{l:'Status',ic:'status',w:110,c:(it,lk)=>`<td>${statusPill(it.status,'data-sf="status"'+lk)}</td>`},
