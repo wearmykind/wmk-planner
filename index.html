@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WMK Planner"><meta name="mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WMK Feed Planner</title>
@@ -86,6 +87,8 @@ input,select,textarea{background:transparent;border:1px solid var(--line);border
 body.ro #new,body.ro #newDd,body.ro #sNew,body.ro .addrow,body.ro [data-coladd],body.ro .gut,body.ro #gPlan,body.ro #pDel,body.ro .mdel,body.ro [data-cdel],body.ro .rz{display:none!important}
 body.ro #main [contenteditable=false]{cursor:default}
 body.nodel #pDel,body.nodel [data-bulk="del"],body.nodel [data-del],body.nodel .tdel{display:none!important}
+.igc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:14px}.igc a{font-size:13px}.igrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.igrow input[type=time]{width:auto;min-height:30px}.igerr{color:var(--red);font-size:12.5px}
+.tgf{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap}.tgf label{flex:1;min-width:220px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:500}.tgf input,.tgf select{font-size:14px;min-height:34px}.tgo{display:grid;gap:6px;margin:6px 0}.tgo input[type=time]{width:auto;min-height:28px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -691,7 +694,7 @@ grid.addEventListener('mouseout',e=>{const v=e.target.closest('.tile')?.querySel
 const get=id=>S.items.find(x=>x.id===id)||(S.stories||[]).find(x=>x.id===id);
 function tagSrc(it){const n={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<span class="tag t-${it.source}">${n}</span>`}
 function thumbs(it){const s=srcs(it).slice(0,3);return s.length?`<div class="mini">${s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`).join('')}</div>`:''}
-function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${p.source&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
+function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${p.source&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
 function renderCal(items){
   const first=new Date(V.y,V.m,1);const start=new Date(V.y,V.m,1-((first.getDay()+6)%7));
   const last=new Date(V.y,V.m+1,0);const span=Math.ceil(((first.getDay()+6)%7+last.getDate())/7)*7;
@@ -990,6 +993,7 @@ function pageHTML(it){
   ${P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0))}
   ${P('type','Type',pillSel('type',it.type))}
   ${P('date','Reminder',remCtl(it))}
+  ${CL.me?P('source','Instagram',igCtl(it,it.kind==='story'?'story':'feed')):''}
   ${P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
   ${it.source==='link'?P('source','Image URL',`<input data-p="link" value="${esc(it.link)}" placeholder="Empty" aria-label="Image URL">`):''}
   ${(S.props||[]).map(p=>P('text',esc(p.name),cpInput(p,(it.cp||{})[p.id]),p.id)).join('')}
@@ -1283,6 +1287,7 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Content Title">${esc(it.name)}</textarea>
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('date','Reminder',remCtl(it))}
+  ${CL.me?P('source','Instagram',igCtl(it,it.kind==='story'?'story':'feed')):''}
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
   ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
   ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'Empty'}" aria-label="Canva Page">`)}
@@ -1808,7 +1813,7 @@ async function afterLogin(sess){const {data:prof}=await CL.sb.from('profiles').s
   if(!prof){await CL.sb.auth.signOut();return renderLogin('Akun ini belum terdaftar. Hubungi Kim.')}
   CL.me={...prof,email:sess.user.email};authShow('<p class="authp">Memuat workspace…</p>');
   try{await cloudLoad()}catch(e){return authShow(`<div class="autherr">Gagal memuat data: ${esc(e.message)}</div><button class="authb" onclick="location.reload()">Coba lagi</button>`)}
-  applySeed();rehydrate();renderSB();HIST.last=JSON.stringify(S);authHide();acctBtn();cloudPush();cloudLive();canvaReturn()}
+  applySeed();rehydrate();renderSB();HIST.last=JSON.stringify(S);authHide();acctBtn();cloudPush();cloudLive();canvaReturn();igReturn();setTimeout(migrateLocalFiles,3000)}
 const TBL={feed_items:'items',stories:'stories',pages:'pages'};
 const wsOf=()=>{const o={};for(const k in S)if(!['items','stories','pages'].includes(k))o[k]=S[k];return o};
 const rowKey=(x,i)=>JSON.stringify(x)+'|'+i;
@@ -1867,16 +1872,16 @@ function openAcct(tab){const d=$('acctDlg');if(tab)ACT.tab=tab;if(!isOwner()&&AC
   if(ACT.tab==='akun'){const p=permOf(CL.me);B.innerHTML=`<section><h4>Profil</h4><div class="acme"><span class="acav">${ini(CL.me.name)}</span><div><b>${esc(CL.me.name)}</b><small>${esc(showId(CL.me.email))} · ${isOwner()?'Owner':'Tim'}</small></div><button class="acbtn" id="acOut">Keluar</button></div></section>
     <section><h4>Hak akses kamu</h4>${isOwner()?'<p class="achint">Owner punya akses penuh ke semua bagian dan bisa mengatur anggota tim.</p>':`<div class="pmv">${AREAS.map(([a,l])=>`<div><span>${l}</span><span class="lv ${p[a]}">${LV[p[a]]}</span></div>`).join('')}<div><span>Hapus konten</span><span class="lv ${p.del?'edit':'none'}">${p.del?'Boleh':'Tidak boleh'}</span></div><div><span>Sinkron Canva</span><span class="lv ${p.canva?'edit':'none'}">${p.canva?'Boleh':'Tidak boleh'}</span></div></div><p class="achint">Hak akses diatur oleh Owner.</p>`}</section>`;
     $('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()}}
-  if(ACT.tab==='tampilan'){const th=document.documentElement.dataset.theme||'light';B.innerHTML=`<section><h4>Tema</h4><div class="seg" role="radiogroup" aria-label="Tema">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div><p class="achint">Tersimpan di perangkat ini saja.</p></section>`;
+  if(ACT.tab==='tampilan'){const th=document.documentElement.dataset.theme||'light';B.innerHTML=`<section><h4>Tema</h4><div class="seg" role="radiogroup" aria-label="Tema">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div><p class="achint">Tersimpan di perangkat ini saja.</p></section><section><h4>Aplikasi di HP & laptop</h4><div class="acme"><div><b>${isStandalone()?'Sudah terpasang sebagai aplikasi':'Pasang WMK Planner'}</b><small>${isStandalone()?'Kamu sedang membuka versi aplikasi.':'Muncul sebagai ikon di layar utama HP atau di laptop, terbuka tanpa tampilan browser.'}</small></div>${isStandalone()?'':'<button class="authb" id="pwaGo">Pasang</button>'}</div></section>`;$('pwaGo')&&($('pwaGo').onclick=installApp);
     B.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}B.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))})}
   if(ACT.tab==='tim'){B.innerHTML=`<section><div class="sth"><h4>Anggota</h4><button class="authb" id="tmNew">+ Tambah anggota</button></div><div id="tmForm" hidden></div><div id="tmList" class="tml"><p class="achint" style="padding:12px">Memuat…</p></div></section>
     <section><h4>Tentang hak akses</h4><p class="achint"><b>Bisa edit</b>: menambah dan mengubah konten. <b>Hanya lihat</b>: bisa membuka tapi tidak bisa mengubah. <b>Tidak bisa akses</b>: bagian itu disembunyikan. Aturan ini juga dijaga di database, jadi tidak bisa diakali dari browser.</p></section>`;
     $('tmNew').onclick=()=>memberForm(null);loadTeam()}
   if(ACT.tab==='integrasi'){const movN=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video)).length;
-    B.innerHTML=`<section><h4>Canva</h4><div class="acme"><div><b>Akun Canva kamu</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint" id="cnAll"></p><p class="achint">Setiap orang bisa menghubungkan akun Canva sendiri. Saat sinkron, aplikasi memakai akun Canva yang bisa membuka desain tersebut, lalu mengambil halaman sesuai kolom Canva Page.</p></section>
+    B.innerHTML=`<section><h4>Instagram</h4><div id="igBox"><p class="achint">Memeriksa…</p></div></section><section><h4>Notifikasi Telegram</h4><div id="tgBox"><p class="achint">Memuat…</p></div></section><section><h4>Canva</h4><div class="acme"><div><b>Akun Canva kamu</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint" id="cnAll"></p><p class="achint">Setiap orang bisa menghubungkan akun Canva sendiri. Saat sinkron, aplikasi memakai akun Canva yang bisa membuka desain tersebut, lalu mengambil halaman sesuai kolom Canva Page.</p></section>
     ${isOwner()?`<section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
     <section><h4>Video untuk Windows</h4><div class="acme"><div><b>Ubah video .mov jadi MP4</b><small id="cvSt">${movN?movN+' video .mov belum bisa diputar di Chrome Windows.':'Semua video sudah MP4.'}</small></div><button class="acbtn" id="cvGo">Ubah</button></div></section>`:''}`;
-    canvaStatus();if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget)}}}
+    canvaStatus();igSection();tgSection();if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget)}}}
 async function loadTeam(){const box=$('tmList');if(!box)return;try{const {users}=await teamApi({action:'list'});CL.team=users;
   box.innerHTML=users.map(u=>`<div class="tmr" data-uid="${u.id}"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small><small class="pms">${esc(permSummary(u))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':presetOf(permOf(u))==='viewer'?'Viewer':presetOf(permOf(u))==='editor'?'Editor':'Kustom'}</span><button class="acbtn sm" data-tmed="${u.id}">${u.role==='owner'?'Edit':'Atur'}</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.innerHTML=`<p class="achint" style="padding:12px">${esc(e.message)}</p>`}}
 function permEditor(p){return `<div class="pmed"><label class="pmrow"><span>Peran</span><select data-preset><option value="editor"${presetOf(p)==='editor'?' selected':''}>Editor — bisa edit semua</option><option value="viewer"${presetOf(p)==='viewer'?' selected':''}>Viewer — hanya lihat</option><option value="custom"${presetOf(p)==='custom'?' selected':''}>Kustom</option></select></label>
@@ -1918,6 +1923,12 @@ async function liftImages(){const found=[];const walk=(o,k,p)=>{const v=o[k];if(
   if(!found.length)return;syncSt('Mengunggah foto…');let n=0;
   for(const [o,k] of found){const d=o[k];try{let u=LIFT.get(d);if(!u){const b=await (await fetch(d)).blob();u=await cloudUp(b);LIFT.set(d,u)}if(o[k]===d){o[k]=u;n++}}catch(e){toast('Foto belum tersimpan ke R2: '+e.message);break}}
   if(n){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}}
+/* File Assets & blok gambar yang dulu hanya tersimpan di browser ini: pindahkan ke R2 supaya terbuka di semua perangkat */
+async function migrateLocalFiles(){if(!can('assets','edit')&&!can('docs','edit'))return;const ids=new Set();(S.drive&&S.drive.files||[]).forEach(f=>ids.add(f.id));
+  const walk=b=>(b||[]).forEach(x=>{if(x.fid)ids.add(x.fid);if(x.cols)x.cols.forEach(walk)});(S.pages||[]).forEach(p=>walk(p.body));(S.items||[]).forEach(i=>walk(i.body));(S.stories||[]).forEach(i=>walk(i.body));
+  const todo=[...ids].filter(id=>!(S.cloudFiles&&S.cloudFiles[id]));if(!todo.length)return;let n=0;
+  for(const id of todo){const b=await idbGet(id).catch(()=>null);if(!b)continue;if(!n)toast('Memindahkan file Assets ke penyimpanan online…');try{const u=await cloudUp(b);(S.cloudFiles=S.cloudFiles||{})[id]=u;n++}catch(e){toast('Sebagian file belum terpindah: '+e.message);break}}
+  if(n){save();toast(n+' file Assets sekarang bisa dibuka di semua perangkat')}}
 async function cloudFile(id,blob){try{const u=await cloudUp(blob);(S.cloudFiles=S.cloudFiles||{})[id]=u;save()}catch(e){toast(e.message)}}
 async function notionPhotos(btn){const st=$('npSt');btn.disabled=true;let got=0,fail=0;
   try{for(const source of ['feed','story']){let cursor=null,scanned=0;do{st.textContent=`Menyalin foto ${source==='feed'?'Feed':'Story'}… (${scanned} halaman dicek, ${got} post dapat foto)`;
@@ -1939,7 +1950,7 @@ const CANVA_REDIRECT=()=>location.origin+'/';
 const cKey=(c,ps)=>c.id+'|'+ps.join(',');
 function canvaOf(it){const c=canva(it.canva);if(!c)return null;const ps=it.kind==='story'?sPages(it):pages(it.page);return {c,ps,key:cKey(c,ps)}}
 function canvaSaved(it){const x=canvaOf(it);return x&&it.canvaImgs&&it.canvaImgs.k===x.key&&it.canvaImgs.u.every(Boolean)?it.canvaImgs.u:null}
-async function canvaReturn(){const q=new URLSearchParams(location.search);if(!q.get('code')||!q.get('state'))return;history.replaceState(null,'',location.pathname);
+async function canvaReturn(){if(location.pathname==='/ig-callback')return;const q=new URLSearchParams(location.search);if(!q.get('code')||!q.get('state'))return;history.replaceState(null,'',location.pathname);
   if(q.get('error')){toast('Menghubungkan Canva dibatalkan');return}
   try{const o=await canvaApi({action:'exchange',code:q.get('code'),state:q.get('state')});toast('Canva terhubung'+(o.name?' sebagai '+o.name:''));openAcct('integrasi')}catch(e){toast(e.message)}}
 async function canvaStatus(){const box=$('cnSt'),btns=$('cnBtns'),allEl=$('cnAll');if(!box)return;try{const o=await canvaApi({action:'status'});
@@ -1960,7 +1971,57 @@ async function canvaSync(btn,only){const st=$('cnSt');const all=(only?[only]:[..
   let n=0;all.forEach(({it,x})=>{const u=x.ps.map(p=>(got[x.c.id]||{})[p]);if(u.every(Boolean)){it.canvaImgs={k:x.key,u,at:Date.now()};n++}});
   save();render();if(typeof renderStoryDB==='function'&&V.page==='story')renderStoryDB();
   say(`Selesai: ${n} post/story diperbarui dari Canva.${fail.length?' Gagal: '+[...new Set(fail)].join('; '):''}`);if(btn)btn.disabled=false}
-async function bootCloud(){authShow('<p class="authp">Memuat…</p>');
+/* ---------- Integrasi Instagram & Telegram (tampilan) ---------- */
+async function fnCall(name,payload){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+tok},body:JSON.stringify(payload)});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');return o}
+async function apiCall(path,payload){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(payload)});const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal');return o}
+async function intStatus(){try{const {data}=await CL.sb.rpc('integration_status');CL.int=data||{};}catch(_){CL.int=CL.int||{}}return CL.int}
+async function ownerGet(id){const {data}=await CL.sb.from('owner_settings').select('data').eq('id',id).maybeSingle();return data?.data||{}}
+async function ownerSet(id,patch){const cur=await ownerGet(id);const {error}=await CL.sb.from('owner_settings').upsert({id,data:{...cur,...patch},updated_at:new Date().toISOString()});if(error)throw new Error(error.message);return {...cur,...patch}}
+async function igSection(){const box=$('igBox');if(!box)return;const st=(await intStatus()).instagram||{};
+  box.innerHTML=st.connected?`<div class="acme"><div><b>Terhubung${st.username?' sebagai @'+esc(st.username):''}</b><small>Post & story bisa diposting langsung atau terjadwal dari aplikasi.</small></div>${isOwner()?'<div class="acact"><button class="acbtn sm" id="igRe">Hubungkan ulang</button><button class="acbtn sm danger" id="igOff">Putuskan</button></div>':''}</div>`
+   :`<div class="acme"><div><b>Belum terhubung</b><small>${isOwner()?'Akun Instagram harus bertipe Business atau Creator (story hanya Business).':'Minta Owner menghubungkan Instagram.'}</small></div>${isOwner()?'<button class="authb" id="igOn">Hubungkan Instagram</button>':''}</div>`;
+  const go=async()=>{try{const o=await apiCall('/api/instagram',{action:'start'});location.href=o.url}catch(e){toast(e.message)}};
+  $('igOn')&&($('igOn').onclick=go);$('igRe')&&($('igRe').onclick=go);
+  $('igOff')&&($('igOff').onclick=async()=>{if(!confirm('Putuskan Instagram? Posting terjadwal berhenti sampai dihubungkan lagi.'))return;await CL.sb.from('owner_settings').delete().eq('id','instagram');igSection()})}
+async function tgSection(){const box=$('tgBox');if(!box)return;if(!isOwner()){const st=await intStatus();box.innerHTML=`<p class="achint">${st.telegram?'Notifikasi Telegram aktif untuk tim.':'Notifikasi Telegram belum diatur oleh Owner.'}</p>`;return}
+  const c=await ownerGet('telegram');
+  box.innerHTML=`<div class="tgf"><label>Token bot<input id="tgTok" type="password" placeholder="${c.token?'•••••••• (tersimpan) — isi untuk mengganti':'123456:ABC… dari @BotFather'}" autocomplete="off"></label><button class="acbtn" id="tgSave">Simpan token</button></div>
+   <div class="tgf"><label>Kirim ke chat<select id="tgChat">${c.chat_id?`<option value="${esc(c.chat_id)}">${esc(c.chat_title||c.chat_id)}</option>`:'<option value="">— belum dipilih —</option>'}</select></label><button class="acbtn" id="tgFind"${c.token?'':' disabled'}>Cari chat</button><button class="acbtn" id="tgTest"${c.chat_id?'':' disabled'}>Kirim tes</button></div>
+   <div class="tgo"><label class="pmchk"><input type="checkbox" id="tgDaily"${c.daily!==false?' checked':''}> Ringkasan konten hari ini, jam <input type="time" id="tgDT" value="${esc(c.dailyTime||'08:00')}"></label>
+   <label class="pmchk"><input type="checkbox" id="tgH1"${c.h1!==false?' checked':''}> Daftar konten besok (H-1), jam <input type="time" id="tgHT" value="${esc(c.h1Time||'19:00')}"></label>
+   <label class="pmchk"><input type="checkbox" id="tgRem"${c.reminders!==false?' checked':''}> Pengingat per konten (sesuai kolom Reminder)</label></div>
+   <p class="achint">Cara: buat bot di Telegram lewat <b>@BotFather</b> → salin token → simpan di sini → kirim pesan apa saja ke bot (atau tambahkan bot ke grup tim lalu kirim pesan di grup) → klik <b>Cari chat</b>.</p>`;
+  $('tgSave').onclick=async()=>{const v=$('tgTok').value.trim();if(!/^\d+:[\w-]{20,}$/.test(v))return toast('Format token tidak sesuai. Contoh: 123456789:ABCdef…');await ownerSet('telegram',{token:v}).catch(e=>toast(e.message));toast('Token tersimpan');tgSection()};
+  $('tgFind').onclick=async e=>{e.currentTarget.disabled=true;try{const o=await fnCall('notify',{action:'detect'});if(!o.chats.length){toast(`Belum ada chat. Kirim pesan ke @${o.bot} dulu, lalu klik Cari chat lagi.`);e.currentTarget.disabled=false;return}
+    $('tgChat').innerHTML=o.chats.map(c=>`<option value="${esc(c.id)}">${esc(c.title)} (${c.type==='private'?'pribadi':'grup'})</option>`).join('');const pick=o.chats[0];await ownerSet('telegram',{chat_id:pick.id,chat_title:pick.title});toast('Chat dipilih: '+pick.title);$('tgTest').disabled=false}catch(x){toast(x.message)}e.currentTarget.disabled=false};
+  $('tgChat').onchange=async e=>{const o=e.target.selectedOptions[0];await ownerSet('telegram',{chat_id:o.value,chat_title:o.textContent.replace(/ \((pribadi|grup)\)$/,'')}).catch(x=>toast(x.message))};
+  $('tgTest').onclick=async()=>{try{await fnCall('notify',{action:'test'});toast('Pesan tes terkirim ke Telegram')}catch(x){toast(x.message)}};
+  const saveOpt=()=>ownerSet('telegram',{daily:$('tgDaily').checked,dailyTime:$('tgDT').value||'08:00',h1:$('tgH1').checked,h1Time:$('tgHT').value||'19:00',reminders:$('tgRem').checked}).catch(x=>toast(x.message));
+  ['tgDaily','tgDT','tgH1','tgHT','tgRem'].forEach(k=>$(k).addEventListener('change',saveOpt))}
+async function igReturn(){if(location.pathname!=='/ig-callback')return;const q=new URLSearchParams(location.search);history.replaceState(null,'','/');
+  if(q.get('error')){toast('Menghubungkan Instagram dibatalkan');return}
+  try{const o=await apiCall('/api/instagram',{action:'exchange',code:q.get('code'),state:q.get('state')});toast('Instagram terhubung'+(o.username?' sebagai @'+o.username:''));openAcct('integrasi')}catch(e){toast(e.message)}}
+/* Bagian "Instagram" di halaman post/story */
+const IGS={published:['c-green','Sudah diposting'],publishing:['c-blue','Sedang diposting…'],processing:['c-blue','Instagram sedang memproses video…'],failed:['c-red','Gagal']};
+function igCtl(it,kind){const s=IGS[it.igStatus];const can0=!CL.me||can(kind,'edit');
+  return `<div class="igc" data-igid="${it.id}" data-igkind="${kind}">${s?`<span class="pill ${s[0]}">${s[1]}</span>`:''}${it.igLink?` <a href="${esc(it.igLink)}" target="_blank" rel="noopener">Lihat di Instagram ↗</a>`:''}${it.igStatus==='failed'&&it.igError?`<div class="igerr">${esc(it.igError)}</div>`:''}
+  ${it.igStatus==='published'?'':`<div class="igrow"><label class="pmchk"><input type="checkbox" data-igauto${it.autoPost?' checked':''}${can0?'':' disabled'}> Posting otomatis pada</label><input type="time" data-igtime value="${esc(it.time||'09:00')}"${can0?'':' disabled'}><span class="fse">${it.date?fmt(it.date):'(isi tanggal dulu)'} WIB</span></div>`}
+  ${CL.me&&can0?`<button class="acbtn sm" data-igpost>${it.igStatus==='published'?'Posting ulang':'Posting sekarang'}</button>`:''}</div>`}
+document.addEventListener('change',e=>{const w=e.target.closest&&e.target.closest('[data-igid]');if(!w)return;const it=get(w.dataset.igid);if(!it)return;
+  if(e.target.matches('[data-igauto]')){if(e.target.checked&&!it.date){e.target.checked=false;return toast('Isi tanggal konten dulu')}it.autoPost=e.target.checked;if(it.igStatus==='failed')it.igStatus='';save();toast(it.autoPost?'Akan diposting otomatis '+fmt(it.date)+' jam '+(it.time||'09:00')+' WIB':'Posting otomatis dimatikan')}
+  if(e.target.matches('[data-igtime]')){it.time=e.target.value||'09:00';save()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-igpost]');if(!b)return;const w=b.closest('[data-igid]'),it=get(w.dataset.igid),kind=w.dataset.igkind;if(!it)return;
+  const st=(await intStatus()).instagram||{};if(!st.connected)return toast('Instagram belum terhubung. Owner bisa menghubungkan di Pengaturan & tim > Integrasi.');
+  const again=it.igStatus==='published';if(!confirm(again?'Konten ini sudah pernah diposting. Posting lagi sebagai postingan baru?':`Posting "${textOf(it.name)||'konten ini'}" ke Instagram${st.username?' @'+st.username:''} sekarang?`))return;
+  b.disabled=true;b.textContent='Memposting…';clearTimeout(CL.t);await doPush();
+  try{const o=await fnCall('instagram',{action:'publish',id:it.id,kind,force:again});toast(o.status==='published'?'Berhasil diposting ke Instagram':o.status==='processing'?'Video sedang diproses Instagram, akan diposting otomatis dalam beberapa menit':'Gagal: '+(o.error||''))}catch(x){toast(x.message)}
+  b.disabled=false;b.textContent=again?'Posting ulang':'Posting sekarang'});
+/* ---------- Aplikasi di HP (PWA) ---------- */
+let PWA=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function installApp(){if(PWA){PWA.prompt();const r=await PWA.userChoice;PWA=null;if(r.outcome==='accepted')toast('WMK Planner dipasang');openAcct('tampilan');return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?'Di Safari: tekan tombol Bagikan lalu pilih "Tambah ke Layar Utama"':'Di Chrome: buka menu ⋮ lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama"')}
+async function bootCloud(){if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});authShow('<p class="authp">Memuat…</p>');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
   catch(e){return authShow(`<div class="autherr">${esc(e.message)}. Periksa koneksi lalu muat ulang.</div>`)}
   CL.sb=supabase.createClient(SB_URL,SB_KEY);const {data:{session}}=await CL.sb.auth.getSession();
