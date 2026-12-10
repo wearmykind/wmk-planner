@@ -68,6 +68,24 @@ input,select,textarea{background:transparent;border:1px solid var(--line);border
 @media(max-width:600px){#syncSt{display:none}}
 .tile{position:relative}.vbadge{position:absolute;top:6px;right:6px;width:22px;height:22px;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.vbadge svg{width:18px;height:18px;fill:#fff}.vfail{display:grid;place-items:center;height:100%;font-size:11px;color:var(--mut);text-align:center;padding:8px;background:var(--hov)}
 .urlc{display:flex;align-items:center;gap:2px;min-width:0}.urlc input{flex:1;min-width:0}.urlc input:not(:focus){color:light-dark(#2f6fb5,#7fb2ea);text-decoration:underline;text-decoration-color:light-dark(#b9cfe8,#3c5a7a);text-underline-offset:2px}.uopen{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:5px;color:var(--mut)}.uopen:hover{background:var(--hov);color:var(--ink)}.uopen svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#acctDlg{width:min(860px,96vw);height:min(620px,92vh)}.stw{display:flex;height:100%}
+.stn{width:210px;flex:none;background:light-dark(#f7f7f5,#202020);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px;border-radius:12px 0 0 12px}
+.stu{display:flex;gap:10px;align-items:center;padding:6px 8px 14px}.stu b{display:block;font-size:14px}.stu small{color:var(--mut);font-size:12px}
+.stn button{display:flex;align-items:center;gap:9px;text-align:left;font-size:14px;padding:7px 10px;border-radius:6px;min-height:32px;color:var(--mut)}.stn button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}
+.stn button:hover{background:var(--hov)}.stn button.on{background:light-dark(#ebebea,#2c2c2c);color:var(--ink);font-weight:500}
+.stc{flex:1;min-width:0;display:flex;flex-direction:column}.stc .acb{flex:1;max-height:none}
+.sth{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.sth h4{margin:0}
+.mf{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;background:light-dark(#fbfbfa,#202020)}.mf h5{margin:14px 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.mf .acact{margin-top:12px;justify-content:flex-end}
+.tmr.editing .mf{margin:0;border:0;padding:4px 0;background:none;width:100%}
+.pmed{display:grid;gap:6px}.pmrow{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:12px;font-size:14px}.pmrow select{width:100%;font-size:14px;min-height:32px}
+.pmchk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:2px}.pmchk input{width:auto}
+.pms{color:var(--mut);font-size:12px!important;margin-top:2px}
+.pmv{border:1px solid var(--line);border-radius:8px}.pmv>div{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}.pmv>div:last-child{border-bottom:0}
+.lv{font-size:12px;border-radius:4px;padding:2px 8px}.lv.edit{background:light-dark(#dbeddb,#1f3a2a);color:light-dark(#1c6b3a,#9fd9b2)}.lv.view{background:light-dark(#e8f1fb,#1f2c3a);color:light-dark(#2f6fb5,#9fc5f0)}.lv.none{background:light-dark(#fdebec,#3a1e1e);color:light-dark(#b3261e,#ffb4ab)}
+@media(max-width:700px){.stw{flex-direction:column}.stn{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}.stu{display:none}.stn button{white-space:nowrap}.pmrow{grid-template-columns:1fr;gap:4px}}
+body.ro #new,body.ro #newDd,body.ro #sNew,body.ro .addrow,body.ro [data-coladd],body.ro .gut,body.ro #gPlan,body.ro #pDel,body.ro .mdel,body.ro [data-cdel],body.ro .rz{display:none!important}
+body.ro #main [contenteditable=false]{cursor:default}
+body.nodel #pDel,body.nodel [data-bulk="del"],body.nodel [data-del],body.nodel .tdel{display:none!important}
 </style>
 </head>
 <body>
@@ -1116,7 +1134,7 @@ function renderSB(){
   document.querySelectorAll('#sb [data-go="home"]').forEach(b=>b.classList.toggle('on',V.page==='home'));
 }
 function newPage(parent){const p={id:uid(),title:'',kind:'doc',parent:parent||null,open:true,fav:false,body:[]};S.pages.push(p);if(parent){const pp=getP(parent);if(pp)pp.open=true}save();go(p.id);setTimeout(()=>$('dTitle')?.focus(),50)}
-function go(id){if(V.sel&&V.sel.size)selClear();if(id!=='home'&&!getP(id))id='feed';V.page=id;S.recent=[id].concat((S.recent||[]).filter(x=>x!==id)).slice(0,8);save();
+function go(id){if(V.sel&&V.sel.size)selClear();if(id!=='home'&&!getP(id))id='feed';if(CL.me&&id!=='home'&&!can(pageArea(getP(id)),'view')){toast('Kamu tidak punya akses ke halaman ini');id='home'}V.page=id;S.recent=[id].concat((S.recent||[]).filter(x=>x!==id)).slice(0,8);save();
   try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)}catch(e){}
   if(V.open)closePeek();renderPage();if(innerWidth<820)$('app').classList.add('nosb');scrollTo(0,0)}
 function crumbs(p){const c=[];let x=p;while(x){c.unshift(x);x=x.parent?getP(x.parent):null}return c}
@@ -1807,9 +1825,10 @@ async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;
       for(let i=0;i<up.length;i+=200){const {error}=await CL.sb.from(tb).upsert(up.slice(i,i+200));if(error)throw error}
       const del=Object.keys(prev).filter(id=>!(id in now));if(del.length){const {error}=await CL.sb.from(tb).update({deleted:true}).in('id',del);if(error)throw error}
       CL.last[tb]=now}
-    const w=wsOf(),wj=JSON.stringify(w);if(wj!==CL.last.ws){const {error}=await CL.sb.from('workspace').upsert({id:'main',data:w});if(error)throw error;CL.last.ws=wj}
+    const w=wsOf(),wj=JSON.stringify(w);if(wj!==CL.last.ws&&canEditAny()){const {error}=await CL.sb.from('workspace').upsert({id:'main',data:w});if(error)throw error;CL.last.ws=wj}
     syncSt('Tersimpan','ok')}
-  catch(e){syncSt(navigator.onLine?'Gagal simpan, mencoba lagi…':'Offline, menunggu koneksi…','err');clearTimeout(CL.rt);CL.rt=setTimeout(doPush,6000)}
+  catch(e){if(e&&(e.code==='42501'||/row-level security/i.test(e.message||''))){syncSt('Tidak tersimpan: tidak ada izin','err');toast('Perubahan tidak tersimpan karena kamu tidak punya izin mengubah bagian ini');try{await cloudLoad();remoteRender()}catch(_){}}
+    else{syncSt(navigator.onLine?'Gagal simpan, mencoba lagi…':'Offline, menunggu koneksi…','err');clearTimeout(CL.rt);CL.rt=setTimeout(doPush,6000)}}
   finally{CL.busy=0;if(CL.again){CL.again=0;doPush()}}}
 function remoteRender(){const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!a.closest('#auth')){CL.uiDirty=1;return}CL.uiDirty=0;HIST.last=JSON.stringify(S);rehydrate();renderSB()}
 document.addEventListener('focusout',()=>{if(CL.uiDirty)setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body)remoteRender()},300)});
@@ -1821,29 +1840,73 @@ function onRemote(p){const tb=p.table,r=p.new||{};if(!r.id)return;
 function cloudLive(){CL.sb.channel('wmk').on('postgres_changes',{event:'*',schema:'public'},onRemote).subscribe();
   addEventListener('online',()=>cloudPush());
   document.addEventListener('visibilitychange',async()=>{if(document.hidden||CL.busy)return;const old=JSON.stringify(S);try{await doPush();await cloudLoad()}catch(_){return}if(JSON.stringify(S)!==old)remoteRender()})}
-function acctBtn(){if($('sbAcct'))return;const b=document.createElement('button');b.className='sbi';b.id='sbAcct';b.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c1.2-3 3.4-4.5 6-4.5s4.8 1.5 6 4.5"/></svg>Akun & tim';$('sbTrash').after(b);b.onclick=openAcct;
+function acctBtn(){if($('sbAcct'))return;const b=document.createElement('button');b.className='sbi';b.id='sbAcct';b.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c1.2-3 3.4-4.5 6-4.5s4.8 1.5 6 4.5"/></svg>Pengaturan & tim';$('sbTrash').after(b);b.onclick=()=>openAcct();
   const s=document.createElement('span');s.id='syncSt';$('tBell').before(s)}
 const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
-async function openAcct(){const d=$('acctDlg');const th=document.documentElement.dataset.theme||'light';
-  d.innerHTML=`<div class="ach"><b>Akun & tim</b><button class="acx" id="acX" aria-label="Tutup">×</button></div><div class="acb">
-  <section><h4>Akun saya</h4><div class="acme"><span class="acav">${ini(CL.me.name)}</span><div><b>${esc(CL.me.name)}</b><small>${esc(showId(CL.me.email))} · ${isOwner()?'Owner':'Tim'}</small></div><button class="acbtn" id="acOut">Keluar</button></div></section>
-<section><h4>Canva</h4><div class="acme"><div><b>Akun Canva kamu</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint" id="cnAll"></p><p class="achint">Setiap orang bisa menghubungkan akun Canva sendiri. Saat sinkron, aplikasi memakai akun Canva yang bisa membuka desain tersebut, lalu mengambil halaman sesuai kolom Canva Page.</p></section>
-  <section><h4>Tampilan</h4><div class="seg" role="radiogroup" aria-label="Tampilan">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div></section>
-  ${isOwner()?`<section><h4>Tambah anggota tim</h4><div class="acform"><label>Nama<input id="tmName" placeholder="mis. Sajiya"></label><label>Username atau email<input id="tmId" placeholder="mis. sajiya" autocomplete="off"></label><label>Password<input id="tmPw" type="password" placeholder="min. 6 karakter" autocomplete="new-password"></label><button id="tmAdd" class="authb">Tambah anggota</button></div>
-  <p class="achint">Anggota tim bisa melihat dan mengedit semua konten. Hanya Owner yang bisa mengatur akun.</p></section>
-  <section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
-  <section><h4>Video untuk Windows</h4><div class="acme"><div><b>Ubah video .mov jadi MP4</b><small id="cvSt">${(()=>{const n=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video)).length;return n?n+' video .mov belum bisa diputar di Chrome Windows.':'Semua video sudah MP4.'})()}</small></div><button class="acbtn" id="cvGo">Ubah</button></div></section>
-  <section><h4>Daftar akun</h4><div id="tmList" class="tml"><p class="achint">Memuat…</p></div></section>`:''}</div>`;
-  if(!d.open)d.showModal();$('acX').onclick=()=>d.close();$('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
-  d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}d.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))});
-  canvaStatus();if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget);$('tmAdd').onclick=async()=>{const name=$('tmName').value.trim(),id=$('tmId').value.trim(),pw=$('tmPw').value;if(!name||!id||!pw)return toast('Isi nama, username/email, dan password.');if(pw.length<6)return toast('Password minimal 6 karakter.');
-      const b=$('tmAdd');b.disabled=true;b.textContent='Menambahkan…';try{await teamApi({action:'create',name,email:normId(id),password:pw});toast(name+' ditambahkan');['tmName','tmId','tmPw'].forEach(k=>$(k).value='');loadTeam()}catch(e){toast(e.message)}b.disabled=false;b.textContent='Tambah anggota'};loadTeam()}}
-async function loadTeam(){const box=$('tmList');try{const {users}=await teamApi({action:'list'});CL.team=users;
-  box.innerHTML=users.map(u=>`<div class="tmr"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':'Tim'}</span><button class="acbtn sm" data-tmed="${u.id}">Edit</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.textContent=e.message}}
+/* ---------- Hak akses ---------- */
+const AREAS=[['feed','Feed Planner'],['story','Story Planner'],['assets','Assets'],['docs','Dokumen & halaman']];
+const LV={edit:'Bisa edit',view:'Hanya lihat',none:'Tidak bisa akses'};
+const permOf=u=>Object.assign({feed:'edit',story:'edit',assets:'edit',docs:'edit',del:true,canva:true},(u&&u.perms)||{});
+function can(area,lvl){if(!CL.me||isOwner())return true;const v=permOf(CL.me)[area];return lvl==='edit'?v==='edit':v!=='none'}
+const canDel=()=>!CL.me||isOwner()||permOf(CL.me).del!==false;
+const canCanva=()=>!CL.me||isOwner()||permOf(CL.me).canva!==false;
+const canEditAny=()=>AREAS.some(([a])=>can(a,'edit'));
+const pageArea=p=>p?({feed:'feed',story:'story',drive:'assets'}[p.kind]||'docs'):'docs';
+function presetOf(p){const v=AREAS.map(([a])=>p[a]);if(v.every(x=>x==='edit')&&p.del&&p.canva)return 'editor';if(v.every(x=>x==='view')&&!p.del&&!p.canva)return 'viewer';return 'custom'}
+function permSummary(u){if(u.role==='owner')return 'Akses penuh';const p=permOf(u),pr=presetOf(p);if(pr==='editor')return 'Editor — bisa edit semua';if(pr==='viewer')return 'Viewer — hanya lihat';return AREAS.map(([a,l])=>`${l}: ${LV[p[a]].toLowerCase()}`).join(' · ')+(p.del?'':' · tidak bisa hapus')}
+/* ---------- Pengaturan (tab) ---------- */
+const ACT={tab:'akun'};
+function openAcct(tab){const d=$('acctDlg');if(tab)ACT.tab=tab;if(!isOwner()&&ACT.tab==='tim')ACT.tab='akun';
+  const tabs=[['akun','Akun saya','<circle cx="10" cy="7" r="3.2"/><path d="M4 16.5c1.2-3 3.4-4.5 6-4.5s4.8 1.5 6 4.5"/>'],['tampilan','Tampilan','<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor"/>']]
+    .concat(isOwner()?[['tim','Anggota & akses','<circle cx="7.5" cy="7.5" r="2.7"/><circle cx="14" cy="8.5" r="2.2"/><path d="M2.5 16c.8-2.6 2.7-4 5-4s4.2 1.4 5 4M12.5 12.3c2.2-.4 4 .8 5 3.2"/>']]:[])
+    .concat([['integrasi','Integrasi','<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/><path d="M9 6h3a2 2 0 0 1 2 2v3M11 14H8a2 2 0 0 1-2-2V9"/>']]);
+  d.innerHTML=`<div class="stw"><nav class="stn" aria-label="Pengaturan"><div class="stu"><span class="acav">${ini(CL.me.name)}</span><div><b>${esc(CL.me.name)}</b><small>${isOwner()?'Owner':'Tim'}</small></div></div>${tabs.map(([k,l,ic])=>`<button class="${ACT.tab===k?'on':''}" data-sttab="${k}"><svg viewBox="0 0 20 20">${ic}</svg>${l}</button>`).join('')}</nav>
+  <div class="stc"><div class="ach"><b>${tabs.find(t=>t[0]===ACT.tab)[1]}</b><button class="acx" id="acX" aria-label="Tutup">×</button></div><div class="acb" id="stBody"></div></div></div>`;
+  if(!d.open)d.showModal();$('acX').onclick=()=>d.close();d.querySelectorAll('[data-sttab]').forEach(b=>b.onclick=()=>openAcct(b.dataset.sttab));
+  const B=$('stBody');
+  if(ACT.tab==='akun'){const p=permOf(CL.me);B.innerHTML=`<section><h4>Profil</h4><div class="acme"><span class="acav">${ini(CL.me.name)}</span><div><b>${esc(CL.me.name)}</b><small>${esc(showId(CL.me.email))} · ${isOwner()?'Owner':'Tim'}</small></div><button class="acbtn" id="acOut">Keluar</button></div></section>
+    <section><h4>Hak akses kamu</h4>${isOwner()?'<p class="achint">Owner punya akses penuh ke semua bagian dan bisa mengatur anggota tim.</p>':`<div class="pmv">${AREAS.map(([a,l])=>`<div><span>${l}</span><span class="lv ${p[a]}">${LV[p[a]]}</span></div>`).join('')}<div><span>Hapus konten</span><span class="lv ${p.del?'edit':'none'}">${p.del?'Boleh':'Tidak boleh'}</span></div><div><span>Sinkron Canva</span><span class="lv ${p.canva?'edit':'none'}">${p.canva?'Boleh':'Tidak boleh'}</span></div></div><p class="achint">Hak akses diatur oleh Owner.</p>`}</section>`;
+    $('acOut').onclick=async()=>{await doPush();await CL.sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(_){}location.reload()}}
+  if(ACT.tab==='tampilan'){const th=document.documentElement.dataset.theme||'light';B.innerHTML=`<section><h4>Tema</h4><div class="seg" role="radiogroup" aria-label="Tema">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti perangkat']].map(([v,l])=>`<button role="radio" aria-checked="${th===v}" data-theme-set="${v}">${l}</button>`).join('')}</div><p class="achint">Tersimpan di perangkat ini saja.</p></section>`;
+    B.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;document.documentElement.dataset.theme=v;try{localStorage.setItem('wmk-theme',v)}catch(_){}B.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x===b))})}
+  if(ACT.tab==='tim'){B.innerHTML=`<section><div class="sth"><h4>Anggota</h4><button class="authb" id="tmNew">+ Tambah anggota</button></div><div id="tmForm" hidden></div><div id="tmList" class="tml"><p class="achint" style="padding:12px">Memuat…</p></div></section>
+    <section><h4>Tentang hak akses</h4><p class="achint"><b>Bisa edit</b>: menambah dan mengubah konten. <b>Hanya lihat</b>: bisa membuka tapi tidak bisa mengubah. <b>Tidak bisa akses</b>: bagian itu disembunyikan. Aturan ini juga dijaga di database, jadi tidak bisa diakali dari browser.</p></section>`;
+    $('tmNew').onclick=()=>memberForm(null);loadTeam()}
+  if(ACT.tab==='integrasi'){const movN=[...(S.items||[]),...(S.stories||[])].filter(x=>x.video&&/\.mov$/i.test(x.video)).length;
+    B.innerHTML=`<section><h4>Canva</h4><div class="acme"><div><b>Akun Canva kamu</b><small id="cnSt">Memeriksa…</small></div><div id="cnBtns" class="acact"></div></div><p class="achint" id="cnAll"></p><p class="achint">Setiap orang bisa menghubungkan akun Canva sendiri. Saat sinkron, aplikasi memakai akun Canva yang bisa membuka desain tersebut, lalu mengambil halaman sesuai kolom Canva Page.</p></section>
+    ${isOwner()?`<section><h4>Foto dari Notion</h4><div class="acme"><div><b>Salin foto & video Notion ke aplikasi</b><small id="npSt">Mengambil file Upload/Cover (Feed) dan Media (Story) dari Notion, menyimpannya di R2.</small></div><button class="acbtn" id="npGo">Mulai</button></div></section>
+    <section><h4>Video untuk Windows</h4><div class="acme"><div><b>Ubah video .mov jadi MP4</b><small id="cvSt">${movN?movN+' video .mov belum bisa diputar di Chrome Windows.':'Semua video sudah MP4.'}</small></div><button class="acbtn" id="cvGo">Ubah</button></div></section>`:''}`;
+    canvaStatus();if(isOwner()){$('cvGo').onclick=e=>convertAll(e.currentTarget);$('npGo').onclick=e=>notionPhotos(e.currentTarget)}}}
+async function loadTeam(){const box=$('tmList');if(!box)return;try{const {users}=await teamApi({action:'list'});CL.team=users;
+  box.innerHTML=users.map(u=>`<div class="tmr" data-uid="${u.id}"><span class="acav">${ini(u.name)}</span><div class="tmn"><b>${esc(u.name||'—')}${u.id===CL.me.id?' <em>(kamu)</em>':''}</b><small>${esc(showId(u.email))}</small><small class="pms">${esc(permSummary(u))}</small></div><span class="role ${u.role}">${u.role==='owner'?'Owner':presetOf(permOf(u))==='viewer'?'Viewer':presetOf(permOf(u))==='editor'?'Editor':'Kustom'}</span><button class="acbtn sm" data-tmed="${u.id}">${u.role==='owner'?'Edit':'Atur'}</button>${u.role!=='owner'?`<button class="acbtn sm danger" data-tmdel="${u.id}">Hapus</button>`:''}</div>`).join('')}catch(e){box.innerHTML=`<p class="achint" style="padding:12px">${esc(e.message)}</p>`}}
+function permEditor(p){return `<div class="pmed"><label class="pmrow"><span>Peran</span><select data-preset><option value="editor"${presetOf(p)==='editor'?' selected':''}>Editor — bisa edit semua</option><option value="viewer"${presetOf(p)==='viewer'?' selected':''}>Viewer — hanya lihat</option><option value="custom"${presetOf(p)==='custom'?' selected':''}>Kustom</option></select></label>
+  ${AREAS.map(([a,l])=>`<label class="pmrow"><span>${l}</span><select data-perm="${a}">${Object.entries(LV).map(([v,t])=>`<option value="${v}"${p[a]===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}
+  <label class="pmchk"><input type="checkbox" data-pflag="del"${p.del?' checked':''}> Boleh menghapus konten</label><label class="pmchk"><input type="checkbox" data-pflag="canva"${p.canva?' checked':''}> Boleh sinkron & menghubungkan Canva</label></div>`}
+function readPerm(root){const p={};root.querySelectorAll('[data-perm]').forEach(s=>p[s.dataset.perm]=s.value);root.querySelectorAll('[data-pflag]').forEach(c=>p[c.dataset.pflag]=c.checked);return p}
+function wirePerm(root){const pre=root.querySelector('[data-preset]');if(!pre)return;pre.onchange=()=>{if(pre.value==='custom')return;const v=pre.value==='editor'?'edit':'view';root.querySelectorAll('[data-perm]').forEach(s=>s.value=v);root.querySelectorAll('[data-pflag]').forEach(c=>c.checked=pre.value==='editor')};
+  root.querySelectorAll('[data-perm],[data-pflag]').forEach(x=>x.addEventListener('change',()=>{pre.value=presetOf(readPerm(root))}))}
+function memberForm(u){const f=u?null:$('tmForm');const owner=u&&u.role==='owner';const html=`<div class="mf"><div class="acform"><label>Nama<input data-f-name value="${esc(u?u.name||'':'')}" placeholder="mis. Sajiya"></label><label>Username atau email<input data-f-id value="${esc(u?showId(u.email):'')}" placeholder="mis. sajiya" autocomplete="off"></label><label>${u?'Password baru':'Password'}<input data-f-pw type="password" placeholder="${u?'kosongkan jika tetap':'min. 6 karakter'}" autocomplete="new-password"></label></div>
+  ${owner?'<p class="achint">Owner selalu punya akses penuh.</p>':`<h5>Hak akses</h5>${permEditor(permOf(u||{}))}`}<div class="acact"><button class="acbtn" data-f-no>Batal</button><button class="authb" data-f-ok>${u?'Simpan':'Tambah anggota'}</button></div></div>`;
+  let root;if(f){f.innerHTML=html;f.hidden=false;root=f;$('tmNew').hidden=true}else{root=document.querySelector(`.tmr[data-uid="${u.id}"]`);root.classList.add('editing');root.innerHTML=html}
+  wirePerm(root);root.querySelector('[data-f-name]').focus();
+  root.querySelector('[data-f-no]').onclick=()=>{if(f){f.hidden=true;f.innerHTML='';$('tmNew').hidden=false}else loadTeam()};
+  root.querySelector('[data-f-ok]').onclick=async e=>{const b=e.currentTarget,name=root.querySelector('[data-f-name]').value.trim(),id=root.querySelector('[data-f-id]').value.trim(),pw=root.querySelector('[data-f-pw]').value;
+    if(!name||!id||(!u&&!pw))return toast('Isi nama, username/email'+(u?'':', dan password')+'.');if(pw&&pw.length<6)return toast('Password minimal 6 karakter.');
+    const perms=owner?undefined:readPerm(root);b.disabled=true;
+    try{if(u){await teamApi({action:'update-member',targetId:u.id,name,email:normId(id),password:pw||undefined,perms});if(u.id===CL.me.id)CL.me.name=name;toast('Akun diperbarui')}
+      else{await teamApi({action:'create',name,email:normId(id),password:pw,perms});toast(name+' ditambahkan');f.hidden=true;f.innerHTML='';$('tmNew').hidden=false}loadTeam()}catch(x){toast(x.message);b.disabled=false}}}
 document.addEventListener('click',async e=>{const ed=e.target.closest('[data-tmed]'),dl=e.target.closest('[data-tmdel]');if(!ed&&!dl)return;const u=(CL.team||[]).find(x=>x.id===(ed||dl).dataset[ed?'tmed':'tmdel']);if(!u)return;
   if(dl){if(!confirm(`Hapus akun "${u.name}"? Akun ini tidak bisa login lagi.`))return;try{await teamApi({action:'delete',targetId:u.id});toast(u.name+' dihapus');loadTeam()}catch(x){toast(x.message)}return}
-  const row=ed.closest('.tmr');row.classList.add('editing');row.innerHTML=`<div class="acform"><label>Nama<input id="etName" value="${esc(u.name||'')}"></label><label>Username atau email<input id="etId" value="${esc(showId(u.email))}"></label><label>Password baru<input id="etPw" type="password" placeholder="kosongkan jika tetap" autocomplete="new-password"></label><div class="acact"><button class="acbtn" id="etNo">Batal</button><button class="authb" id="etOk">Simpan</button></div></div>`;$('etNo').onclick=loadTeam;
-  $('etOk').onclick=async()=>{const pw=$('etPw').value;if(pw&&pw.length<6)return toast('Password minimal 6 karakter.');try{await teamApi({action:'update-member',targetId:u.id,name:$('etName').value.trim(),email:normId($('etId').value),password:pw||undefined});toast('Akun diperbarui');if(u.id===CL.me.id)CL.me.name=$('etName').value.trim();loadTeam()}catch(x){toast(x.message)}}});
+  memberForm(u)});
+/* ---------- Terapkan hak akses di tampilan ---------- */
+function curArea(){const pk=$('peek');if(pk&&!pk.hidden&&V.open){return (S.stories||[]).some(x=>x.id===V.open)?'story':'feed'}return pageArea(getP(V.page))}
+let ROq=0;function applyRO(){if(ROq)return;ROq=requestAnimationFrame(()=>{ROq=0;if(!CL.me)return;const ro=!can(curArea(),'edit');document.querySelectorAll('[data-go]').forEach(el0=>{const el=el0.closest('.sbrow')||el0;const pg=getP(el0.dataset.go);const hide=!!pg&&!can(pageArea(pg),'view');if(hide!==!!el.dataset.rohide){el.style.display=hide?'none':'';if(hide)el.dataset.rohide=1;else delete el.dataset.rohide}});document.body.classList.toggle('ro',ro);document.body.classList.toggle('nodel',!canDel());document.body.classList.toggle('nocanva',!canCanva());
+  const zones=document.querySelectorAll('#main,#peek');zones.forEach(z=>{z.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.dbbar,#tabs,#fsPop,#sdlg,#tmenu,.tlbar,.igtool,.tabs,#crumb,.topbar,.fsearch,#qBox,[data-ro-ok]'))return;const isNav=el.tagName==='BUTTON'&&(el.matches('[data-open],[data-sopen],[data-relopen],[data-go],[data-tlnav],[data-igt],.opn,#pClose,[data-mopen],.lrow,.thc,.tile')||el.closest('.cal-nav,.calnav,.mnav'));
+      if(ro&&!isNav&&!el.disabled&&el.tagName!=='BUTTON'){el.disabled=true;el.dataset.rodis=1}else if(!ro&&el.dataset.rodis){el.disabled=false;delete el.dataset.rodis}});
+    z.querySelectorAll('[contenteditable]').forEach(el=>{if(ro&&el.getAttribute('contenteditable')==='true'){el.setAttribute('contenteditable','false');el.dataset.roce=1}else if(!ro&&el.dataset.roce){el.setAttribute('contenteditable','true');delete el.dataset.roce}})})})}
+new MutationObserver(()=>applyRO()).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('dragstart',e=>{if(document.body.classList.contains('ro')&&e.target.closest&&e.target.closest('#main,#peek')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('click',e=>{if(!document.body.classList.contains('ro'))return;const b=e.target.closest('#new,#newDd,#sNew,.addrow,[data-coladd],.bplus,#gPlan,#pDel,.mdel,[data-cdel],#bulk button,[data-add],.cadd,[data-newday]');if(b&&b.closest('#main,#peek,#bulk')){e.preventDefault();e.stopPropagation();toast('Kamu hanya punya akses lihat di bagian ini')}},true);
 /* ---------- Foto & file ke Cloudflare R2 (lewat /api/upload) ---------- */
 const extOf=b=>{const t=(b.type||'').split('/')[1]||'';const m={jpeg:'jpg','quicktime':'mov','svg+xml':'svg','vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','msword':'doc','vnd.ms-excel':'xls','plain':'txt'};return (b.name&&b.name.includes('.')?b.name.split('.').pop():(m[t]||t||'bin')).toLowerCase()};
 async function cloudUp(blob){const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const ext=extOf(blob);
@@ -1878,14 +1941,14 @@ function canvaOf(it){const c=canva(it.canva);if(!c)return null;const ps=it.kind=
 function canvaSaved(it){const x=canvaOf(it);return x&&it.canvaImgs&&it.canvaImgs.k===x.key&&it.canvaImgs.u.every(Boolean)?it.canvaImgs.u:null}
 async function canvaReturn(){const q=new URLSearchParams(location.search);if(!q.get('code')||!q.get('state'))return;history.replaceState(null,'',location.pathname);
   if(q.get('error')){toast('Menghubungkan Canva dibatalkan');return}
-  try{const o=await canvaApi({action:'exchange',code:q.get('code'),state:q.get('state')});toast('Canva terhubung'+(o.name?' sebagai '+o.name:''));openAcct()}catch(e){toast(e.message)}}
+  try{const o=await canvaApi({action:'exchange',code:q.get('code'),state:q.get('state')});toast('Canva terhubung'+(o.name?' sebagai '+o.name:''));openAcct('integrasi')}catch(e){toast(e.message)}}
 async function canvaStatus(){const box=$('cnSt'),btns=$('cnBtns'),allEl=$('cnAll');if(!box)return;try{const o=await canvaApi({action:'status'});
   if(!o.ready){box.textContent='Belum siap: '+o.missing.join(', ')+' belum diisi di Vercel.';btns.innerHTML='';return}
   if(o.error){box.textContent=o.error;btns.innerHTML='';return}
   const n=[...(S.items||[]),...(S.stories||[])].filter(x=>canvaOf(x)).length,acc=o.accounts||[];
   box.textContent=o.connected?`Terhubung${o.name?' sebagai '+o.name:''}.`:'Belum terhubung.';
   allEl.textContent=acc.length?`Akun Canva terhubung di tim: ${acc.map(a=>a.name+(a.me?' (kamu)':'')).join(', ')} · ${n} post/story punya link Canva.`:'';
-  btns.innerHTML=(acc.length?'<button class="acbtn" id="cnSync">Sinkron sekarang</button>':'')+(o.connected?'<button class="acbtn sm danger" id="cnOff">Putuskan</button>':'<button class="authb" id="cnOn">Hubungkan Canva</button>');
+  if(!canCanva()){btns.innerHTML='';allEl.textContent+=' Kamu tidak punya izin sinkron Canva.';return}btns.innerHTML=(acc.length?'<button class="acbtn" id="cnSync">Sinkron sekarang</button>':'')+(o.connected?'<button class="acbtn sm danger" id="cnOff">Putuskan</button>':'<button class="authb" id="cnOn">Hubungkan Canva</button>');
   $('cnOn')&&($('cnOn').onclick=async()=>{try{const o=await canvaApi({action:'start',redirect:CANVA_REDIRECT()});location.href=o.url}catch(e){toast(e.message)}});
   $('cnOff')&&($('cnOff').onclick=async()=>{if(!confirm('Putuskan akun Canva kamu dari aplikasi? Gambar yang sudah tersinkron tetap ada.'))return;await canvaApi({action:'disconnect'}).catch(e=>toast(e.message));canvaStatus()});
   $('cnSync')&&($('cnSync').onclick=e=>canvaSync(e.currentTarget))}catch(e){box.textContent=e.message;btns.innerHTML=''}}
