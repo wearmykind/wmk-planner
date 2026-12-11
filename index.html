@@ -735,11 +735,13 @@ $('desc').addEventListener('input',e=>{S.desc=e.target.innerHTML;save()});
 /* Canva: thumbnail per halaman. Share token wajib ikut. */
 function canva(url){const m=String(url||'').match(/canva\.com\/design\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)/);return m?{id:m[1],tok:m[2]}:null}
 function pages(s){const out=[];(String(s||'1').match(/\d+\s*(?:[-–]\s*\d+)?/g)||[]).forEach(p=>{const r=p.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+))?$/);if(!r)return;const a=+r[1],b=r[2]?+r[2]:a;for(let i=Math.min(a,b);i<=Math.max(a,b)&&out.length<20;i++)out.push(i)});return out.length?out:[1]}
-function srcs(it){
-  if(it.source==='canva'){const sv=canvaSaved(it);if(sv)return sv.map((u,i)=>({src:u,fb:'Canva · hal '+pages(it.page)[i]}));const c=canva(it.canva);if(c)return pages(it.page).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`}))}
-  if(it.source==='link'&&it.link)return[{src:it.link,fb:'Link eksternal'}];
-  return (it.imgs||[]).map(s=>({src:s,fb:'Foto'}));
-}
+function canvaPart(it){const c=canva(it.canva);if(!c&&it.source!=='canva')return [];const sv=canvaSaved(it);if(sv)return sv.map((u,i)=>({src:u,fb:'Canva · hal '+pages(it.page)[i]}));if(c)return pages(it.page).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`}));return []}
+function linkPart(it){const u=it.link;if(!u)return [];if(/\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i.test(u))return [{src:u,fb:'Link'}];if(it.linkImgFor===u)return it.linkImg?[{src:it.linkImg,fb:linkHost(u)}]:[];linkPrev(it);return []}
+function linkHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return 'Link'}}
+const LPQ=new Set();
+function linkPrev(it){if(!it.link||LPQ.has(it.id+'|'+it.link)||!location.protocol.startsWith('http'))return;const u=it.link;LPQ.add(it.id+'|'+u);
+  fetch('/api/linkprev?url='+encodeURIComponent(u)).then(r=>r.json()).then(o=>{if(it.link!==u)return;it.linkImg=o.image||'';it.linkTitle=o.title||'';it.linkImgFor=u;save();render();try{rerenderStory()}catch(_){}}).catch(()=>{})}
+function srcs(it){const A=canvaPart(it),B=(it.imgs||[]).map(s=>({src:s,fb:'Foto'})),C=linkPart(it);const order=it.source==='upload'?[B,A,C]:[A,C,B];return order.find(x=>x.length)||[]}
 function slides(it){const s=srcs(it);return s.length||pages(it.page).length}
 function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h}
 function bg(h){return 'background:var(--hov);color:var(--mut)'}
@@ -1132,14 +1134,13 @@ function pageHTML(it){
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Judul">${esc(it.name)}</textarea>
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Pilih tanggal'}</span><svg class="pdi" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('pillar','Pillar',pillSel('pillar',it.pillar,1))}
-  ${P('source','Source',`<select class="pill ${it.source?pc('source',it.source):'c-none'}" data-p="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected>Pilih</option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select>`)}
-  ${it.source==='canva'?P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Tempel link Canva" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)+P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`):''}
-  ${it.source==='upload'?P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1)):''}
+  ${P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Tempel link (Canva, Pinterest, CapCut, iCloud…)" aria-label="Link">${urlOpen(it.canva||it.link)}</div>`)}
+  ${canva(it.canva)?P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`):''}
+  ${P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1))}
   ${it.type==='Reels'?P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0)):''}
   ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('source','Link TikTok',`<div class="urlc"><input data-p="ttlink" value="${esc(it.ttlink||'')}" placeholder="Tempel link setelah diposting" aria-label="Link TikTok">${urlOpen(it.ttlink)}</div>`)+P('text','Sound',`<input data-p="sound" value="${esc(it.sound||'')}" placeholder="Judul lagu / sound" aria-label="Sound">`)+P('page','Views',`<input type="number" min="0" data-p="views" value="${esc(it.views||'')}" placeholder="Isi setelah diposting" aria-label="Views">`):P('type','Type',pillSel('type',it.type))}
   ${P('date','Reminder',remCtl(it))}
   ${it.kind==='tiktok'||!relStories(it.id).length?'':P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
-  ${it.source==='link'?P('source','Link',`<input data-p="link" value="${esc(it.link)}" placeholder="Tempel link gambar" aria-label="Link">`):''}
   ${(S.props||[]).map(p=>P('text',esc(p.name),cpInput(p,(it.cp||{})[p.id]),p.id)).join('')}
   ${V.addProp?`<div class="pr addp"><input id="npName" placeholder="Nama properti" aria-label="Nama properti"><select id="npType" aria-label="Jenis properti">${Object.keys(PT).map(k=>`<option value="${k}">${PT[k]}</option>`).join('')}</select><button id="npOk">Tambah</button></div>`:`<button class="addprop" id="addProp">＋ Add a property</button>`}
   ${B('brief','Brief'+aiBtn('brief'),`<textarea data-p="brief" rows="1" placeholder="Empty" aria-label="Brief">${esc(it.brief)}</textarea>`)}
@@ -1216,7 +1217,7 @@ const TPL={post:{name:'Single Post',type:'Post',body:[['h2','Konsep visual'],['p
 function addFromTpl(k){addItem('');const it=S.items[S.items.length-1];applyTpl(it,k)}
 
 function renderLight(){clearTimeout(renderLight.t);renderLight.t=setTimeout(()=>{$('view').innerHTML=V.nodate?renderBrief():{cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](list());renderGrid();if(V.page==='story')renderStoryDB()},300)}
-async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await imgIn(f))}save();render()}
+async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await imgIn(f))}if(!isStory(it))it.source='upload';save();render()}
 /* Foto: di versi online, file asli disimpan ke R2 tanpa dikompres (kualitas penuh). Hanya file > 4 MB atau format lain yang diperkecil dengan kualitas tinggi. */
 async function imgIn(f){if(CL.me){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<=4*1024*1024){try{return await cloudUp(f)}catch(e){toast(e.message)}}return shrink(f,2160,.92)}return shrink(f)}
 function shrink(f,max=1080,q=.82){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(f)})}
@@ -1357,11 +1358,11 @@ if(!Array.isArray(S.stories)){const t=new Date();const mon=new Date(t.getFullYea
   S.stories=R.map(([n,p,name,brief])=>({id:uid(),kind:'story',date:d(n),pillars:p,name,brief,canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true}))}
 function sPages(it){if(String(it.page||'').trim())return pages(it.page);const m=[...String(it.brief||'').matchAll(/slide\s*(\d+)/gi)].map(x=>+x[1]);return m.length?Array.from({length:Math.min(Math.max(...m),20)},(_,i)=>i+1):[1]}
 function spEmpty(attrs){return `<div class="spv sp0" ${attrs}><label class="spadd" title="Upload foto / video"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg><span>Media</span><input type="file" accept="image/*,video/*" multiple hidden ${attrs.replace(/ draggable="true" data-spdrag="[^"]*"/,'').replace('data-spd','data-spf')}></label></div>`}
-function spCell(it){const sl=sSrcs(it);if(!sl.length&&!it.video)return spEmpty(`data-spd="${it.id}" draggable="true" data-spdrag="${it.id}"`)+`<button class="spcv" data-spcanva="${it.id}">atau link Canva</button>`;const list=sl.length?sl:[{src:'',n:1}];V.spi=V.spi||{};const n=list.length;const i=Math.min(V.spi[it.id]||0,n-1);const c=list[i]||{};
+function spCell(it){const sl=sSrcs(it);if(!sl.length&&!it.video)return spEmpty(`data-spd="${it.id}" draggable="true" data-spdrag="${it.id}"`)+`<button class="spcv" data-spcanva="${it.id}">atau tempel link</button>`;const list=sl.length?sl:[{src:'',n:1}];V.spi=V.spi||{};const n=list.length;const i=Math.min(V.spi[it.id]||0,n-1);const c=list[i]||{};
   return `<div class="spv" draggable="true" data-spdrag="${it.id}" title="Seret ke hari lain untuk pindah tanggal">${c.src?`<img src="${esc(c.src)}" alt="" loading="lazy">`:it.video?`<video src="${esc(it.video)}" muted playsinline preload="metadata"></video>`:`<span class="spn"><b>${esc(textOf(it.name)||'Story')}</b><small>Slide ${c.n||i+1}</small></span>`}<button class="spo" data-sopen="${it.id}" aria-label="Buka story"></button>${n>1?`<span class="spb">${i+1}/${n}</span><button class="spa l" data-spn="${it.id}" data-d="-1" aria-label="Slide sebelumnya">‹</button><button class="spa r" data-spn="${it.id}" data-d="1" aria-label="Slide berikutnya">›</button>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spn]');if(!b)return;e.stopPropagation();const id=b.dataset.spn,it=get(id);if(!it)return;const n=Math.max(sSrcs(it).length,sPages(it).length,1);V.spi=V.spi||{};V.spi[id]=((V.spi[id]||0)+(+b.dataset.d)+n)%n;const td=b.closest('.spc');if(td)td.innerHTML=spCell(it)},true);
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.spv')){const it=get(t.closest('tr')?.dataset.sid);t.outerHTML=`<span class="spn"><b>${esc(textOf(it&&it.name)||'Story')}</b></span>`}},true);
-function sSrcs(it){const sv=canvaSaved(it);if(sv){const ps=sPages(it);return sv.map((u,i)=>({src:u,fb:'Canva · hal '+ps[i],n:ps[i]}))}const c=canva(it.canva);if(c)return sPages(it).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`,n}));return (it.imgs||[]).map((s,i)=>({src:s,fb:'Foto',n:i+1}))}
+function sSrcs(it){const sv=canvaSaved(it);if(sv){const ps=sPages(it);return sv.map((u,i)=>({src:u,fb:'Canva · hal '+ps[i],n:ps[i]}))}const c=canva(it.canva);if(c)return sPages(it).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`,n}));const im=(it.imgs||[]).map((s,i)=>({src:s,fb:'Foto',n:i+1}));const lk=linkPart(it).map((x,i)=>({...x,n:i+1}));return it.source==='upload'&&im.length?im:(lk.length?lk:im)}
 const isStory=it=>it&&it.kind==='story';
 const SV=[['cal','Calendar'],['table','IG Stories'],['board','Pillar Board'],['gallery','Gallery'],['list','List'],['timeline','Timeline']];
 function sp(){return getP('story')}
@@ -1434,8 +1435,8 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   ${P('date','Reminder',remCtl(it))}
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
   <div class="pb pbsb"><span class="pl">${svg('text')}Story Brief${aiBtn('sbrief')}</span><div class="pbv"><textarea data-p="brief" rows="3" placeholder="Slide 1 : …" aria-label="Story Brief">${esc(it.brief)}</textarea></div></div>
-  ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Tempel link Canva" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
-  ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'Empty'}" aria-label="Canva Page">`)}
+  ${P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Tempel link (Canva, Pinterest, CapCut, iCloud…)" aria-label="Link">${urlOpen(it.canva||it.link)}</div>`)}
+  ${!canva(it.canva)?'':P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'mis. 1-3'}" aria-label="Canva Page">`)}
   ${P('file','Media',fileCell(it.imgs||[],'data-rm','pFile','image/*',1))}
   ${P('source','Related post',`<select data-p="rel" class="relsel" aria-label="Related post">${feedOpts(it.rel)}</select>${it.rel&&get(it.rel)?` <button class="relchip" data-relopen="${it.rel}">Buka</button>`:''}`)}
   <div class="pb"><span class="pl">${svg('status')}Status</span><div class="pbv">${statusPill(it.status,'data-p="status"')}</div></div>
@@ -1653,9 +1654,9 @@ function rule(it,r,F){const d=F[r.k];if(!d)return true;const v=it[r.k];const op=
   if(d.t==='select'){if(op==='is')return v===r.v;if(op==='isnot')return v!==r.v;if(op==='empty')return !v;return !!v}
   if(d.t==='multi'){const a=v||[];if(op==='has')return a.includes(r.v);if(op==='nhas')return !a.includes(r.v);if(op==='empty')return !a.length;return !!a.length}
   if(d.t==='date'){if(op==='empty')return !v;if(op==='nempty')return !!v;if(!v)return false;if(op==='thisweek'){const w=wk(TODAY);const e2=new Date(pd(w));e2.setDate(e2.getDate()+6);return v>=w&&v<=ymd(e2)}if(op==='is')return v===r.v;if(op==='before')return v<r.v;return v>r.v}return true}
-function applyFS(items,kind){const c=fcfg(kind),F=FF[kind];let out=items;if(c.f.length)out=out.filter(it=>c.conj==='or'?c.f.some(r=>rule(it,r,F)):c.f.every(r=>rule(it,r,F)));
+function applyFS(items,kind){return items;const c=fcfg(kind),F=FF[kind];let out=items;if(c.f.length)out=out.filter(it=>c.conj==='or'?c.f.some(r=>rule(it,r,F)):c.f.every(r=>rule(it,r,F)));
   if(c.s.length){out=out.slice().sort((a,b)=>{for(const s of c.s){let x=a[s.k],y=b[s.k];if(Array.isArray(x))x=x[0];if(Array.isArray(y))y=y[0];x=textOf(String(x??'')).toLowerCase();y=textOf(String(y??'')).toLowerCase();if(x!==y){const r=x<y?-1:1;return s.dir==='desc'?-r:r}}return 0})}return out}
-const hasSort=kind=>fcfg(kind).s.length>0;
+const hasSort=kind=>false;
 function fsHTML(){const {kind,mode}=V.fs;const c=fcfg(kind),F=FF[kind];const fo=Object.keys(F).map(k=>[k,F[k].l]);const sel=(a,opts,val,x)=>`<select data-fs="${a}" ${x||''}>${opts.map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   if(mode==='sort')return `<h4>Urutkan</h4>${c.s.map((s,i)=>`<div class="fsr" data-i="${i}">${sel('sk',fo,s.k)}${sel('sd',[['asc','Ascending'],['desc','Descending']],s.dir)}<button data-fsx="${i}" aria-label="Hapus">×</button></div>`).join('')||'<p class="fse">Belum ada urutan. Default: tanggal.</p>'}<button data-fsadd>＋ Add sort</button>${c.s.length?'<button data-fsclr class="danger">Delete sort</button>':''}`;
   return `<h4>Filter</h4>${c.f.map((r,i)=>{const d=F[r.k];const ops=OPS[d.t];let val='';if(!NOVAL.includes(r.op)){if(d.t==='select'||d.t==='multi')val=sel('fv',[['','—']].concat(d.o().map(o=>[o,o])),r.v);else val=`<input data-fs="fv" type="${d.t==='date'?'date':'text'}" value="${esc(r.v||'')}" placeholder="Value" aria-label="Nilai filter">`}
@@ -1868,13 +1869,13 @@ const COLF={
  pillar:{l:'Pillar',ic:'pillar',w:120,c:it=>`<td>${cellSel('pillar',it.pillar,1)}</td>`},
  brief:{l:'Brief',ic:'text',w:190,c:it=>`<td><textarea class="auto" rows="1" data-f="brief" aria-label="Brief">${esc(it.brief)}</textarea></td>`},
  source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected></option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
- canva:{l:'Canva Link',ic:'source',w:120,c:it=>`<td><div class="urlc"><input data-f="canva" value="${esc(it.canva)}" aria-label="Canva Link">${urlOpen(it.canva)}</div></td>`},
- page:{l:'Canva Page',ic:'page',w:96,c:it=>`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
+ canva:{l:'Link',ic:'source',w:160,c:it=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Tempel link (Canva, Pinterest, CapCut, iCloud…)" aria-label="Link">${urlOpen(it.canva||it.link)}</div></td>`},
+ page:{l:'Canva Page',ic:'page',w:96,c:it=>canva(it.canva)?`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`:'<td class="cna"></td>'},
  upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td>`}},
  cover:{l:'Cover',ic:'file',w:90,c:it=>it.type==='Reels'?`<td><button class="thc" data-open="${it.id}">${it.cover?`<img src="${esc(it.cover)}" alt="">`:'<span class="thadd">＋</span>'}</button></td>`:'<td></td>'},
  type:{l:'Type',ic:'type',w:100,c:it=>`<td>${cellSel('type',it.type)}</td>`},
  status:{l:'Status',ic:'status',w:110,c:it=>`<td>${statusPill(it.status,'data-f="status"')}</td>`},
- caption:{l:'Caption',ic:'text',w:200,hide:1,c:it=>`<td><input data-f="caption" value="${esc(it.caption)}" aria-label="Caption"></td>`},
+ caption:{l:'Caption',ic:'text',w:220,c:it=>`<td><textarea class="auto" rows="1" data-f="caption" aria-label="Caption">${esc(it.caption)}</textarea></td>`},
  rel:{l:'Related stories',ic:'source',w:170,hide:1,c:it=>`<td><div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')}</button>`).join('')}</div></td>`}};
 const COLS={
  prev:{l:'Preview',ic:'file',w:150,c:it=>`<td class="spc">${spCell(it)}</td>`},
@@ -1883,13 +1884,13 @@ const COLS={
  pillars:{l:'Content Pillar',ic:'pillar',w:150,c:(it,lk)=>`<td><button class="chips" data-msel="${it.id}"${lk}>${pillChips(it)}</button></td>`},
  name:{l:'Content Title',ic:'type',w:190,c:(it,lk)=>`<td><div class="nmw"><textarea class="auto" data-sf="name" rows="1" aria-label="Content Title"${lk}>${esc(it.name)}</textarea><button class="opn" data-sopen="${it.id}">Open</button></div></td>`},
  brief:{l:'Story Brief',ic:'text',w:360,c:(it,lk)=>`<td><textarea class="auto" data-sf="brief" rows="1" aria-label="Story Brief"${lk}>${esc(it.brief)}</textarea></td>`},
- canva:{l:'Canva Link',ic:'source',w:120,c:(it,lk)=>`<td><div class="urlc"><input data-sf="canva" value="${esc(it.canva)}" aria-label="Canva Link"${lk}>${urlOpen(it.canva)}</div></td>`},
- page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`},
+ canva:{l:'Link',ic:'source',w:160,c:(it,lk)=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Tempel link (Canva, Pinterest, CapCut, iCloud…)" aria-label="Link"${lk}>${urlOpen(it.canva||it.link)}</div></td>`},
+ page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>canva(it.canva)?`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`:'<td class="cna"></td>'},
  media:{l:'Media',ic:'file',w:90,c:it=>`<td><button class="thc" data-sopen="${it.id}">${(it.imgs||[]).slice(0,3).map(s=>`<img src="${esc(s)}" alt="">`).join('')}</button></td>`},
  status:{l:'Status',ic:'status',w:110,c:(it,lk)=>`<td>${statusPill(it.status,'data-sf="status"'+lk)}</td>`},
  rel:{l:'Related post',ic:'source',w:180,hide:1,c:(it,lk)=>`<td><select data-sf="rel" class="relsel" aria-label="Related post"${lk}>${feedOpts(it.rel)}</select></td>`}};
 function colCfg(kind){const o=kind==='story'?sp():curView();if(!o.cols)o.cols={order:[],hidden:{},w:{}};const D=kind==='story'?COLS:COLF;
-  const keys=Object.keys(D).concat(kind==='feed'?(S.props||[]).map(p=>'cp:'+p.id):[]);o.cols.order=o.cols.order.filter(k=>keys.includes(k));keys.forEach(k=>{if(!o.cols.order.includes(k)){if(k==='day'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i,0,k)}else if(k==='prev'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i+1,0,k)}else o.cols.order.push(k);if(D[k]&&D[k].hide&&o.cols.hidden[k]===undefined)o.cols.hidden[k]=1}});return o.cols}
+  const keys=Object.keys(D).concat(kind==='feed'?(S.props||[]).map(p=>'cp:'+p.id):[]);o.cols.order=o.cols.order.filter(k=>keys.includes(k));if(!o.cols.v2){o.cols.v2=1;if(kind==='feed'){o.cols.hidden.source=1;delete o.cols.hidden.caption}}keys.forEach(k=>{if(!o.cols.order.includes(k)){if(k==='day'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i,0,k)}else if(k==='prev'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i+1,0,k)}else o.cols.order.push(k);if(D[k]&&D[k].hide&&o.cols.hidden[k]===undefined)o.cols.hidden[k]=1}});return o.cols}
 function colDef(kind,k){if(k.startsWith('cp:')){const p=(S.props||[]).find(x=>'cp:'+x.id===k);return p?{l:p.name,ic:'text',w:140,c:it=>cpCell(p,it,'data-cpf')}:null}return (kind==='story'?COLS:COLF)[k]}
 function colList(kind){const c=colCfg(kind);return c.order.filter(k=>!c.hidden[k]&&colDef(kind,k))}
 function tHead(kind,gk){const c=colCfg(kind);const ks=colList(kind);return `<colgroup><col style="width:36px">${ks.map(k=>`<col data-colk="${k}" style="width:${c.w[k]||colDef(kind,k).w}px">`).join('')}<col style="width:44px"></colgroup><thead><tr><th class="ck"><input type="checkbox" data-selall="${gk}" aria-label="Pilih semua"></th>${ks.map(k=>{const d=colDef(kind,k);return `<th><button class="thb" data-colm="${k}" data-ckind="${kind}"><span class="th">${svg(d.ic)}${esc(d.l)}</span></button><span class="rz" data-rz="${k}" data-ckind="${kind}" aria-hidden="true"></span></th>`}).join('')}<th class="addc"><button data-coladd="${kind}" aria-label="Tambah/tampilkan kolom">＋</button></th></tr></thead>`}
@@ -2597,7 +2598,7 @@ function spNewAt(date){const it={id:uid(),kind:'story',date,pillars:[],name:'',b
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
   if(t.matches('[data-spf]')){const it=get(t.dataset.spf);if(it)spUpload(it,t.files)}
   else if(t.matches('[data-gd2]')&&t.type==='file'){const it=spNewAt(t.dataset.gd2);spUpload(it,t.files)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-spcanva]');if(!b)return;const tr=b.closest('tr');const inp=tr&&tr.querySelector('[data-sf="canva"]');if(inp){inp.scrollIntoView({block:'nearest',inline:'center'});inp.focus()}else{openPeek(b.dataset.spcanva)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spcanva]');if(!b)return;const tr=b.closest('tr');const inp=tr&&tr.querySelector('[data-linkany]');if(inp){inp.scrollIntoView({block:'nearest',inline:'center'});inp.focus()}else{openPeek(b.dataset.spcanva)}});
 document.addEventListener('dragover',e=>{const v=e.target.closest&&e.target.closest('.sp0');if(v&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();v.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const v=e.target.closest&&e.target.closest('.sp0');if(v)v.classList.remove('over')});
 document.addEventListener('drop',e=>{const v=e.target.closest&&e.target.closest('.sp0');if(!v||!e.dataTransfer.files.length)return;e.preventDefault();e.stopPropagation();v.classList.remove('over');if(v.dataset.spd){const it=get(v.dataset.spd);if(it)spUpload(it,e.dataTransfer.files)}else if(v.dataset.gd2){spUpload(spNewAt(v.dataset.gd2),e.dataTransfer.files)}},true);
@@ -2626,6 +2627,10 @@ document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest
 /* video hanya diputar saat kursor diarahkan; saat kursor pergi kembali ke cover */
 document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.car>div,.tttile');const v=h&&h.querySelector('video');if(v&&v.paused)v.play().catch(()=>{})});
 document.addEventListener('mouseout',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.car>div,.tttile');if(!h||(e.relatedTarget&&h.contains(e.relatedTarget)))return;h.querySelectorAll('video').forEach(v=>{if(!v.paused||v.currentTime>0.2){v.pause();try{v.currentTime=0;if(v.poster)v.load()}catch(_){}}})});
+
+/* kolom Link: link apa pun jadi preview (Canva -> desain, lainnya -> gambar preview link) */
+function setLink(it,url){url=String(url||'').trim();if(canva(url)){it.canva=url;it.link='';it.source='canva'}else{it.link=url;it.canva='';it.linkImg='';it.linkImgFor='';if(url)it.source='link';else if((it.imgs||[]).length)it.source='upload'}save()}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-linkany]'))return;e.stopImmediatePropagation();const tr=t.closest('[data-id],[data-sid]');const id=tr?(tr.dataset.id||tr.dataset.sid):(cur()&&cur().id);const it=id&&get(id);if(!it)return;setLink(it,t.value);render();try{rerenderStory()}catch(_){}if(V.open)fillPeek()},true);
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3026,5 +3031,9 @@ tr.ghost td.gcell{cursor:text}tr.ghost td.gcell:hover{background:var(--hov)}
 #pk .urlc input{border:1px solid var(--line);border-radius:8px;min-height:32px;padding:4px 10px}
 </style>
 <style>.thadd{color:light-dark(#c4c4c4,#555);font-size:14px}</style>
+<style>
+#fBtn,#sBtn,#sFil,#sSort{display:none!important}
+td.cna{background:light-dark(#fafafa,#1a1a1a)}
+</style>
 </body>
 </html>
