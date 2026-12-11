@@ -712,7 +712,7 @@ function seed(){
   const t=new Date();const y=t.getFullYear(),m=t.getMonth();
   const d=n=>ymd(new Date(y,m,n));
   const rows=[['Denim collection lookbook',0,'Carousel','Posted','1-4'],['Basic tee styling',1,'Post','Posted','1'],['Office look 3 cara',2,'Carousel','Posted','1-2'],['Kyra Jeans',3,'Reels','Ready','1'],['Nora leather top',8,'Carousel','Ready','1-3'],['How to care: leather',9,'Reels','Draft','1'],['Basic tee - White',12,'Post','Draft','1'],['Lola beige top',13,'Carousel','Draft','1-2'],['Vest brown set',14,'Post','Idea','1'],['Erika rosie dress',17,'Carousel','Idea','1-3']];
-  return {title:'WMK Feed Planner',desc:null,items:rows.map(([name,day,type,status,page],i)=>({id:uid(),name,pillar:PILLARS[i%5],date:day?d(day):ymd(new Date(y,m,0)),type,status,source:'upload',canva:'',page,imgs:[],link:'',brief:'',caption:''})).concat([{id:uid(),name:'Ide: behind the scene',date:'',type:'Reels',status:'Idea',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''}])};
+  return {title:'WMK Feed Planner',desc:null,items:rows.map(([name,day,type,status,page],i)=>({id:uid(),name,pillar:PILLARS[i%5],date:day?d(day):ymd(new Date(y,m,0)),type,status,source:'upload',canva:'',page,imgs:[],link:'',brief:'',caption:''})).concat([{id:uid(),name:'Ide: behind the scene',date:'',type:'Reels',status:'Draft',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''}])};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S=seed();
@@ -721,6 +721,8 @@ if(!Array.isArray(S.views))S.views=[['Content Calendar','cal'],['Content Table',
 S.items.forEach(x=>{if(x.pillar===undefined)x.pillar=''});
 if(!Array.isArray(S.pillars))S.pillars=PILLARS.slice();
 (S.statusExtra||[]).forEach(x=>{if(!STATUS.includes(x))STATUS.push(x)});
+/* pilihan status dipersingkat: Draft, Ready, Revision, Scheduled */
+STATUS.splice(0,STATUS.length,'Draft','Ready','Revision','Scheduled');S.statusColor=S.statusColor||{};if(!S.statusColor.Revision)S.statusColor.Revision='orange';if(!S.statusColor.Scheduled)S.statusColor.Scheduled='green';
 const now=new Date();let V={view:S.views[0].id,status:'',sort:'',ig:'posts',y:now.getFullYear(),m:now.getMonth(),q:'',type:'',nodate:false,open:null};
 let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;const str=JSON.stringify(S);try{localStorage.setItem(KEY,str)}catch(e){if(!CLOUD_ON)toast('Penyimpanan browser penuh. Kecilkan atau kurangi foto.')}snap(str);if(CL.me)cloudPush()},350)}
 
@@ -844,8 +846,8 @@ function twkRows(kind,rows){const html=r=>tRow(kind,r);if(!twkOn()||hasSort(kind
   const out=[];days.forEach(d=>{const r=rows.filter(x=>x.date===d);if(r.length)r.forEach(x=>out.push(html(x)));else out.push(ghost(d))});
   rows.filter(x=>!days.includes(x.date)).forEach(x=>out.push(html(x)));return out.join('')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-gnew]');if(!i||!i.value.trim())return;const name=i.value.trim(),date=i.dataset.gd;
-  if(i.dataset.gnew==='story'){S.stories.push({id:uid(),kind:'story',date,pillars:[],name,brief:'',canva:'',page:'',imgs:[],status:'Idea',source:'upload',comments:[],body:[],tplDone:true});save();rerenderStory()}
-  else{S.items.push({id:uid(),name,date,type:'Carousel',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
+  if(i.dataset.gnew==='story'){S.stories.push({id:uid(),kind:'story',date,pillars:[],name,brief:'',canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true});save();rerenderStory()}
+  else{S.items.push({id:uid(),name,date,type:'Carousel',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-gnew]')){e.preventDefault();e.target.blur()}});
 function twkKeys(tb,keys,g){if(!twkOn())return keys;const c=twkCur(tb);g[c]=(g[c]||[]).slice();if(g.none&&!hasSort(tb)){g[c].sort((a,b)=>(a.date||'').localeCompare(b.date||''));g[c]=g[c].concat(g.none)}else if(g.none)g[c]=g[c].concat(g.none);return [c]}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-twk],[data-twkall]');if(!a)return;const tb=a.dataset.twk||a.dataset.twkall;
@@ -934,7 +936,7 @@ function renderBrief(){const its=S.items.filter(x=>!x.date&&(!V.q||(x.name+' '+x
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];return `<div class="brc"><button class="brct" data-open="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'Untitled')}</b>${tx(it.brief)?`<small>${esc(tx(it.brief))}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-bdate="${it.id}" aria-label="Jadwalkan ${esc(it.name||'brief')}"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten baru.</div>'}</div></div>`}
 $('view').addEventListener('change',e=>{const i=e.target.closest('[data-bdate]');if(!i||!i.value)return;const it=get(i.dataset.bdate);if(!it)return;it.date=i.value;save();render();toast('Masuk ke kalender: '+fmt(i.value))});
 $('new').addEventListener('click',()=>addItem(''));
-function addItem(date){const it={id:uid(),name:'',date,type:'Carousel',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
+function addItem(date){const it={id:uid(),name:'',date,type:'Carousel',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
 
 const view=$('view');
 view.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){const d=+n.dataset.nav;if(d===0){V.y=now.getFullYear();V.m=now.getMonth()}else{const x=new Date(V.y,V.m+d,1);V.y=x.getFullYear();V.m=x.getMonth()}render();return}
@@ -1115,7 +1117,7 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest('[data-fm],[d
   document.execCommand(k);fmtDone()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='fmLink')return;if(e.key==='Enter'){e.preventDefault();let u=e.target.value.trim();if(u&&!/^(https?:|mailto:)/i.test(u))u='https://'+u;fmtRestore();if(u)document.execCommand('createLink',false,u);fmtDone();fmtHide()}if(e.key==='Escape'){fmtHide();fmtRestore()}});
 const PT={text:'Text',number:'Number',date:'Date',checkbox:'Checkbox',url:'URL'};
-function statusPill(v,attr){return `<span class="spill ${pc('status',v)}"><select ${attr} aria-label="Status">${STATUS.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select></span>`}
+function statusPill(v,attr){const bad=v&&!STATUS.includes(v);return `<span class="spill ${bad?'c-none':pc('status',v)}"><select ${attr} aria-label="Status">${bad?'<option value="" disabled hidden selected>Pilih</option>':''}${STATUS.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select></span>`}
 function fileCell(list,rmAttr,inputId,accept,multi){return `<div class="fcell">${list.map((s,i)=>`<span class="fth"><img src="${esc(s)}" alt=""><button ${rmAttr}="${i}" aria-label="Hapus">×</button></span>`).join('')}<label class="fadd">${list.length?'＋':'＋ Tambah'}<input id="${inputId}" type="file" accept="${accept}"${multi?' multiple':''} hidden></label></div>`}
 function cpInput(p,v){const a=`data-cpv="${p.id}" aria-label="${esc(p.name)}"`;
   if(p.type==='checkbox')return `<input type="checkbox" ${a}${v?' checked':''} style="width:auto;margin:6px">`;
@@ -1419,7 +1421,7 @@ function renderStory(){const p=sp();
   <div class="swrap"><div class="sptop"><div class="snotes"><h5>NOTES</h5><div class="body" data-body-of="story-notes">${bodyHTML(p.notesBox)}</div></div><div id="sprevBox">${renderSPrev()}</div></div><div class="sdb"><div class="dbbar" id="sdbar"></div><div id="sview"></div></div></div></div>`;
   renderStoryDB()}
 function rerenderStory(){if(V.page!=='story'||!$('sprevBox'))return;$('sprevBox').innerHTML=renderSPrev();renderStoryDB()}
-function newStory(date){const it={id:uid(),kind:'story',date:date||'',pillars:[],name:'',brief:'',canva:'',page:'',imgs:[],status:'Idea',source:'upload',comments:[],body:[],tplDone:true};S.stories.push(it);save();rerenderStory();openPeek(it.id,true)}
+function newStory(date){const it={id:uid(),kind:'story',date:date||'',pillars:[],name:'',brief:'',canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true};S.stories.push(it);save();rerenderStory();openPeek(it.id,true)}
 /* ---- multi-select pillar popover ---- */
 function openMsel(id,anchor){V.msel=id;V.mq='';const m=$('msel');m.hidden=false;const r=anchor.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-280)+'px';m.style.top=Math.min(r.bottom+4,innerHeight-320)+'px';renderMsel();$('mq').focus()}
 function renderMsel(){const it=get(V.msel);if(!it)return;const q=(V.mq||'').trim();const l=S.spillars.filter(p=>p.toLowerCase().includes(q.toLowerCase()));
@@ -2594,7 +2596,7 @@ document.addEventListener('click',e=>{if(V.railPages&&railIsMini()&&!e.target.cl
 
 /* preview story: upload media / link Canva langsung dari tabel */
 async function spUpload(it,files){if(!files||!files.length)return;if(!Array.isArray(it.imgs))it.imgs=[];const imgs=[...files].filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/'));if(!imgs.length)return;toast('Mengunggah…');await upload(it,imgs);if(!it.source||it.source==='canva'&&!it.canva)it.source='upload';save();rerenderStory()}
-function spNewAt(date){const it={id:uid(),kind:'story',date,pillars:[],name:'',brief:'',canva:'',page:'',imgs:[],status:'Idea',source:'upload',comments:[],body:[],tplDone:true};S.stories.push(it);return it}
+function spNewAt(date){const it={id:uid(),kind:'story',date,pillars:[],name:'',brief:'',canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true};S.stories.push(it);return it}
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
   if(t.matches('[data-spf]')){const it=get(t.dataset.spf);if(it)spUpload(it,t.files)}
   else if(t.matches('[data-gd2]')&&t.type==='file'){const it=spNewAt(t.dataset.gd2);spUpload(it,t.files)}});
@@ -2619,7 +2621,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 
 /* klik kolom mana pun di baris hari kosong: buat konten di tanggal itu lalu fokus ke kolom tsb */
 document.addEventListener('click',e=>{const td=e.target.closest('td.gcell');if(!td)return;const tr=td.closest('tr.ghost');if(!tr)return;const d=tr.dataset.gd,kind=tr.dataset.gk,k=td.dataset.gcol;let it;
-  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Carousel',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
+  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Carousel',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
   setTimeout(()=>{const row=document.querySelector(kind==='story'?`#sview tr[data-sid="${it.id}"]`:`#view tr[data-id="${it.id}"]`);if(!row)return;const i=colList(kind).indexOf(k);const cell=row.children[i+1];const f=cell&&cell.querySelector('textarea,input:not([type=checkbox]),select,button');if(f){f.focus();if(f.tagName==='BUTTON'||f.tagName==='SELECT')try{f.click();f.showPicker&&f.tagName==='SELECT'&&f.showPicker()}catch(_){}}},30)});
 
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('#pk .pd2');if(!i)return;const inp=i.querySelector('input[type=date]');if(inp&&e.target!==inp){try{inp.showPicker()}catch(_){inp.focus()}}else if(inp){try{inp.showPicker()}catch(_){}}});
