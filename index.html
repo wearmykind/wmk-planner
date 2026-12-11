@@ -684,7 +684,8 @@ tr.rsel td{background:light-dark(#eef5fc,#1b2735)}
   <div class="row"><span id="jmsg" style="margin-right:auto;font-size:13px;color:var(--mut)"></span><button id="jnot">Import dari Notion</button><button id="jdl">Download .json</button><label class="upl" style="border:1px solid var(--line)">Pilih file…<input type="file" id="jfile" accept=".json,application/json" hidden></label><button id="jcopy">Copy</button><button id="jmerge" title="Tambahkan data tanpa menghapus yang sudah ada">Gabungkan</button><button id="jimp" title="Ganti semua data dengan file ini">Import (ganti semua)</button><button id="jclose">Tutup</button></div>
 </dialog>
 
-<script>
+<script>window.addEventListener('error',e=>{if(/ResizeObserver loop/.test(e.message||'')){e.stopImmediatePropagation();e.preventDefault()}},true);
+
 {
 const KEY='wmk-feed-planner-v1';try{const t=localStorage.getItem('wmk-theme');if(t)document.documentElement.dataset.theme=t;const ff=localStorage.getItem('wmk-font');if(ff&&ff!=='modern')document.documentElement.dataset.font=ff}catch(_){}
 const STATUS=['Idea','Draft','Review','Ready','Posted'];
@@ -2521,7 +2522,7 @@ function splitInit(){SPL.forEach(([sel,key,def,min,max])=>{const w=document.quer
 
 
 /* skala isi widget: chip, tombol, dan tulisan mengikuti lebar widget */
-const WZ=new ResizeObserver(es=>es.forEach(e=>{const w=e.contentRect.width;if(!w)return;const isDb=!e.target.classList.contains('ig')&&!e.target.classList.contains('ttphone');const base=e.target.classList.contains('ig')?400:e.target.classList.contains('ttphone')?340:780;e.target.style.setProperty('--wz',Math.max(isDb?.74:.68,Math.min(isDb?1:1.2,w/base)).toFixed(3))}));
+const WZ=new ResizeObserver(es=>requestAnimationFrame(()=>es.forEach(e=>{const w=Math.round(e.contentRect.width);if(!w||e.target._wzw===w)return;e.target._wzw=w;const isDb=!e.target.classList.contains('ig')&&!e.target.classList.contains('ttphone');const base=e.target.classList.contains('ig')?400:e.target.classList.contains('ttphone')?340:780;e.target.style.setProperty('--wz',Math.max(isDb?.74:.68,Math.min(isDb?1:1.2,w/base)).toFixed(3))})));
 function wzWatch(){document.querySelectorAll('.ig,.ttphone,#feedPage .wrap>section,#ttPage .ttdb').forEach(el=>{if(!el._wz){el._wz=1;WZ.observe(el)}})}
 
 /* ---------- Inspo & Reference ---------- */
