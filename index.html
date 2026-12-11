@@ -810,7 +810,8 @@ grid.addEventListener('mouseout',e=>{const v=e.target.closest('.tile')?.querySel
 /* ---------- views ---------- */
 const get=id=>S.items.find(x=>x.id===id)||(S.stories||[]).find(x=>x.id===id)||(S.tiktok||[]).find(x=>x.id===id);
 function tagSrc(it){const n={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<span class="tag t-${it.source}">${n}</span>`}
-function thumbs(it){const s=srcs(it).slice(0,3);return s.length?`<div class="mini">${s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`).join('')}</div>`:''}
+function thumbs(it){const s=srcs(it).filter(x=>x&&x.src&&!/^data:image\/svg/.test(x.src)).slice(0,3);return s.length?`<div class="mini">${s.map(x=>`<img src="${esc(x.src)}" alt="" loading="lazy">`).join('')}</div>`:''}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.cal .mini')){const m=t.parentElement;t.remove();if(m&&!m.children.length)m.remove()}},true);
 function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${p.source&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
 function calCard(it){const m=srcs(it)[0];const sn={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<button class="cc ccm" draggable="true" data-id="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:'<span class="ccth ccth0"></span>'}<span class="ccb"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b><span class="ccp">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${sn?`<span class="pill ${pc('source',it.source)}">${sn}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink">IG ✓</span>':''}</span></span></button>`}
 function renderCal(items){
@@ -832,7 +833,7 @@ function twkAddDate(tb){const c=twkCur(tb);return wk(TODAY)===c?TODAY:c}
 function twkBar(tb){const on=twkOn(),c=twkCur(tb);const add=tb==='story'?(sp().locked?'':`<button class="twkp" data-sadd="${twkAddDate(tb)}" aria-label="Tambah konten" title="Tambah konten">+</button>`):`<button class="twkp" data-tadd="${on?twkAddDate(tb):'none'}" aria-label="Tambah konten" title="Tambah konten">+</button>`;return `<div class="twkb${on?' on':''}">${add}${on?`<button class="cir" data-twk="${tb}" data-d="-7" aria-label="Minggu sebelumnya">‹</button><b>${wkLabel(c)}</b><button class="cir" data-twk="${tb}" data-d="7" aria-label="Minggu berikutnya">›</button>${c!==wk(TODAY)?`<button class="twkt" data-twk="${tb}" data-d="0">Minggu ini</button>`:''}`:'<b>Semua minggu</b>'}<span class="sp"></span><button class="twkt" data-twkall="${tb}">${on?'Lihat semua minggu':'Per minggu'}</button></div>`}
 function twkRows(kind,rows){const html=r=>tRow(kind,r);if(!twkOn()||hasSort(kind)||(kind==='story'&&sp().locked))return rows.map(html).join('');
   const c=pd(twkCur(kind));const days=Array.from({length:7},(_,i)=>ymd(new Date(c.getFullYear(),c.getMonth(),c.getDate()+i)));const used=new Set(rows.map(r=>r.date));
-  const ghost=d=>{const ks=colList(kind);return `<tr class="ghost"><td class="ck"></td>${ks.map(k=>k==='day'?`<td class="dayc">${pd(d).toLocaleDateString('en-US',{weekday:'short'})}</td>`:k==='date'?`<td class="dc"><span>${fmt(d)}</span></td>`:k==='name'?`<td><input class="gnew" data-gnew="${kind}" data-gd="${d}" placeholder="Tulis judul konten…" aria-label="Judul konten ${fmt(d)}"></td>`:'<td></td>').join('')}<td></td></tr>`};
+  const ghost=d=>{const ks=colList(kind);return `<tr class="ghost" data-gd="${d}" data-gk="${kind}"><td class="ck"></td>${ks.map(k=>k==='day'?`<td class="dayc">${pd(d).toLocaleDateString('en-US',{weekday:'short'})}</td>`:k==='date'?`<td class="dc"><span>${fmt(d)}</span></td>`:k==='prev'?`<td class="spc">${spEmpty(`data-gd2="${d}"`)}</td>`:k==='name'?`<td><input class="gnew" data-gnew="${kind}" data-gd="${d}" placeholder="Tulis judul konten…" aria-label="Judul konten ${fmt(d)}"></td>`:`<td class="gcell" data-gcol="${k}"></td>`).join('')}<td></td></tr>`};
   const out=[];days.forEach(d=>{const r=rows.filter(x=>x.date===d);if(r.length)r.forEach(x=>out.push(html(x)));else out.push(ghost(d))});
   rows.filter(x=>!days.includes(x.date)).forEach(x=>out.push(html(x)));return out.join('')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-gnew]');if(!i||!i.value.trim())return;const name=i.value.trim(),date=i.dataset.gd;
@@ -1126,16 +1127,15 @@ function pageHTML(it){
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Judul">${esc(it.name)}</textarea>
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('pillar','Pillar',pillSel('pillar',it.pillar,1))}
-  ${P('source','Source',`<select class="pill ${it.source?pc('source',it.source):'c-none'}" data-p="source" aria-label="Source"><option value="">Empty</option><option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select>`)}
-  ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
-  ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="Empty" aria-label="Canva Page">`)}
-  ${P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1))}
-  ${P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0))}
+  ${P('source','Source',`<select class="pill ${it.source?pc('source',it.source):'c-none'}" data-p="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected>Pilih</option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select>`)}
+  ${it.source==='canva'?P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Tempel link Canva" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)+P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`):''}
+  ${it.source==='upload'?P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1)):''}
+  ${it.type==='Reels'||it.cover?P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0)):''}
   ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('source','Link TikTok',`<div class="urlc"><input data-p="ttlink" value="${esc(it.ttlink||'')}" placeholder="Tempel link setelah diposting" aria-label="Link TikTok">${urlOpen(it.ttlink)}</div>`)+P('text','Sound',`<input data-p="sound" value="${esc(it.sound||'')}" placeholder="Judul lagu / sound" aria-label="Sound">`)+P('page','Views',`<input type="number" min="0" data-p="views" value="${esc(it.views||'')}" placeholder="Isi setelah diposting" aria-label="Views">`):P('type','Type',pillSel('type',it.type))}
   ${P('date','Reminder',remCtl(it))}
   ${CL.me&&it.kind!=='tiktok'?P('source','Instagram',igCtl(it,'feed')):''}
-  ${it.kind==='tiktok'?'':P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
-  ${it.source==='link'?P('source','Image URL',`<input data-p="link" value="${esc(it.link)}" placeholder="Empty" aria-label="Image URL">`):''}
+  ${it.kind==='tiktok'||!relStories(it.id).length?'':P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
+  ${it.source==='link'?P('source','Link',`<input data-p="link" value="${esc(it.link)}" placeholder="Tempel link gambar" aria-label="Link">`):''}
   ${(S.props||[]).map(p=>P('text',esc(p.name),cpInput(p,(it.cp||{})[p.id]),p.id)).join('')}
   ${V.addProp?`<div class="pr addp"><input id="npName" placeholder="Nama properti" aria-label="Nama properti"><select id="npType" aria-label="Jenis properti">${Object.keys(PT).map(k=>`<option value="${k}">${PT[k]}</option>`).join('')}</select><button id="npOk">Tambah</button></div>`:`<button class="addprop" id="addProp">＋ Add a property</button>`}
   ${B('brief','Brief'+aiBtn('brief'),`<textarea data-p="brief" rows="1" placeholder="Empty" aria-label="Brief">${esc(it.brief)}</textarea>`)}
@@ -1143,9 +1143,7 @@ function pageHTML(it){
   ${B('status','Status',statusPill(it.status,'data-p="status"'))}
   ${srcs(it).length||vids.get(it.id)?`<div class="sec"><div class="car" id="car">${sl}</div>
   <div class="carnav"><button id="cPrev" aria-label="Slide sebelumnya">‹</button><span>${n} slide${it.source==='canva'&&!canva(it.canva)?' · tempel link Canva untuk melihat desain':''}</span><button id="cNext" aria-label="Slide berikutnya">›</button></div></div>`:''}
-  <div class="sec">${(it.comments||[]).map(c=>`<div class="cm"><span class="av2">K</span><div><span class="who">Kim</span><time>${new Date(c.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><div>${esc(c.t)}</div></div><button class="x" data-cdel="${c.id}" aria-label="Hapus komentar">×</button></div>`).join('')}
-  <div class="cadd"><span class="av2">K</span><input id="cIn" placeholder="Add a comment…" aria-label="Tambah komentar"></div></div>
-  ${empty?`<div class="tplp" id="tplp"><p>Press 'enter' to continue with an empty page, or pick a template (use '↑' and '↓' to select)</p>${tl.map((t,i)=>`<button data-tp="${t.k}" class="${i===V.tsel?'sel':''}">${svg('page')}${esc(t.name)}</button>`).join('')}<button data-tp="empty" class="${V.tsel===tl.length?'sel':''}">${svg('page')}Empty</button><button data-tp="new">＋ New template</button></div>`:`<div class="sec body" data-body-of="${it.id}">${bodyHTML(it)}</div>`}`;
+  ${(()=>{if(!Array.isArray(it.body)||!it.body.length){it.body=[{id:uid(),t:'p',x:''}];it.tplDone=true}return ''})()}<div class="pknotes"><span class="pl">${svg('text')}Notes</span><div class="sec body" data-body-of="${it.id}">${bodyHTML(it)}</div></div>`;
 }
 function tplList(){return Object.keys(TPL).map(k=>({k,name:TPL[k].name})).concat((S.tpls||[]).map(t=>({k:t.id,name:t.name})))}
 function applyTpl(it,k){if(k==='empty'){it.tplDone=true;it.body=[{id:uid(),t:'p',x:''}];save();fillPeek();const b=document.querySelector(`[data-body-of="${it.id}"] .bx`);if(b)setCaret(b,0);return}
@@ -1354,6 +1352,11 @@ if(!Array.isArray(S.stories)){const t=new Date();const mon=new Date(t.getFullYea
    [9,['Seasonal & Lifestyle','Engagement & Interaction'],'For Your Kind','']];
   S.stories=R.map(([n,p,name,brief])=>({id:uid(),kind:'story',date:d(n),pillars:p,name,brief,canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true}))}
 function sPages(it){if(String(it.page||'').trim())return pages(it.page);const m=[...String(it.brief||'').matchAll(/slide\s*(\d+)/gi)].map(x=>+x[1]);return m.length?Array.from({length:Math.min(Math.max(...m),20)},(_,i)=>i+1):[1]}
+function spEmpty(attrs){return `<div class="spv sp0" ${attrs}><label class="spadd" title="Upload foto / video"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg><span>Media</span><input type="file" accept="image/*,video/*" multiple hidden ${attrs.replace(/ draggable="true" data-spdrag="[^"]*"/,'').replace('data-spd','data-spf')}></label></div>`}
+function spCell(it){const sl=sSrcs(it);if(!sl.length&&!it.video)return spEmpty(`data-spd="${it.id}" draggable="true" data-spdrag="${it.id}"`)+`<button class="spcv" data-spcanva="${it.id}">atau link Canva</button>`;const list=sl.length?sl:[{src:'',n:1}];V.spi=V.spi||{};const n=list.length;const i=Math.min(V.spi[it.id]||0,n-1);const c=list[i]||{};
+  return `<div class="spv" draggable="true" data-spdrag="${it.id}" title="Seret ke hari lain untuk pindah tanggal">${c.src?`<img src="${esc(c.src)}" alt="" loading="lazy">`:it.video?`<video src="${esc(it.video)}" muted playsinline preload="metadata"></video>`:`<span class="spn"><b>${esc(textOf(it.name)||'Story')}</b><small>Slide ${c.n||i+1}</small></span>`}<button class="spo" data-sopen="${it.id}" aria-label="Buka story"></button>${n>1?`<span class="spb">${i+1}/${n}</span><button class="spa l" data-spn="${it.id}" data-d="-1" aria-label="Slide sebelumnya">‹</button><button class="spa r" data-spn="${it.id}" data-d="1" aria-label="Slide berikutnya">›</button>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spn]');if(!b)return;e.stopPropagation();const id=b.dataset.spn,it=get(id);if(!it)return;const n=Math.max(sSrcs(it).length,sPages(it).length,1);V.spi=V.spi||{};V.spi[id]=((V.spi[id]||0)+(+b.dataset.d)+n)%n;const td=b.closest('.spc');if(td)td.innerHTML=spCell(it)},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.spv')){const it=get(t.closest('tr')?.dataset.sid);t.outerHTML=`<span class="spn"><b>${esc(textOf(it&&it.name)||'Story')}</b></span>`}},true);
 function sSrcs(it){const sv=canvaSaved(it);if(sv){const ps=sPages(it);return sv.map((u,i)=>({src:u,fb:'Canva · hal '+ps[i],n:ps[i]}))}const c=canva(it.canva);if(c)return sPages(it).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`,n}));return (it.imgs||[]).map((s,i)=>({src:s,fb:'Foto',n:i+1}))}
 const isStory=it=>it&&it.kind==='story';
 const SV=[['cal','Calendar'],['table','IG Stories'],['board','Pillar Board'],['gallery','Gallery'],['list','List'],['timeline','Timeline']];
@@ -1427,12 +1430,12 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   ${P('date','Reminder',remCtl(it))}
   ${CL.me?P('source','Instagram',igCtl(it,it.kind==='story'?'story':'feed')):''}
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
+  <div class="pb pbsb"><span class="pl">${svg('text')}Story Brief${aiBtn('sbrief')}</span><div class="pbv"><textarea data-p="brief" rows="3" placeholder="Slide 1 : …" aria-label="Story Brief">${esc(it.brief)}</textarea></div></div>
   ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
   ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'Empty'}" aria-label="Canva Page">`)}
   ${P('file','Media',fileCell(it.imgs||[],'data-rm','pFile','image/*',1))}
   ${P('source','Related post',`<select data-p="rel" class="relsel" aria-label="Related post">${feedOpts(it.rel)}</select>${it.rel&&get(it.rel)?` <button class="relchip" data-relopen="${it.rel}">Buka</button>`:''}`)}
   <div class="pb"><span class="pl">${svg('status')}Status</span><div class="pbv">${statusPill(it.status,'data-p="status"')}</div></div>
-  <div class="pb"><span class="pl">${svg('text')}Story Brief${aiBtn('sbrief')}</span><div class="pbv"><textarea data-p="brief" rows="3" placeholder="Slide 1 : …" aria-label="Story Brief">${esc(it.brief)}</textarea></div></div>
   <div class="sec"><div class="car st" id="car">${(s.length?s:sPages(it).map(n=>({src:'',n}))).map(x=>`<div>${x.src?`<img src="${esc(x.src)}" alt="" data-fb="${esc(x.fb)}" data-h="${hue(it.id)}">`:`<div class="noimg">Slide ${x.n}</div>`}</div>`).join('')}</div><div class="carnav"><button id="cPrev" aria-label="Sebelumnya">‹</button><span>${s.length||n} halaman story</span><button id="cNext" aria-label="Berikutnya">›</button></div></div>
   <div class="sec">${(it.comments||[]).map(c=>`<div class="cm"><span class="av2">K</span><div><span class="who">Kim</span><time>${new Date(c.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><div>${esc(c.t)}</div></div><button class="x" data-cdel="${c.id}" aria-label="Hapus komentar">×</button></div>`).join('')}<div class="cadd"><span class="av2">K</span><input id="cIn" placeholder="Add a comment…" aria-label="Tambah komentar"></div></div>
   <div class="sec body" data-body-of="${it.id}">${bodyHTML(it)}</div>`}
@@ -1858,10 +1861,10 @@ function cpCell(p,it,attr){const v=(it.cp||{})[p.id];if(p.type==='checkbox')retu
 const COLF={
  day:{l:'Day',ic:'date',w:64,c:it=>`<td class="dayc">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short'}):''}</td>`},
  date:{l:'Date',ic:'date',w:96,c:it=>`<td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-f="date" value="${esc(it.date)}" aria-label="Date"></td>`},
- name:{l:'Content Title',ic:'text',w:210,c:it=>`<td><div class="nmw"><input data-f="name" value="${esc(it.name)}" aria-label="Content Title"><button class="opn" data-open="${it.id}">Open</button></div></td>`},
+ name:{l:'Content Title',ic:'text',w:210,c:it=>`<td><div class="nmw"><textarea class="auto" rows="1" data-f="name" aria-label="Content Title">${esc(it.name)}</textarea><button class="opn" data-open="${it.id}">Open</button></div></td>`},
  pillar:{l:'Pillar',ic:'pillar',w:120,c:it=>`<td>${cellSel('pillar',it.pillar,1)}</td>`},
- brief:{l:'Brief',ic:'text',w:190,c:it=>`<td><input data-f="brief" value="${esc(it.brief)}" aria-label="Brief"></td>`},
- source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source"><option value=""></option><option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
+ brief:{l:'Brief',ic:'text',w:190,c:it=>`<td><textarea class="auto" rows="1" data-f="brief" aria-label="Brief">${esc(it.brief)}</textarea></td>`},
+ source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected></option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
  canva:{l:'Canva Link',ic:'source',w:120,c:it=>`<td><div class="urlc"><input data-f="canva" value="${esc(it.canva)}" aria-label="Canva Link">${urlOpen(it.canva)}</div></td>`},
  page:{l:'Canva Page',ic:'page',w:96,c:it=>`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
  upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td>`}},
@@ -1871,6 +1874,7 @@ const COLF={
  caption:{l:'Caption',ic:'text',w:200,hide:1,c:it=>`<td><input data-f="caption" value="${esc(it.caption)}" aria-label="Caption"></td>`},
  rel:{l:'Related stories',ic:'source',w:170,hide:1,c:it=>`<td><div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')}</button>`).join('')}</div></td>`}};
 const COLS={
+ prev:{l:'Preview',ic:'file',w:150,c:it=>`<td class="spc">${spCell(it)}</td>`},
  day:{l:'Day',ic:'date',w:64,c:it=>`<td class="dayc">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short'}):''}</td>`},
  date:{l:'Date',ic:'date',w:100,c:(it,lk)=>`<td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-sf="date" value="${esc(it.date)}" aria-label="Date"${lk}></td>`},
  pillars:{l:'Content Pillar',ic:'pillar',w:150,c:(it,lk)=>`<td><button class="chips" data-msel="${it.id}"${lk}>${pillChips(it)}</button></td>`},
@@ -1882,7 +1886,7 @@ const COLS={
  status:{l:'Status',ic:'status',w:110,c:(it,lk)=>`<td>${statusPill(it.status,'data-sf="status"'+lk)}</td>`},
  rel:{l:'Related post',ic:'source',w:180,hide:1,c:(it,lk)=>`<td><select data-sf="rel" class="relsel" aria-label="Related post"${lk}>${feedOpts(it.rel)}</select></td>`}};
 function colCfg(kind){const o=kind==='story'?sp():curView();if(!o.cols)o.cols={order:[],hidden:{},w:{}};const D=kind==='story'?COLS:COLF;
-  const keys=Object.keys(D).concat(kind==='feed'?(S.props||[]).map(p=>'cp:'+p.id):[]);o.cols.order=o.cols.order.filter(k=>keys.includes(k));keys.forEach(k=>{if(!o.cols.order.includes(k)){if(k==='day'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i,0,k)}else o.cols.order.push(k);if(D[k]&&D[k].hide&&o.cols.hidden[k]===undefined)o.cols.hidden[k]=1}});return o.cols}
+  const keys=Object.keys(D).concat(kind==='feed'?(S.props||[]).map(p=>'cp:'+p.id):[]);o.cols.order=o.cols.order.filter(k=>keys.includes(k));keys.forEach(k=>{if(!o.cols.order.includes(k)){if(k==='day'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i,0,k)}else if(k==='prev'){const i=o.cols.order.indexOf('date');o.cols.order.splice(i<0?0:i+1,0,k)}else o.cols.order.push(k);if(D[k]&&D[k].hide&&o.cols.hidden[k]===undefined)o.cols.hidden[k]=1}});return o.cols}
 function colDef(kind,k){if(k.startsWith('cp:')){const p=(S.props||[]).find(x=>'cp:'+x.id===k);return p?{l:p.name,ic:'text',w:140,c:it=>cpCell(p,it,'data-cpf')}:null}return (kind==='story'?COLS:COLF)[k]}
 function colList(kind){const c=colCfg(kind);return c.order.filter(k=>!c.hidden[k]&&colDef(kind,k))}
 function tHead(kind,gk){const c=colCfg(kind);const ks=colList(kind);return `<colgroup><col style="width:36px">${ks.map(k=>`<col data-colk="${k}" style="width:${c.w[k]||colDef(kind,k).w}px">`).join('')}<col style="width:44px"></colgroup><thead><tr><th class="ck"><input type="checkbox" data-selall="${gk}" aria-label="Pilih semua"></th>${ks.map(k=>{const d=colDef(kind,k);return `<th><button class="thb" data-colm="${k}" data-ckind="${kind}"><span class="th">${svg(d.ic)}${esc(d.l)}</span></button><span class="rz" data-rz="${k}" data-ckind="${kind}" aria-hidden="true"></span></th>`}).join('')}<th class="addc"><button data-coladd="${kind}" aria-label="Tambah/tampilkan kolom">＋</button></th></tr></thead>`}
@@ -2368,10 +2372,10 @@ function renderTTPrev(){const its=S.tiktok.filter(x=>x.date&&(!V.tthide||['Ready
   <div class="ttopt"><label class="pmchk"><input type="checkbox" id="ttHide"${V.tthide?' checked':''} data-ro-ok> Hanya Ready & Posted</label><input id="ttUser" placeholder="username TikTok" value="${esc(S.ttUser||'')}" aria-label="Username TikTok"></div>`}
 const TTV=[['cal','Calendar'],['table','Table'],['board','Status Board']];
 function ttRow(it){return `<tr data-ttid="${it.id}"><td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-tf="date" value="${esc(it.date)}" aria-label="Tanggal"></td>
-  <td><div class="nmw"><input data-tf="name" value="${esc(it.name)}" placeholder="Judul konten" aria-label="Judul"><button class="opn" data-ttopen="${it.id}">Open</button></div></td>
+  <td><div class="nmw"><textarea class="auto" rows="1" data-tf="name" placeholder="Judul konten" aria-label="Judul">${esc(it.name)}</textarea><button class="opn" data-ttopen="${it.id}">Open</button></div></td>
   <td><select class="pill ${pc('type',it.type)}" data-tf="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select></td>
   <td>${cellSel('pillar',it.pillar,1).replace('data-f=','data-tf=')}</td><td>${statusPill(it.status,'data-tf="status"')}</td>
-  <td><input data-tf="caption" value="${esc(it.caption)}" placeholder="Caption" aria-label="Caption"></td>
+  <td><textarea class="auto" rows="1" data-tf="caption" placeholder="Caption" aria-label="Caption">${esc(it.caption)}</textarea></td>
   <td><button class="thc" data-ttopen="${it.id}">${it.cover||srcs(it)[0]?`<img src="${esc(it.cover||srcs(it)[0].src)}" alt="">`:''}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td></tr>`}
 function ttTable(items){const r=items.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));return `<div class="tw"><table class="ttt"><colgroup><col style="width:100px"><col style="width:220px"><col style="width:100px"><col style="width:130px"><col style="width:110px"><col style="width:260px"><col style="width:90px"></colgroup><thead><tr><th>Date</th><th>Judul</th><th>Type</th><th>Pillar</th><th>Status</th><th>Caption</th><th>Media</th></tr></thead><tbody>${r.map(ttRow).join('')}</tbody></table></div><button class="addrow" data-ttadd="">+ New</button>`}
 function ttCard(it){return `<button class="cc" draggable="true" data-ttopen="${it.id}" data-ttdrag="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b><span class="pills"><span class="pill ${pc('status',it.status)}">${esc(it.status)}</span>${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}</span></button>`}
@@ -2400,7 +2404,7 @@ TTP.addEventListener('click',e=>{const g=s=>e.target.closest(s);
 TTP.addEventListener('input',e=>{if(e.target.id==='ttTitle'){const p=ttp();p.title=e.target.textContent;save();renderSB();document.title=pgTitle(p);return}
   if(e.target.id==='ttQ'){V.ttq=e.target.value;const p=e.target.selectionStart;renderTTDB();const q=$('ttQ');q.focus();q.setSelectionRange(p,p);return}
   if(e.target.id==='ttUser'){S.ttUser=e.target.value.trim();save();return}
-  const f=e.target.dataset.tf;if(f&&e.target.tagName==='INPUT'&&e.target.type!=='date'){const it=get(e.target.closest('[data-ttid]').dataset.ttid);if(it){it[f]=e.target.value;save();$('ttPrev').innerHTML=renderTTPrev()}}});
+  const f=e.target.dataset.tf;if(f&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')&&e.target.type!=='date'){const it=get(e.target.closest('[data-ttid]').dataset.ttid);if(it){it[f]=e.target.value;save();$('ttPrev').innerHTML=renderTTPrev()}}});
 TTP.addEventListener('change',e=>{if(e.target.id==='ttHide'){V.tthide=e.target.checked;$('ttPrev').innerHTML=renderTTPrev();return}
   const f=e.target.dataset.tf;if(f&&(e.target.tagName==='SELECT'||e.target.type==='date')){const it=get(e.target.closest('[data-ttid]').dataset.ttid);if(it){it[f]=e.target.value;save();rerenderTT()}}});
 TTP.addEventListener('keydown',e=>{if(e.target.id==='ttTitle'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
@@ -2437,14 +2441,15 @@ function buildRail(){const old=$('rail');if(old&&old.dataset.me===String(!!CL.me
    <button class="ri" data-ract="bank">${RI.bank}<span>Bank caption</span></button>
    ${CL.me?`<button class="ri" data-ract="act">${RI.act}<span>Aktivitas tim</span></button>`:''}
    <button class="ri" data-ract="trash">${RI.trash}<span>Trash</span></button>
+   <button class="ri" data-ract="nav"><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="M3.5 8h13"/></svg><span>Ganti posisi menu</span></button>
    <button class="ri" data-ract="set">${CL.me?`<span class="rav">${esc((String(CL.me.name||'?').trim()[0]||'?').toUpperCase())}</span>`:RI.set}<span>${CL.me?'Pengaturan & tim':'Pengaturan'}</span></button></div>`;
   const s=document.createElement('aside');s.id='sub';s.setAttribute('aria-label','Sub menu');
   app.prepend(s);app.prepend(r);document.body.classList.add('playout');
   r.addEventListener('click',e=>{const g=e.target.closest('[data-rgo]');if(g){const id=g.dataset.rgo;if(id==='@pages'){V.railPages=!V.railPages;renderRailPages();return}V.subPages=0;go(id);return}
     const a=e.target.closest('[data-ract]');if(!a)return;const k=a.dataset.ract;
-    if(k==='search')openSearch();else if(k==='bell'){e.stopPropagation();setTimeout(()=>$('tBell').click(),0)}else if(k==='bank')openBank(null);else if(k==='act')openHist(null,null);else if(k==='trash')$('sbTrash').click();else if(k==='set'){if(CL.me)openAcct();else $('sbTrash').click()}});
+    if(k==='search')openSearch();else if(k==='bell'){e.stopPropagation();setTimeout(()=>$('tBell').click(),0)}else if(k==='bank')openBank(null);else if(k==='act')openHist(null,null);else if(k==='trash')$('sbTrash').click();else if(k==='nav'){LS.set('wmk-nav',document.body.classList.contains('topnav')?'left':'top');navPref();V.railPages=false;renderRailPages();toast(document.body.classList.contains('topnav')?'Menu dipindah ke atas':'Menu dipindah ke kiri')}else if(k==='set'){if(CL.me)openAcct();else $('sbTrash').click()}});
   s.addEventListener('click',subClick);
-  r.addEventListener('click',e=>{const g=e.target.closest('[data-rpg]');if(g){go(g.dataset.rpg);return}if(e.target.closest('[data-rnew]'))newPage(null)});
+  r.addEventListener('click',e=>{const g=e.target.closest('[data-rpg]');if(g){if(railIsMini())V.railPages=false;go(g.dataset.rpg);return}if(e.target.closest('[data-rnew]'))newPage(null)});
   if(!V._mo)V._mo=new MutationObserver(()=>{clearTimeout(V._st);V._st=setTimeout(subSync,80)}).observe($('main'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-checked']})}
 const pkOf=id=>id==='home'?'home':(getP(id)||{}).kind||'doc';
 function subItem(attr,ic,l,on,extra){return `<button class="si${on?' on':''}" ${attr}>${ic}<span>${l}</span>${extra||''}</button>`}
@@ -2467,7 +2472,8 @@ function renderSub(){const s=$('sub');if(!s)return;const k=pkOf(V.page);let h=''
      +grp('Halaman')+(pagesTree(null,0)||'<p class="se">Belum ada halaman.</p>')+subItem('data-sact="newpage"',RI.plus,'Halaman baru',false)}
   s.innerHTML=h;renderRailPages();subSync()}
 function rpTree(parent,depth){return S.pages.filter(p=>p.kind==='doc'&&(p.parent||null)===parent).map(p=>`<button class="ri rpg${V.page===p.id?' on':''}" data-rpg="${p.id}" style="padding-left:${30+depth*12}px">${pgIcon(p)}<span>${esc(pgTitle(p))}</span></button>`+rpTree(p.id,depth+1)).join('')}
-function renderRailPages(){const el=$('rpages');if(!el)return;const open=V.railPages||pkOf(V.page)==='doc';V.railPages=open;
+function railIsMini(){if(document.body.classList.contains('topnav'))return true;const r=$('rail');return !!r&&r.getBoundingClientRect().width<100}
+function renderRailPages(){const el=$('rpages');if(!el)return;const mini=railIsMini();const open=mini?!!V.railPages:(V.railPages||pkOf(V.page)==='doc');V.railPages=open;el.classList.toggle('fly',mini);if(mini&&open){const b=document.querySelector('#rail [data-rgo="@pages"]');if(b){const r=b.getBoundingClientRect();if(document.body.classList.contains('topnav')){el.style.top=(r.bottom+6)+'px';el.style.left=r.left+'px'}else{el.style.top=Math.min(r.top,innerHeight-320)+'px';el.style.left=(r.right+8)+'px'}}}else{el.style.top='';el.style.left=''}
   const b=document.querySelector('#rail [data-rgo="@pages"]');if(b)b.classList.toggle('open',open);
   el.hidden=!open;el.innerHTML=open?(rpTree(null,0)||'')+`<button class="ri rpg" data-rnew="1" style="padding-left:30px">${RI.plus}<span>Halaman baru</span></button>`:''}
 function subSync(){try{splitInit();wzWatch()}catch(_){}const k=pkOf(V.page);document.querySelectorAll('#rail [data-rgo]').forEach(b=>{const id=b.dataset.rgo;b.classList.toggle('on',id===V.page)});document.querySelectorAll('#rail [data-rpg]').forEach(b=>b.classList.toggle('on',b.dataset.rpg===V.page));
@@ -2504,7 +2510,8 @@ function subClick(e){const b=e.target.closest('button');if(!b)return;const d=b.d
 /* ================= Panel kiri bisa dibuka-tutup + pembatas yang bisa digeser ================= */
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
 const ICO_L='<svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/></svg>';
-function layoutPrefs(){document.body.classList.toggle('railmini',LS.get('wmk-railmini')==='1');document.body.classList.toggle('subhide',LS.get('wmk-subhide')==='1')}
+function navPref(){document.body.classList.toggle('topnav',LS.get('wmk-nav')==='top');document.querySelectorAll('#rail .ri').forEach(b=>{if(!b.title)b.title=b.textContent.trim()})}
+function layoutPrefs(){navPref();document.body.classList.toggle('railmini',LS.get('wmk-railmini')==='1');document.body.classList.toggle('subhide',LS.get('wmk-subhide')==='1')}
 layoutPrefs();
 function layoutButtons(){const r=$('rail');if(r&&!$('railTog')){const b=document.createElement('button');b.id='railTog';b.title='Kecilkan / besarkan menu';b.setAttribute('aria-label','Kecilkan atau besarkan menu');b.innerHTML='<svg viewBox="0 0 20 20"><path d="M12 5 7 10l5 5"/></svg>';r.querySelector('.rlogo').after(b);
     b.onclick=()=>{LS.set('wmk-railmini',document.body.classList.contains('railmini')?'0':'1');layoutPrefs()}}
@@ -2554,14 +2561,14 @@ document.addEventListener('change',async e=>{if(!e.target.closest||!e.target.clo
 
 /* ---------- Halaman: Notes / Moodboard / Table ---------- */
 const DLAY=[['notes','Notes','<svg viewBox="0 0 20 20"><path d="M5 3.5h7l3 3v10H5zM12 3.5v3h3M7.5 10h5M7.5 13h5"/></svg>'],['mood','Moodboard','<svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5.5" height="7" rx="1"/><rect x="11" y="3.5" width="5.5" height="4.5" rx="1"/><rect x="3.5" y="12.5" width="5.5" height="4" rx="1"/><rect x="11" y="10" width="5.5" height="6.5" rx="1"/></svg>'],['table','Table','<svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/><path d="M3.5 8.5h13M8.5 4.5v11"/></svg>']];
-function dTabs(p){const l=p.layout||'notes';return `<div class="dtabs">${DLAY.map(([k,n,ic])=>`<button class="dtab${k===l?' on':''}" data-dlay="${k}">${ic}${n}${k==='mood'&&(p.mood||[]).length?` <span>${p.mood.length}</span>`:k==='table'&&p.tbl&&p.tbl.rows.length?` <span>${p.tbl.rows.length}</span>`:''}</button>`).join('')}</div>`}
+function dTabs(p){return '';const l=p.layout||'notes';return `<div class="dtabs">${DLAY.map(([k,n,ic])=>`<button class="dtab${k===l?' on':''}" data-dlay="${k}">${ic}${n}${k==='mood'&&(p.mood||[]).length?` <span>${p.mood.length}</span>`:k==='table'&&p.tbl&&p.tbl.rows.length?` <span>${p.tbl.rows.length}</span>`:''}</button>`).join('')}</div>`}
 function dTbl(p){if(!p.tbl||!Array.isArray(p.tbl.cols))p.tbl={cols:[{id:uid(),n:'Nama'},{id:uid(),n:'Catatan'},{id:uid(),n:'Status'}],rows:[]};return p.tbl}
 function dMoodHTML(p){const m=p.mood||[];return `<div class="mbadd"><input id="mbUrl" placeholder="Tempel link gambar lalu Enter…" aria-label="Link gambar"><label class="gb">Upload gambar<input type="file" id="mbFile" accept="image/*" multiple hidden></label></div>
   <div class="mb">${m.map(x=>`<figure class="mbi" data-mid="${x.id}"><img src="${esc(x.img)}" alt="" loading="lazy"><figcaption><input data-mcap value="${esc(x.cap||'')}" placeholder="Keterangan…" aria-label="Keterangan"><button class="icx" data-mdel="${x.id}" aria-label="Hapus gambar">×</button></figcaption></figure>`).join('')}${m.length?'':'<div class="empty">Moodboard masih kosong. Tempel link gambar atau upload foto referensi.</div>'}</div>`}
 function dTableHTML(p){const t=dTbl(p);return `<div class="dtw"><table class="dtt"><thead><tr>${t.cols.map(c=>`<th><input data-tcol="${c.id}" value="${esc(c.n)}" aria-label="Nama kolom"></th>`).join('')}<th class="dta"><button data-tcadd aria-label="Tambah kolom" title="Tambah kolom">＋</button></th></tr></thead>
   <tbody>${t.rows.map(r=>`<tr data-trow="${r.id}">${t.cols.map(c=>`<td><textarea class="auto" rows="1" data-tcell="${c.id}" aria-label="${esc(c.n)}">${esc((r.c||{})[c.id]||'')}</textarea></td>`).join('')}<td class="dta"><button class="icx" data-trdel="${r.id}" aria-label="Hapus baris">×</button></td></tr>`).join('')}
   <tr class="dtnew"><td colspan="${t.cols.length+1}"><button data-tradd>＋ Baris baru</button></td></tr></tbody></table></div>`}
-function dLayHTML(p){const l=p.layout||'notes';return l==='mood'?dMoodHTML(p):l==='table'?dTableHTML(p):`<div class="body" data-body-of="${p.id}">${bodyHTML(p)}</div>`}
+function dLayHTML(p){const l='notes';return l==='mood'?dMoodHTML(p):l==='table'?dTableHTML(p):`<div class="body" data-body-of="${p.id}">${bodyHTML(p)}</div>`}
 function dRe(p){const b=$('dLay');if(!b)return;b.innerHTML=dLayHTML(p);b.querySelectorAll('textarea.auto').forEach(fit);const t=document.querySelector('#docPage .dtabs');if(t)t.outerHTML=dTabs(p)}
 function curDoc(){const p=getP(V.page);return p&&p.kind==='doc'?p:null}
 function mbAdd(p,img){p.mood=(p.mood||[]).concat([{id:uid(),img,cap:''}]);save();dRe(p)}
@@ -2579,6 +2586,37 @@ document.addEventListener('change',async e=>{if(!e.target.closest||!e.target.clo
   if(el.matches('[data-tcol]')){const T=dTbl(p);p.tbl={...T,cols:T.cols.map(c=>c.id===el.dataset.tcol?{...c,n:el.value||c.n}:c)};save();return}
   if(el.matches('[data-tcell]')){const T=dTbl(p);const rid=el.closest('[data-trow]').dataset.trow;p.tbl={...T,rows:T.rows.map(r=>r.id===rid?{...r,c:{...(r.c||{}),[el.dataset.tcell]:el.value}}:r)};save();return}});
 
+document.addEventListener('click',e=>{if(V.railPages&&railIsMini()&&!e.target.closest('#rpages,[data-rgo="@pages"]')){V.railPages=false;renderRailPages()}});
+
+/* preview story: upload media / link Canva langsung dari tabel */
+async function spUpload(it,files){if(!files||!files.length)return;if(!Array.isArray(it.imgs))it.imgs=[];const imgs=[...files].filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/'));if(!imgs.length)return;toast('Mengunggah…');await upload(it,imgs);if(!it.source||it.source==='canva'&&!it.canva)it.source='upload';save();rerenderStory()}
+function spNewAt(date){const it={id:uid(),kind:'story',date,pillars:[],name:'',brief:'',canva:'',page:'',imgs:[],status:'Idea',source:'upload',comments:[],body:[],tplDone:true};S.stories.push(it);return it}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
+  if(t.matches('[data-spf]')){const it=get(t.dataset.spf);if(it)spUpload(it,t.files)}
+  else if(t.matches('[data-gd2]')&&t.type==='file'){const it=spNewAt(t.dataset.gd2);spUpload(it,t.files)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spcanva]');if(!b)return;const tr=b.closest('tr');const inp=tr&&tr.querySelector('[data-sf="canva"]');if(inp){inp.scrollIntoView({block:'nearest',inline:'center'});inp.focus()}else{openPeek(b.dataset.spcanva)}});
+document.addEventListener('dragover',e=>{const v=e.target.closest&&e.target.closest('.sp0');if(v&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();v.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const v=e.target.closest&&e.target.closest('.sp0');if(v)v.classList.remove('over')});
+document.addEventListener('drop',e=>{const v=e.target.closest&&e.target.closest('.sp0');if(!v||!e.dataTransfer.files.length)return;e.preventDefault();e.stopPropagation();v.classList.remove('over');if(v.dataset.spd){const it=get(v.dataset.spd);if(it)spUpload(it,e.dataTransfer.files)}else if(v.dataset.gd2){spUpload(spNewAt(v.dataset.gd2),e.dataTransfer.files)}},true);
+
+/* seret preview story ke baris lain = pindah tanggal (tukar kalau hari tujuan sudah ada story) */
+let SPDRAG=null;
+function spTargetDate(el){const cell=el.closest&&el.closest('#storyPage .spc');if(!cell)return null;const g=cell.querySelector('[data-gd2]');if(g)return {date:g.dataset.gd2};const tr=cell.closest('tr[data-sid]');if(!tr)return null;const it=get(tr.dataset.sid);return it?{date:it.date,it}:null}
+document.addEventListener('dragstart',e=>{const v=e.target.closest&&e.target.closest('[data-spdrag]');if(!v)return;SPDRAG=v.dataset.spdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',SPDRAG)}catch(_){}v.classList.add('dragging')});
+document.addEventListener('dragend',()=>{SPDRAG=null;document.querySelectorAll('.spc.drop,.spv.dragging').forEach(x=>x.classList.remove('drop','dragging'))});
+document.addEventListener('dragover',e=>{if(!SPDRAG)return;const t=spTargetDate(e.target);if(!t)return;e.preventDefault();document.querySelectorAll('.spc.drop').forEach(x=>x.classList.remove('drop'));e.target.closest('.spc').classList.add('drop')},true);
+document.addEventListener('drop',e=>{if(!SPDRAG)return;const t=spTargetDate(e.target);const src=get(SPDRAG);SPDRAG=null;document.querySelectorAll('.spc.drop').forEach(x=>x.classList.remove('drop'));if(!t||!src||!t.date)return;e.preventDefault();e.stopPropagation();if(t.it&&t.it.id===src.id)return;
+  const old=src.date;src.date=t.date;if(t.it&&t.it!==src)t.it.date=old;save();rerenderStory();toast(t.it?`Tanggal ditukar: ${fmt(t.date)} ↔ ${fmt(old)}`:`Dipindah ke ${fmt(t.date)}`)},true);
+
+/* tinggi otomatis untuk kolom teks multi-baris di tabel */
+const AUTOFIT=new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;(n.matches&&n.matches('textarea.auto')?[n]:n.querySelectorAll?n.querySelectorAll('textarea.auto'):[]).forEach(t=>{if(t.closest('#view,#ttPage,#sview'))fit(t)})}))});
+['view','ttPage'].forEach(id=>{const el=$(id);if(el)AUTOFIT.observe(el,{childList:true,subtree:true})});
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('#view textarea.auto,#ttPage textarea.auto'))fit(t)});
+
+/* klik kolom mana pun di baris hari kosong: buat konten di tanggal itu lalu fokus ke kolom tsb */
+document.addEventListener('click',e=>{const td=e.target.closest('td.gcell');if(!td)return;const tr=td.closest('tr.ghost');if(!tr)return;const d=tr.dataset.gd,kind=tr.dataset.gk,k=td.dataset.gcol;let it;
+  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Post',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
+  setTimeout(()=>{const row=document.querySelector(kind==='story'?`#sview tr[data-sid="${it.id}"]`:`#view tr[data-id="${it.id}"]`);if(!row)return;const i=colList(kind).indexOf(k);const cell=row.children[i+1];const f=cell&&cell.querySelector('textarea,input:not([type=checkbox]),select,button');if(f){f.focus();if(f.tagName==='BUTTON'||f.tagName==='SELECT')try{f.click();f.showPicker&&f.tagName==='SELECT'&&f.showPicker()}catch(_){}}},30)});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -2666,8 +2704,8 @@ body.playout #sub,body.playout #subShow{display:none!important}
 #rpages{display:flex;flex-direction:column;gap:1px;margin:2px 0 4px}
 #rpages .ri{min-height:32px;font-size:13px}
 #rpages .ri svg{width:16px;height:16px}
-body.playout.railmini #rpages,body.playout.railmini .rchev{display:none}
-@media(min-width:900px) and (max-width:1279px){#rpages,.rchev{display:none}}
+body.playout.railmini .rchev{display:none}
+@media(min-width:900px) and (max-width:1279px){.rchev{display:none}}
 /* foto profil & nama di widget grid disembunyikan */
 #igprof .igh{display:none}
 #igprof .hls{padding-top:12px}
@@ -2842,6 +2880,120 @@ tr.ghost:hover .gnew::placeholder{color:var(--mut)}
 .dtt th.dta{background:var(--hov)}
 .dtt .dtnew td{border-bottom:0}.dtt .dtnew button{font-size:12.5px;color:var(--mut);padding:8px 10px;width:100%;text-align:left}
 .dtt .dtnew button:hover{background:var(--hov)}
+</style>
+<style>
+/* detail konten lebih bersih */
+#pk .addprop,#pk .help,#pk .remc .gcal,#pk .remc [data-ics],#pk .remc a,#pk .igst small,#pk .achint{display:none!important}
+#pk .pr{min-height:34px}
+#pk .pl{color:var(--mut)}
+#pk .emp,#pk input::placeholder,#pk textarea::placeholder{color:light-dark(#c8c8c8,#555)}
+#pk .tplp p{font-size:11.5px;color:var(--mut);margin:0 0 4px}
+#pk .tplp button[data-tp="new"]{display:none}
+</style>
+<style>
+#pk .pknotes{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+#pk .pknotes>.pl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-bottom:6px}
+#pk .pknotes>.pl svg{width:16px;height:16px}
+#pk .pknotes .body{min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;cursor:text}
+#pk .pknotes .body .blk:only-child .bx:empty::before{content:'Tulis catatan…'!important}
+</style>
+<style>
+/* daftar Halaman sebagai menu melayang saat panel kiri diperkecil */
+body.playout #rail{z-index:40}
+#rpages.fly{position:fixed;z-index:60;width:230px;max-height:300px;overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
+#rpages.fly .ri{justify-content:flex-start!important;padding:0 10px!important}
+#rpages.fly .ri>span{display:inline!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpages.fly .rpg{padding-left:10px!important}
+/* preview story per baris tabel */
+#storyPage #sprevBox{display:none!important}
+#storyPage .sptop{grid-template-columns:minmax(0,1fr)!important;position:static!important;box-shadow:none!important;padding:0!important;margin-bottom:18px!important}
+#storyPage .snotes{height:auto!important;min-height:0!important;padding:12px 16px!important}#storyPage .snotes .body{max-height:180px;overflow:auto;min-height:0!important}
+.spc{padding:6px!important;vertical-align:top}
+.spv{position:relative;width:88px;aspect-ratio:9/16;border-radius:6px;overflow:hidden;background:light-dark(#efefef,#2a2a2a);border:1px solid light-dark(#e2e2e2,#3a3a3a);display:flex;align-items:center;justify-content:center}
+.spv img{width:100%;height:100%;object-fit:cover}
+.spn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;text-align:center}
+.spn b{font-size:8.5px;font-weight:500;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.spn small{font-size:8px;color:var(--mut)}
+.spo{position:absolute;inset:0;background:transparent;border:0;padding:0;border-radius:0;min-height:0}
+.spb{position:absolute;top:3px;right:3px;font-size:8.5px;background:rgba(55,53,47,.7);color:#fff;border-radius:6px;padding:0 4px;line-height:14px}
+.spa{position:absolute;bottom:3px;width:16px;min-height:16px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#37352f;font-size:10px;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.2);z-index:1}
+.spa.l{left:3px}.spa.r{right:3px}
+</style>
+<style>
+#storyPage .sptop{display:none!important}
+.spv{width:124px!important}
+.spn b{font-size:10px!important}.spn small{font-size:9px!important}
+.spb{font-size:9.5px!important;line-height:15px!important}
+.spa{width:19px!important;min-height:19px!important;font-size:11px!important}
+</style>
+<style>
+.spv.sp0{background:transparent!important;border:1.5px dashed light-dark(#d6d6d6,#444)!important}
+.spv.sp0.over{border-color:var(--blue)!important;background:light-dark(#f2f7ff,#1c2633)!important}
+.spadd{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:11px;cursor:pointer;width:100%;height:100%;justify-content:center}
+.spadd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.spadd:hover{color:var(--ink)}
+.spcv{display:block;font-size:10.5px;color:var(--mut);padding:3px 0 0;min-height:0;width:124px;text-align:center}
+.spcv:hover{color:var(--blue)}
+.spv video{width:100%;height:100%;object-fit:cover}
+</style>
+<style>
+.spv.sp0{background:light-dark(#efefef,#2a2a2a)!important;border:1px solid light-dark(#e2e2e2,#3a3a3a)!important}
+.spv[draggable=true]{cursor:grab}.spv.dragging{opacity:.4}
+.spc.drop .spv{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+<style>
+/* teks tabel multi-baris */
+#view table textarea.auto,#ttPage table textarea.auto{width:100%;border:0;background:transparent;font:inherit;resize:none;overflow:hidden;padding:6px 4px;line-height:1.45;outline:none;display:block;min-height:30px}
+#view table textarea.auto:focus,#ttPage table textarea.auto:focus{background:light-dark(#f7f9fc,#1f2328);border-radius:4px}
+#view .nmw,#ttPage .nmw{align-items:flex-start}
+/* ===== menu di atas ===== */
+@media(min-width:900px){
+  body.playout.topnav .app{flex-direction:column}
+  body.playout.topnav #rail{flex-direction:row;align-items:center;flex:none;width:100%;height:auto;position:sticky;top:0;padding:8px 16px;overflow:visible;gap:4px;background:light-dark(#f3f3f2,#141414);z-index:40}
+  body.playout.topnav .rlogo{font-size:17px!important;padding:0 18px 0 4px!important;text-align:left}
+  body.playout.topnav .rlogo::before{content:none!important}
+  body.playout.topnav .rgrp{flex-direction:row;gap:2px;align-items:center}
+  body.playout.topnav .rsp{flex:1;min-height:0}
+  body.playout.topnav .ri{width:auto;min-height:34px;padding:0 11px!important;gap:7px;justify-content:flex-start!important}
+  body.playout.topnav .rgrp:first-of-type .ri>span{display:inline!important}
+  body.playout.topnav .rsp+.rgrp .ri{padding:0 8px!important}
+  body.playout.topnav .rsp+.rgrp .ri>span:not(.rav){display:none!important}
+  body.playout.topnav .rbadge{right:0;top:2px;transform:none}
+  body.playout.topnav .rchev{display:inline!important;transform:rotate(90deg);margin-left:2px}
+  body.playout.topnav #railTog{display:none!important}
+  body.playout.topnav #main{margin:0 12px 12px;min-height:calc(100vh - 64px)}
+  body.playout.topnav .topbar{top:50px}
+  body.playout.topnav .ig{top:108px}
+  body.playout.topnav #rpages.fly{max-height:360px}
+}
+@media(min-width:900px) and (max-width:1180px){
+  body.playout.topnav .rgrp:first-of-type .ri>span{display:none!important}
+}
+</style>
+<style>
+tr.ghost td.gcell{cursor:text}tr.ghost td.gcell:hover{background:var(--hov)}
+/* media di detail lebih besar */
+#pk .fcell{gap:8px;flex-wrap:wrap;align-items:flex-start}
+#pk .fth{width:96px;height:120px;border-radius:8px;overflow:visible}
+#pk .fth img{width:96px;height:120px;object-fit:cover;border-radius:8px}
+#pk .fadd{width:96px;height:120px;border:1px dashed var(--line);border-radius:8px;display:grid!important;place-items:center;color:var(--mut)}
+#pk .fcell .fadd:only-child{width:auto;height:auto;border:0;place-items:start}
+#pk .pbsb{margin-top:6px}
+/* komentar di detail story disembunyikan */
+#pk .cadd,#pk .cm{display:none!important}
+</style>
+<style>
+/* media detail: ukuran sedang & rapi */
+#pk .fcell{gap:6px!important;flex-wrap:wrap;align-items:center}
+#pk .fth{width:60px!important;height:76px!important;position:relative}
+#pk .fth img{width:60px!important;height:76px!important;border-radius:6px!important;border:1px solid var(--line)}
+#pk .fth button{position:absolute;top:-6px;right:-6px;width:18px;height:18px;min-height:0;border-radius:50%;background:#37352f;color:#fff;font-size:11px;line-height:1;padding:0;opacity:0;transition:opacity .15s}
+#pk .fth:hover button{opacity:1}
+#pk .fadd{width:60px!important;height:76px!important;border-radius:6px!important;font-size:16px}
+#pk .pr{align-items:flex-start}
+#pk .pr>.pl{padding-top:6px}
+#pk .pbsb .pbv textarea{font-size:13.5px;line-height:1.6}
+#pk .pbsb{padding:2px 0 8px}
 </style>
 </body>
 </html>
