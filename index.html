@@ -736,11 +736,11 @@ $('desc').addEventListener('input',e=>{S.desc=e.target.innerHTML;save()});
 function canva(url){const m=String(url||'').match(/canva\.com\/design\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)/);return m?{id:m[1],tok:m[2]}:null}
 function pages(s){const out=[];(String(s||'1').match(/\d+\s*(?:[-–]\s*\d+)?/g)||[]).forEach(p=>{const r=p.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+))?$/);if(!r)return;const a=+r[1],b=r[2]?+r[2]:a;for(let i=Math.min(a,b);i<=Math.max(a,b)&&out.length<20;i++)out.push(i)});return out.length?out:[1]}
 function canvaPart(it){const c=canva(it.canva);if(!c&&it.source!=='canva')return [];const sv=canvaSaved(it);if(sv)return sv.map((u,i)=>({src:u,fb:'Canva · hal '+pages(it.page)[i]}));if(c)return pages(it.page).map(n=>({src:`https://www.canva.com/design/${c.id}/${c.tok}/screen?type=thumbnail&pageIndex=${n-1}`,fb:`Canva · hal ${n}`}));return []}
-function linkPart(it){const u=it.link;if(!u)return [];if(/\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i.test(u))return [{src:u,fb:'Link'}];if(it.linkImgFor===u)return it.linkImg?[{src:it.linkImg,fb:linkHost(u)}]:[];linkPrev(it);return []}
+function linkPart(it){const u=it.link;if(!u)return [];if(/\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i.test(u))return [{src:u,fb:'Link'}];if(it.linkImgFor===u&&(it.linkImg||it.linkV===2))return it.linkImg?[{src:it.linkImg,fb:linkHost(u)}]:[];linkPrev(it);return []}
 function linkHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return 'Link'}}
 const LPQ=new Set();
 function linkPrev(it){if(!it.link||LPQ.has(it.id+'|'+it.link)||!location.protocol.startsWith('http'))return;const u=it.link;LPQ.add(it.id+'|'+u);
-  fetch('/api/linkprev?url='+encodeURIComponent(u)).then(r=>r.json()).then(o=>{if(it.link!==u)return;it.linkImg=o.image||'';it.linkTitle=o.title||'';it.linkImgFor=u;save();render();try{rerenderStory()}catch(_){}}).catch(()=>{})}
+  fetch('/api/linkprev?url='+encodeURIComponent(u)).then(r=>r.json()).then(o=>{if(it.link!==u)return;it.linkImg=o.image||'';it.linkTitle=o.title||'';it.linkImgFor=u;it.linkV=2;save();render();try{rerenderStory()}catch(_){}}).catch(()=>{})}
 function srcs(it){const A=canvaPart(it),B=(it.imgs||[]).map(s=>({src:s,fb:'Foto'})),C=linkPart(it);const order=it.source==='upload'?[B,A,C]:[A,C,B];return order.find(x=>x.length)||[]}
 function slides(it){const s=srcs(it);return s.length||pages(it.page).length}
 function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h}
