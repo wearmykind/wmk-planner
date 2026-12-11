@@ -821,7 +821,7 @@ const get=id=>S.items.find(x=>x.id===id)||(S.stories||[]).find(x=>x.id===id)||(S
 function tagSrc(it){const n={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<span class="tag t-${it.source}">${n}</span>`}
 function thumbs(it){const s=srcs(it).filter(x=>x&&x.src&&!/^data:image\/svg/.test(x.src)).slice(0,3);return s.length?`<div class="mini">${s.map(x=>`<img src="${esc(x.src)}" alt="" loading="lazy">`).join('')}</div>`:''}
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.cal .mini')){const m=t.parentElement;t.remove();if(m&&!m.children.length)m.remove()}},true);
-function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type&&OPT.type.includes(it.type)?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${false&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
+function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type&&OPT.type.includes(it.type)?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${false&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}${p.status&&it.status?`<span class="pills ccst"><span class="pill ${pc('status',it.status)}">${it.status}</span></span>`:''}</button>`}
 function calCard(it){const m=srcs(it)[0];const sn={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<button class="cc ccm" draggable="true" data-id="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:'<span class="ccth ccth0"></span>'}<span class="ccb"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b><span class="ccp">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${sn?`<span class="pill ${pc('source',it.source)}">${sn}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink">IG ✓</span>':''}</span></span></button>`}
 function renderCal(items){
   const first=new Date(V.y,V.m,1);const start=new Date(V.y,V.m,1-((first.getDay()+6)%7));
@@ -1204,7 +1204,7 @@ pk.addEventListener('click',e=>{const it=cur();if(!it)return;
   const d=e.target.closest('[data-cdel]');if(d){it.comments=it.comments.filter(x=>x.id!==d.dataset.cdel);save();fillPeek();return}
 });
 /* ---- view settings ---- */
-const CP=[['date','Schedule Date'],['type','Type'],['status','Status'],['pillar','Content Pillar'],['thumbs','Files & media']];
+const CP=[['date','Schedule Date'],['type','Type'],['pillar','Content Pillar'],['thumbs','Files & media'],['status','Status']];
 if(!S.cardProps)S.cardProps={date:true,type:true,status:false,pillar:false,source:true,thumbs:true};
 function curView(){return S.views.find(v=>v.id===V.view)||S.views[0]}
 function vprops(){const v=curView();if(!v.props)v.props=v.type==='board'?{date:false,type:false,status:false,pillar:false,source:false,thumbs:false}:Object.assign({},S.cardProps);return v.props}
@@ -2635,6 +2635,10 @@ function setLink(it,url){url=String(url||'').trim();if(canva(url)){it.canva=url;
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-linkany]'))return;e.stopImmediatePropagation();const tr=t.closest('[data-id],[data-sid]');const id=tr?(tr.dataset.id||tr.dataset.sid):(cur()&&cur().id);const it=id&&get(id);if(!it)return;setLink(it,t.value);render();try{rerenderStory()}catch(_){}if(V.open)fillPeek()},true);
 /* perangkat layar sentuh (iPad, HP): tanggal grid selalu tampil */
 if(navigator.maxTouchPoints>1||matchMedia('(pointer:coarse)').matches)document.body.classList.add('touchdev');
+
+/* simpan posisi geser horizontal tabel saat tampilan dirender ulang */
+(function(){const keep=root=>{if(!root)return null;return [...root.querySelectorAll('.tbl,.tw')].map(t=>t.scrollLeft)};const back=(root,arr)=>{if(!root||!arr)return;root.querySelectorAll('.tbl,.tw').forEach((t,i)=>{if(arr[i])t.scrollLeft=arr[i]})};
+  ['view','sview','ttPage'].forEach(id=>{const el=$(id);if(!el)return;let last=null;el.addEventListener('scroll',()=>{last=keep(el)},true);new MutationObserver(()=>{if(last)back(el,last)}).observe(el,{childList:true,subtree:true})})})();
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3050,5 +3054,6 @@ body.touchdev .ig .tile .dt{opacity:1!important}
 /* judul di kartu kalender boleh turun ke baris berikutnya */
 .cal .cc b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.3}
 </style>
+<style>.cc .ccst{margin-top:5px}</style>
 </body>
 </html>
