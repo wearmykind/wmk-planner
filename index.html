@@ -817,7 +817,7 @@ const get=id=>S.items.find(x=>x.id===id)||(S.stories||[]).find(x=>x.id===id)||(S
 function tagSrc(it){const n={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<span class="tag t-${it.source}">${n}</span>`}
 function thumbs(it){const s=srcs(it).filter(x=>x&&x.src&&!/^data:image\/svg/.test(x.src)).slice(0,3);return s.length?`<div class="mini">${s.map(x=>`<img src="${esc(x.src)}" alt="" loading="lazy">`).join('')}</div>`:''}
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.cal .mini')){const m=t.parentElement;t.remove();if(m&&!m.children.length)m.remove()}},true);
-function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${p.source&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
+function card(it){const p=vprops();return `<button class="cc" draggable="true" data-id="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b>${p.date?`<small>${fmt(it.date)}</small>`:''}<span class="pills">${p.type&&OPT.type.includes(it.type)?`<span class="pill ${pc('type',it.type)}">${it.type}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink" title="Sudah diposting ke Instagram">IG ✓</span>':it.autoPost?`<span class="pill c-purple" title="Posting otomatis ke Instagram">⏱ ${esc(it.time||'09:00')}</span>`:''}${p.status?`<span class="pill ${pc('status',it.status)}">${it.status}</span>`:''}${p.pillar&&it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${it.pillar}</span>`:''}${p.source&&it.source?`<span class="pill ${pc('source',it.source)}">${{canva:'Canva',upload:'File',link:'Link'}[it.source]}</span>`:''}</span>${p.thumbs?thumbs(it):''}</button>`}
 function calCard(it){const m=srcs(it)[0];const sn={canva:'Canva',upload:'File',link:'Link'}[it.source];return `<button class="cc ccm" draggable="true" data-id="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:'<span class="ccth ccth0"></span>'}<span class="ccb"><b class="${it.name?'':'ph2'}">${esc(it.name||'New page')}</b><span class="ccp">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${sn?`<span class="pill ${pc('source',it.source)}">${sn}</span>`:''}${it.igStatus==='published'?'<span class="pill c-pink">IG ✓</span>':''}</span></span></button>`}
 function renderCal(items){
   const first=new Date(V.y,V.m,1);const start=new Date(V.y,V.m,1-((first.getDay()+6)%7));
@@ -838,19 +838,19 @@ function twkAddDate(tb){const c=twkCur(tb);return wk(TODAY)===c?TODAY:c}
 function twkBar(tb){const on=twkOn(),c=twkCur(tb);const add=tb==='story'?(sp().locked?'':`<button class="twkp" data-sadd="${twkAddDate(tb)}" aria-label="Tambah konten" title="Tambah konten">+</button>`):`<button class="twkp" data-tadd="${on?twkAddDate(tb):'none'}" aria-label="Tambah konten" title="Tambah konten">+</button>`;return `<div class="twkb${on?' on':''}">${add}${on?`<button class="cir" data-twk="${tb}" data-d="-7" aria-label="Minggu sebelumnya">‹</button><b>${wkLabel(c)}</b><button class="cir" data-twk="${tb}" data-d="7" aria-label="Minggu berikutnya">›</button>${c!==wk(TODAY)?`<button class="twkt" data-twk="${tb}" data-d="0">Minggu ini</button>`:''}`:'<b>Semua minggu</b>'}<span class="sp"></span><button class="twkt" data-twkall="${tb}">${on?'Lihat semua minggu':'Per minggu'}</button></div>`}
 function twkRows(kind,rows){const html=r=>tRow(kind,r);if(!twkOn()||hasSort(kind)||(kind==='story'&&sp().locked))return rows.map(html).join('');
   const c=pd(twkCur(kind));const days=Array.from({length:7},(_,i)=>ymd(new Date(c.getFullYear(),c.getMonth(),c.getDate()+i)));const used=new Set(rows.map(r=>r.date));
-  const ghost=d=>{const ks=colList(kind);return `<tr class="ghost" data-gd="${d}" data-gk="${kind}"><td class="ck"></td>${ks.map(k=>k==='day'?`<td class="dayc">${pd(d).toLocaleDateString('en-US',{weekday:'short'})}</td>`:k==='date'?`<td class="dc"><span>${fmt(d)}</span></td>`:k==='prev'?`<td class="spc">${spEmpty(`data-gd2="${d}"`)}</td>`:k==='name'?`<td><input class="gnew" data-gnew="${kind}" data-gd="${d}" placeholder="Tulis judul konten…" aria-label="Judul konten ${fmt(d)}"></td>`:`<td class="gcell" data-gcol="${k}"></td>`).join('')}<td></td></tr>`};
+  const ghost=d=>{const ks=colList(kind);return `<tr class="ghost" data-gd="${d}" data-gk="${kind}"><td class="ck"></td>${ks.map(k=>k==='day'?`<td class="dayc">${pd(d).toLocaleDateString('en-US',{weekday:'short'})}</td>`:k==='date'?`<td class="dc"><span>${fmt(d)}</span></td>`:k==='prev'?`<td class="spc">${spEmpty(`data-gd2="${d}"`)}</td>`:k==='name'?`<td><input class="gnew" data-gnew="${kind}" data-gd="${d}" placeholder="" aria-label="Judul konten ${fmt(d)}"></td>`:`<td class="gcell" data-gcol="${k}"></td>`).join('')}<td></td></tr>`};
   const out=[];days.forEach(d=>{const r=rows.filter(x=>x.date===d);if(r.length)r.forEach(x=>out.push(html(x)));else out.push(ghost(d))});
   rows.filter(x=>!days.includes(x.date)).forEach(x=>out.push(html(x)));return out.join('')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-gnew]');if(!i||!i.value.trim())return;const name=i.value.trim(),date=i.dataset.gd;
   if(i.dataset.gnew==='story'){S.stories.push({id:uid(),kind:'story',date,pillars:[],name,brief:'',canva:'',page:'',imgs:[],status:'Idea',source:'upload',comments:[],body:[],tplDone:true});save();rerenderStory()}
-  else{S.items.push({id:uid(),name,date,type:'Post',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
+  else{S.items.push({id:uid(),name,date,type:'Carousel',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-gnew]')){e.preventDefault();e.target.blur()}});
 function twkKeys(tb,keys,g){if(!twkOn())return keys;const c=twkCur(tb);g[c]=(g[c]||[]).slice();if(g.none&&!hasSort(tb)){g[c].sort((a,b)=>(a.date||'').localeCompare(b.date||''));g[c]=g[c].concat(g.none)}else if(g.none)g[c]=g[c].concat(g.none);return [c]}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-twk],[data-twkall]');if(!a)return;const tb=a.dataset.twk||a.dataset.twkall;
   if(a.dataset.twkall){try{localStorage.setItem('wmk-tblweek',twkOn()?'0':'1')}catch(_){}}
   else{const k=tb==='story'?'stwk':'twk';const d=+a.dataset.d;if(!d)V[k]=wk(TODAY);else{const x=pd(twkCur(tb));V[k]=ymd(new Date(x.getFullYear(),x.getMonth(),x.getDate()+d))}}
   if(tb==='story'){if(typeof renderStoryDB==='function')renderStoryDB()}else render()});
-function cellSel(f,v,blank){return `<select class="pill ${v?pc(f,v):'c-none'}" data-f="${f}" aria-label="${f}">${blank?'<option value=""></option>':''}${OPT[f].map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`}
+function cellSel(f,v,blank){const bad=v&&!OPT[f].includes(v);return `<select class="pill ${v&&!bad?pc(f,v):'c-none'}" data-f="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected></option>':''}${blank?'<option value=""></option>':''}${OPT[f].map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`}
 function trow(it){const im=(it.imgs||[]).slice(0,3);const sl=V.sel.has(it.id);return `<tr data-id="${it.id}"${sl?' class="rsel"':''}><td class="ck"><input type="checkbox" data-sel="${it.id}"${sl?' checked':''} aria-label="Pilih baris"></td>
 <td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-f="date" value="${esc(it.date)}" aria-label="Date"></td>
 <td><div class="nmw"><input data-f="name" value="${esc(it.name)}" aria-label="Content Title"><button class="opn" data-open="${it.id}">Open</button></div></td>
@@ -915,7 +915,7 @@ vm.addEventListener('dragstart',e=>{const r=e.target.closest('[data-vrow]');if(r
 vm.addEventListener('dragover',e=>{if(vdrag&&e.target.closest('[data-vrow]'))e.preventDefault()});
 vm.addEventListener('drop',e=>{const r=e.target.closest('[data-vrow]');if(!r||!vdrag)return;e.preventDefault();const a=S.views.findIndex(v=>v.id===vdrag),b=S.views.findIndex(v=>v.id===r.dataset.vrow);const[m]=S.views.splice(a,1);S.views.splice(b,0,m);vdrag=null;save();renderVmenu();renderTabs()});
 vm.addEventListener('dragend',()=>{vdrag=null});
-function renderFmenu(){$('fmenu').innerHTML=`<label for="fType">Type</label><select id="fType"><option value="">Semua</option>${['Post','Carousel','Reels'].map(o=>`<option${o===V.type?' selected':''}>${o}</option>`).join('')}</select><label for="fStatus">Status</label><select id="fStatus"><option value="">Semua</option>${STATUS.map(o=>`<option${o===V.status?' selected':''}>${o}</option>`).join('')}</select><hr><button id="fClr">Hapus filter</button>`}
+function renderFmenu(){$('fmenu').innerHTML=`<label for="fType">Type</label><select id="fType"><option value="">Semua</option>${OPT.type.map(o=>`<option${o===V.type?' selected':''}>${o}</option>`).join('')}</select><label for="fStatus">Status</label><select id="fStatus"><option value="">Semua</option>${STATUS.map(o=>`<option${o===V.status?' selected':''}>${o}</option>`).join('')}</select><hr><button id="fClr">Hapus filter</button>`}
 $('fBtn').addEventListener('click',()=>fsOpen('feed','filter',$('fBtn')));
 $('fmenu').addEventListener('change',e=>{if(e.target.id==='fType')V.type=e.target.value;if(e.target.id==='fStatus')V.status=e.target.value;render()});
 $('fmenu').addEventListener('click',e=>{if(e.target.id==='fClr'){V.type='';V.status='';renderFmenu();render()}});
@@ -932,7 +932,7 @@ function renderBrief(){const its=S.items.filter(x=>!x.date&&(!V.q||(x.name+' '+x
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];return `<div class="brc"><button class="brct" data-open="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'Untitled')}</b>${tx(it.brief)?`<small>${esc(tx(it.brief))}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-bdate="${it.id}" aria-label="Jadwalkan ${esc(it.name||'brief')}"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten baru.</div>'}</div></div>`}
 $('view').addEventListener('change',e=>{const i=e.target.closest('[data-bdate]');if(!i||!i.value)return;const it=get(i.dataset.bdate);if(!it)return;it.date=i.value;save();render();toast('Masuk ke kalender: '+fmt(i.value))});
 $('new').addEventListener('click',()=>addItem(''));
-function addItem(date){const it={id:uid(),name:'',date,type:'Post',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
+function addItem(date){const it={id:uid(),name:'',date,type:'Carousel',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
 
 const view=$('view');
 view.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){const d=+n.dataset.nav;if(d===0){V.y=now.getFullYear();V.m=now.getMonth()}else{const x=new Date(V.y,V.m+d,1);V.y=x.getFullYear();V.m=x.getMonth()}render();return}
@@ -958,8 +958,8 @@ const isDone=x=>(S.doneStatus||['Posted']).includes(x.status);
 const pc=(f,v)=>'c-'+(f==='pillar'?((S.pillarColor&&S.pillarColor[v])||(S.pillars.indexOf(v)<0?'gray':PCOL[S.pillars.indexOf(v)%8])):(f==='status'&&S.statusColor&&S.statusColor[v])?S.statusColor[v]:((COL[f]||{})[v]||'gray'));
 const IC={brief:'<path d="M3 6h7M3 10h5M3 14h4"/><path d="M11 15.5l.8-2.8 4.4-4.4 2 2-4.4 4.4z"/>',date:'<path d="M4 5h12v11H4zM4 8.5h12M7.5 3.5v3M12.5 3.5v3"/>',type:'<path d="M4 6h12M4 10h12M4 14h7"/>',pillar:'<path d="M3.5 10.5l6.8-6.8H16v5.7l-6.8 6.8z"/><circle cx="13" cy="7" r="1"/>',status:'<circle cx="10" cy="10" r="6"/><path d="M10 6.5V10l2.2 1.6"/>',source:'<path d="M8.5 11.5l3-3M7 9.5l-1.5 1.5a2.5 2.5 0 003.5 3.5l1.5-1.5M13 10.5l1.5-1.5a2.5 2.5 0 00-3.5-3.5L9.5 7"/>',page:'<path d="M6 3.5h5.5L15 7v9.5H6z"/><path d="M11.5 3.5V7H15"/>',text:'<path d="M4 5h12M4 9h12M4 13h8"/>',file:'<rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/><circle cx="8" cy="9" r="1.4"/><path d="M16.5 13l-4-3.5-6 6"/>'};
 const svg=k=>`<svg viewBox="0 0 20 20">${IC[k]}</svg>`;
-const OPT={type:['Post','Carousel','Reels'],status:STATUS,get pillar(){return S.pillars}};
-function pillSel(f,val,blank){return `<select class="pill ${val?pc(f,val):'c-none'}" data-p="${f}" aria-label="${f}">${blank?`<option value="">Empty</option>`:''}${OPT[f].map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`}
+const OPT={type:['Carousel','Reels'],status:STATUS,get pillar(){return S.pillars}};
+function pillSel(f,val,blank){const bad=val&&!OPT[f].includes(val);return `<select class="pill ${val&&!bad?pc(f,val):'c-none'}" data-p="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected>Pilih</option>':''}${blank?`<option value="">Empty</option>`:''}${OPT[f].map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`}
 /* ================= BLOCK EDITOR v2 ================= */
 const BPH={p:"Ketik '/' untuk perintah, '@' untuk mention",h1:'Heading 1',h2:'Heading 2',h3:'Heading 3',ul:'List',ol:'List',todo:'To-do',quote:'Quote',callout:'Callout',toggle:'Toggle'};
 const BOX=new Map();
@@ -1114,7 +1114,7 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest('[data-fm],[d
 document.addEventListener('keydown',e=>{if(e.target.id!=='fmLink')return;if(e.key==='Enter'){e.preventDefault();let u=e.target.value.trim();if(u&&!/^(https?:|mailto:)/i.test(u))u='https://'+u;fmtRestore();if(u)document.execCommand('createLink',false,u);fmtDone();fmtHide()}if(e.key==='Escape'){fmtHide();fmtRestore()}});
 const PT={text:'Text',number:'Number',date:'Date',checkbox:'Checkbox',url:'URL'};
 function statusPill(v,attr){return `<span class="spill ${pc('status',v)}"><select ${attr} aria-label="Status">${STATUS.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select></span>`}
-function fileCell(list,rmAttr,inputId,accept,multi){return `<div class="fcell">${list.map((s,i)=>`<span class="fth"><img src="${esc(s)}" alt=""><button ${rmAttr}="${i}" aria-label="Hapus">×</button></span>`).join('')}<label class="fadd">${list.length?'＋':'Empty'}<input id="${inputId}" type="file" accept="${accept}"${multi?' multiple':''} hidden></label></div>`}
+function fileCell(list,rmAttr,inputId,accept,multi){return `<div class="fcell">${list.map((s,i)=>`<span class="fth"><img src="${esc(s)}" alt=""><button ${rmAttr}="${i}" aria-label="Hapus">×</button></span>`).join('')}<label class="fadd">${list.length?'＋':'＋ Tambah'}<input id="${inputId}" type="file" accept="${accept}"${multi?' multiple':''} hidden></label></div>`}
 function cpInput(p,v){const a=`data-cpv="${p.id}" aria-label="${esc(p.name)}"`;
   if(p.type==='checkbox')return `<input type="checkbox" ${a}${v?' checked':''} style="width:auto;margin:6px">`;
   if(p.type==='date')return `<input type="date" ${a} value="${esc(v||'')}">`;
@@ -1130,7 +1130,7 @@ function pageHTML(it){
   <div class="grp">${CL.me?'<button id="pHist" title="Riwayat perubahan" aria-label="Riwayat perubahan"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 4v3.5H7"/><path d="M10 6.5V10l2.5 1.5"/></svg></button>':''}<button id="pFav" class="${it.fav?'on':''}" title="Favorite" aria-label="Favorite"><svg viewBox="0 0 20 20"><path d="M10 3l2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.8 5.7 16l.9-4.7L3.1 8l4.8-.6z" ${it.fav?'fill="currentColor"':''}/></svg></button><button id="pMore" aria-label="Menu halaman"><svg viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/></svg></button></div>
   <div class="pop pmenu" id="pmenu" hidden><button data-pm="side">Buka sebagai side peek</button><button data-pm="center">Buka sebagai center peek</button><button data-pm="full">Buka sebagai full page</button><hr><button id="pTpl">Simpan sebagai template</button><button id="pDel" class="danger">Hapus</button></div></div>
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Judul">${esc(it.name)}</textarea>
-  ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
+  ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Pilih tanggal'}</span><svg class="pdi" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('pillar','Pillar',pillSel('pillar',it.pillar,1))}
   ${P('source','Source',`<select class="pill ${it.source?pc('source',it.source):'c-none'}" data-p="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected>Pilih</option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select>`)}
   ${it.source==='canva'?P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Tempel link Canva" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)+P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`):''}
@@ -1138,7 +1138,6 @@ function pageHTML(it){
   ${it.type==='Reels'||it.cover?P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0)):''}
   ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('source','Link TikTok',`<div class="urlc"><input data-p="ttlink" value="${esc(it.ttlink||'')}" placeholder="Tempel link setelah diposting" aria-label="Link TikTok">${urlOpen(it.ttlink)}</div>`)+P('text','Sound',`<input data-p="sound" value="${esc(it.sound||'')}" placeholder="Judul lagu / sound" aria-label="Sound">`)+P('page','Views',`<input type="number" min="0" data-p="views" value="${esc(it.views||'')}" placeholder="Isi setelah diposting" aria-label="Views">`):P('type','Type',pillSel('type',it.type))}
   ${P('date','Reminder',remCtl(it))}
-  ${CL.me&&it.kind!=='tiktok'?P('source','Instagram',igCtl(it,'feed')):''}
   ${it.kind==='tiktok'||!relStories(it.id).length?'':P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
   ${it.source==='link'?P('source','Link',`<input data-p="link" value="${esc(it.link)}" placeholder="Tempel link gambar" aria-label="Link">`):''}
   ${(S.props||[]).map(p=>P('text',esc(p.name),cpInput(p,(it.cp||{})[p.id]),p.id)).join('')}
@@ -1300,7 +1299,7 @@ function renderHome(){const h=new Date().getHours();const g=h<12?'Good morning':
   $('homePage').innerHTML=`<div class="hp"><h1>${g}, Kim</h1>
   <h4><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Recently visited</h4><div class="rv">${(rec.length?rec.map(getP):S.pages.slice(0,4)).map(p=>`<button data-go="${p.id}"><div class="cv"></div><b>${esc(pgTitle(p))}</b><small>${{feed:'Feed planner',story:'Story planner',tiktok:'TikTok planner',drive:'Assets',inspo:'Inspo'}[p.kind]||'Page'}</small></button>`).join('')}</div>
   <h4><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>Upcoming content · 7 hari ke depan</h4>
-  <div class="up">${up.length?up.map(x=>`<button data-goi="${x.id}"><time>${fmt(x.date)}</time><span style="flex:1">${esc(x.name||'New page')}</span><span class="pill ${pc('type',x.type)}">${x.type}</span><span class="pill ${pc('status',x.status)}">${x.status}</span></button>`).join(''):'<div class="empty">Tidak ada konten terjadwal 7 hari ke depan.</div>'}</div></div>`}
+  <div class="up">${up.length?up.map(x=>`<button data-goi="${x.id}"><time>${fmt(x.date)}</time><span style="flex:1">${esc(x.name||'New page')}</span>${OPT.type.includes(x.type)?`<span class="pill ${pc('type',x.type)}">${x.type}</span>`:''}<span class="pill ${pc('status',x.status)}">${x.status}</span></button>`).join(''):'<div class="empty">Tidak ada konten terjadwal 7 hari ke depan.</div>'}</div></div>`}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!e.target.closest('.pop')){go(g.dataset.go);return}
   const gi=e.target.closest('[data-goi]');if(gi){const id=gi.dataset.goi;go('feed');openPeek(id);return}});
 $('sb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1431,12 +1430,11 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   return `<div class="pkbar"><div class="grp"><button id="pClose" title="Tutup" aria-label="Tutup"><svg viewBox="0 0 20 20"><path d="M5 5l5 5-5 5M11 5l5 5-5 5"/></svg></button><button id="pMode" title="Ganti tampilan" aria-label="Ganti tampilan"><svg viewBox="0 0 20 20"><path d="M11 4h5v5M9 16H4v-5M16 4l-6 6M4 16l6-6"/></svg></button></div>
   <div class="grp">${CL.me?'<button id="pHist" title="Riwayat perubahan" aria-label="Riwayat perubahan"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 4v3.5H7"/><path d="M10 6.5V10l2.5 1.5"/></svg></button>':''}<button id="pMore" aria-label="Menu halaman"><svg viewBox="0 0 20 20"><circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/></svg></button><div class="pop pmenu" id="pmenu" hidden><button data-pm="side">Buka sebagai side peek</button><button data-pm="center">Buka sebagai center peek</button><button data-pm="full">Buka sebagai full page</button><hr><button id="pDel" class="danger">Hapus</button></div></div></div>
   <textarea class="ttl" id="pName" rows="1" placeholder="New page" aria-label="Content Title">${esc(it.name)}</textarea>
-  ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?fmt(it.date):'Empty'}</span><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
+  ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Pilih tanggal'}</span><svg class="pdi" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('date','Reminder',remCtl(it))}
-  ${CL.me?P('source','Instagram',igCtl(it,it.kind==='story'?'story':'feed')):''}
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
   <div class="pb pbsb"><span class="pl">${svg('text')}Story Brief${aiBtn('sbrief')}</span><div class="pbv"><textarea data-p="brief" rows="3" placeholder="Slide 1 : …" aria-label="Story Brief">${esc(it.brief)}</textarea></div></div>
-  ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Empty" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
+  ${P('source','Canva Link',`<div class="urlc"><input data-p="canva" value="${esc(it.canva)}" placeholder="Tempel link Canva" aria-label="Canva Link">${urlOpen(it.canva)}</div>`)}
   ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'Empty'}" aria-label="Canva Page">`)}
   ${P('file','Media',fileCell(it.imgs||[],'data-rm','pFile','image/*',1))}
   ${P('source','Related post',`<select data-p="rel" class="relsel" aria-label="Related post">${feedOpts(it.rel)}</select>${it.rel&&get(it.rel)?` <button class="relchip" data-relopen="${it.rel}">Buka</button>`:''}`)}
@@ -2620,8 +2618,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 
 /* klik kolom mana pun di baris hari kosong: buat konten di tanggal itu lalu fokus ke kolom tsb */
 document.addEventListener('click',e=>{const td=e.target.closest('td.gcell');if(!td)return;const tr=td.closest('tr.ghost');if(!tr)return;const d=tr.dataset.gd,kind=tr.dataset.gk,k=td.dataset.gcol;let it;
-  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Post',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
+  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Carousel',status:'Idea',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
   setTimeout(()=>{const row=document.querySelector(kind==='story'?`#sview tr[data-sid="${it.id}"]`:`#view tr[data-id="${it.id}"]`);if(!row)return;const i=colList(kind).indexOf(k);const cell=row.children[i+1];const f=cell&&cell.querySelector('textarea,input:not([type=checkbox]),select,button');if(f){f.focus();if(f.tagName==='BUTTON'||f.tagName==='SELECT')try{f.click();f.showPicker&&f.tagName==='SELECT'&&f.showPicker()}catch(_){}}},30)});
+
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('#pk .pd2');if(!i)return;const inp=i.querySelector('input[type=date]');if(inp&&e.target!==inp){try{inp.showPicker()}catch(_){inp.focus()}}else if(inp){try{inp.showPicker()}catch(_){}}});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -2999,6 +2999,27 @@ tr.ghost td.gcell{cursor:text}tr.ghost td.gcell:hover{background:var(--hov)}
 #pk .pr>.pl{padding-top:6px}
 #pk .pbsb .pbv textarea{font-size:13.5px;line-height:1.6}
 #pk .pbsb{padding:2px 0 8px}
+</style>
+<style>
+/* detail konten rapi */
+#pk .pr{display:grid!important;grid-template-columns:150px minmax(0,1fr);align-items:center!important;min-height:36px;gap:8px}
+#pk .pr>.pl{padding-top:0!important}
+#pk .pr:has(.fcell),#pk .pr:has(.relc){align-items:start!important}
+#pk .pr:has(.fcell)>.pl{padding-top:6px!important}
+#pk .pv>select.pill,#pk .pv>.chips,#pk .pv>.pd2,#pk .pv>input,#pk .pv>.urlc,#pk .pv>.remc{margin-left:0!important}
+#pk .pd2{display:inline-flex!important;align-items:center;gap:8px;padding:4px 10px!important;border:1px solid var(--line);border-radius:8px;min-height:32px;cursor:pointer;width:max-content}
+#pk .pd2:hover{background:var(--hov)}
+#pk .pd2 span{padding:0!important;font-size:13.5px}
+#pk .pd2 .pdi{width:15px;height:15px;fill:none;stroke:var(--mut);stroke-width:1.5;stroke-linecap:round}
+#pk .remc select,#pk .remc input[type=time]{min-height:32px;border-radius:8px}
+#pk .capc:empty,#pk [data-capc]{font-size:11.5px;color:light-dark(#b0b0b0,#666)}
+</style>
+<style>
+#pk .fcell .fadd:only-child{width:auto!important;height:auto!important;border:0!important;font-size:13px!important;color:light-dark(#b0b0b0,#666);padding:4px 0;display:inline-block!important}
+#pk .fcell .fadd:only-child:hover{color:var(--ink)}
+#pk .pr:has(.fcell .fadd:only-child){align-items:center!important}
+#pk .pr:has(.fcell .fadd:only-child)>.pl{padding-top:0!important}
+#pk .urlc input{border:1px solid var(--line);border-radius:8px;min-height:32px;padding:4px 10px}
 </style>
 </body>
 </html>
