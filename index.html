@@ -3035,5 +3035,11 @@ tr.ghost td.gcell{cursor:text}tr.ghost td.gcell:hover{background:var(--hov)}
 #fBtn,#sBtn,#sFil,#sSort{display:none!important}
 td.cna{background:light-dark(#fafafa,#1a1a1a)}
 </style>
+<style>
+/* tanggal di grid hanya muncul saat kursor diarahkan */
+.ig .tile .dt{opacity:0;transition:opacity .15s}
+.ig .tile:hover .dt,.ig .tile:focus-visible .dt,body.gplan .ig .tile .dt{opacity:1}
+@media(hover:none){.ig .tile .dt{opacity:1}}
+</style>
 </body>
 </html>
