@@ -684,7 +684,8 @@ tr.rsel td{background:light-dark(#eef5fc,#1b2735)}
   <div class="row"><span id="jmsg" style="margin-right:auto;font-size:13px;color:var(--mut)"></span><button id="jnot">Import dari Notion</button><button id="jdl">Download .json</button><label class="upl" style="border:1px solid var(--line)">Pilih file…<input type="file" id="jfile" accept=".json,application/json" hidden></label><button id="jcopy">Copy</button><button id="jmerge" title="Tambahkan data tanpa menghapus yang sudah ada">Gabungkan</button><button id="jimp" title="Ganti semua data dengan file ini">Import (ganti semua)</button><button id="jclose">Tutup</button></div>
 </dialog>
 
-<script>window.addEventListener('error',e=>{if(/ResizeObserver loop/.test(e.message||'')){e.stopImmediatePropagation();e.preventDefault()}},true);
+<script>window.addEventListener('error',e=>{const t=e.target;if(t&&(t.tagName==='IMG'||t.tagName==='VIDEO')){const P='https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev';const u=t.currentSrc||t.src||'';if(u.startsWith(P)&&!t.dataset.r2r&&location.protocol.startsWith('http')){t.dataset.r2r='1';e.stopImmediatePropagation();t.src='/img'+u.slice(P.length)}}},true);
+window.addEventListener('error',e=>{if(/ResizeObserver loop/.test(e.message||'')){e.stopImmediatePropagation();e.preventDefault()}},true);
 
 {
 const KEY='wmk-feed-planner-v1';try{const t=localStorage.getItem('wmk-theme');if(t)document.documentElement.dataset.theme=t;const ff=localStorage.getItem('wmk-font');if(ff&&ff!=='modern')document.documentElement.dataset.font=ff}catch(_){}
@@ -697,7 +698,11 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const fmt=s=>s?pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'No date';
 /* foto & video diambil langsung dari Cloudflare R2, tidak lewat Vercel (supaya kuota CDN Requests Vercel tidak habis) */
-const R2PUB='https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev';
+let R2PUB='https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev';
+/* kalau r2.dev tidak bisa diakses dari jaringan ini (diblokir ISP / dibatasi), pakai jalur cadangan lewat /img */
+try{if(sessionStorage.getItem('wmk-r2')==='0'&&location.protocol.startsWith('http'))R2PUB='/img'}catch(_){}
+if(location.protocol.startsWith('http')&&R2PUB.startsWith('https')){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),5000);
+  fetch(R2PUB+'/',{mode:'no-cors',cache:'no-store',signal:ac.signal}).then(()=>{clearTimeout(to);try{sessionStorage.setItem('wmk-r2','1')}catch(_){}}).catch(()=>{clearTimeout(to);R2PUB='/img';try{sessionStorage.setItem('wmk-r2','0')}catch(_){}setTimeout(()=>{try{render();renderPage()}catch(_){}},0)})}
 const esc=s=>(typeof s==='string'&&s.startsWith('/img/')?R2PUB+s.slice(4):String(s??'')).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const TODAY=ymd(new Date());
