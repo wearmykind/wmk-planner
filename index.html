@@ -1964,7 +1964,7 @@ const isOwner=()=>CL.me&&CL.me.role==='owner';
 async function teamApi(payload){const tok=(await CL.sb.auth.getSession()).data.session?.access_token||SB_KEY;
   const r=await fetch(SB_URL+'/functions/v1/team',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+tok},body:JSON.stringify(payload)});
   const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Gagal menghubungi server');return o}
-function authShow(html){let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}a.hidden=false;a.innerHTML=`<div class="authc"><div class="authlg">wear my kind.</div>${html}</div>`}
+function authShow(html){let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}a.hidden=false;a.innerHTML=`<div class="authc"><div class="authlg">wear my kind</div>${html}</div>`}
 function authHide(){const a=$('auth');if(a)a.hidden=true}
 async function renderLogin(err,setup){
   if(setup===undefined){authShow('<p class="authp">Memuat…</p>');try{setup=!(await teamApi({action:'status'})).hasOwner}catch(_){setup=false}}
@@ -1980,7 +1980,7 @@ async function renderLogin(err,setup){
     catch(x){renderLogin(x.message,setup)}}}
 async function afterLogin(sess){const {data:prof}=await CL.sb.from('profiles').select('*').eq('id',sess.user.id).maybeSingle();
   if(!prof){await CL.sb.auth.signOut();return renderLogin('Akun ini belum terdaftar. Hubungi Kim.')}
-  CL.me={...prof,email:sess.user.email};authShow('<p class="authp">Memuat workspace…</p>');
+  CL.me={...prof,email:sess.user.email};if(!CL.fast)authShow('<p class="authp">Memuat…</p>');else syncSt('Memuat…');
   try{await cloudLoad()}catch(e){return authShow(`<div class="autherr">Gagal memuat data: ${esc(e.message)}</div><button class="authb" onclick="location.reload()">Coba lagi</button>`)}
   applySeed();ensureSys();rehydrate();renderSB();histReset();authHide();acctBtn();cloudPush();cloudLive();canvaReturn();igReturn();setTimeout(migrateLocalFiles,3000)}
 /* ---------- Sinkron multi-user: hanya kolom yang berubah yang dikirim, digabung di server ---------- */
@@ -2256,7 +2256,7 @@ let PWA=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 async function installApp(){if(PWA){PWA.prompt();const r=await PWA.userChoice;PWA=null;if(r.outcome==='accepted')toast('WMK Planner dipasang');openAcct('tampilan');return}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?'Di Safari: tekan tombol Bagikan lalu pilih "Tambah ke Layar Utama"':'Di Chrome: buka menu ⋮ lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama"')}
-async function bootCloud(){if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});authShow('<p class="authp">Memuat…</p>');
+async function bootCloud(){if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});let hasSess=false;try{hasSess=!!localStorage.getItem(KEY)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(_){}CL.fast=hasSess;if(!hasSess)authShow('<p class="authp">Memuat…</p>');else syncSt('Memuat…');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
   catch(e){return authShow(`<div class="autherr">${esc(e.message)}. Periksa koneksi lalu muat ulang.</div>`)}
   CL.sb=supabase.createClient(SB_URL,SB_KEY);const {data:{session}}=await CL.sb.auth.getSession();
