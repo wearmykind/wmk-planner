@@ -3161,5 +3161,17 @@ body.touchdev .ig .tile .dt{opacity:1!important}
 #main .doc{padding-top:36px!important}
 }
 </style>
+<style>
+/* media di detail lebih kecil */
+#pk .fth,#pk .fth img,#pk .fadd{width:46px!important;height:58px!important}
+#pk .fadd{font-size:14px}
+#pk .fcell .fadd:only-child{width:auto!important;height:auto!important}
+/* Today di grid: di atas, bergantian dengan tanggal saat kursor diarahkan */
+.ig .tile .ttoday{top:6px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);transition:opacity .15s}
+.ig .tile:has(.ttoday) .dt{left:50%!important;right:auto!important;transform:translateX(-50%)}
+.ig .tile:has(.ttoday):hover .ttoday{opacity:0}
+body.touchdev .ig .tile:has(.ttoday) .dt{opacity:0!important}
+body:not(.touchdev) .ig .tile:has(.ttoday):hover .dt{opacity:1}
+</style>
 </body>
 </html>
