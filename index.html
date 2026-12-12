@@ -847,14 +847,14 @@ function twkRows(kind,rows){const html=r=>tRow(kind,r);if(!twkOn()||hasSort(kind
   rows.filter(x=>!days.includes(x.date)).forEach(x=>out.push(html(x)));return out.join('')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-gnew]');if(!i||!i.value.trim())return;const name=i.value.trim(),date=i.dataset.gd;
   if(i.dataset.gnew==='story'){S.stories.push({id:uid(),kind:'story',date,pillars:[],name,brief:'',canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true});save();rerenderStory()}
-  else{S.items.push({id:uid(),name,date,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
+  else{S.items.push({id:uid(),name,date,type:'',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-gnew]')){e.preventDefault();e.target.blur()}});
 function twkKeys(tb,keys,g){if(!twkOn())return keys;const c=twkCur(tb);g[c]=(g[c]||[]).slice();if(g.none&&!hasSort(tb)){g[c].sort((a,b)=>(a.date||'').localeCompare(b.date||''));g[c]=g[c].concat(g.none)}else if(g.none)g[c]=g[c].concat(g.none);return [c]}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-twk],[data-twkall]');if(!a)return;const tb=a.dataset.twk||a.dataset.twkall;
   if(a.dataset.twkall){try{localStorage.setItem('wmk-tblweek',twkOn()?'0':'1')}catch(_){}}
   else{const k=tb==='story'?'stwk':'twk';const d=+a.dataset.d;if(!d)V[k]=wk(TODAY);else{const x=pd(twkCur(tb));V[k]=ymd(new Date(x.getFullYear(),x.getMonth(),x.getDate()+d))}}
   if(tb==='story'){if(typeof renderStoryDB==='function')renderStoryDB()}else render()});
-function cellSel(f,v,blank){const bad=v&&!OPT[f].includes(v);return `<select class="pill ${v&&!bad?pc(f,v):'c-none'}" data-f="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected></option>':''}${blank?'<option value=""></option>':''}${OPT[f].map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`}
+function cellSel(f,v,blank){const bad=v&&!OPT[f].includes(v);return `<select class="pill ${v&&!bad?pc(f,v):'c-none'}" data-f="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected></option>':''}${blank?`<option value=""${v?'':' selected'}></option>`:''}${OPT[f].map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`}
 function trow(it){const im=(it.imgs||[]).slice(0,3);const sl=V.sel.has(it.id);return `<tr data-id="${it.id}"${sl?' class="rsel"':''}><td class="ck"><input type="checkbox" data-sel="${it.id}"${sl?' checked':''} aria-label="Pilih baris"></td>
 <td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-f="date" value="${esc(it.date)}" aria-label="Date"></td>
 <td><div class="nmw"><input data-f="name" value="${esc(it.name)}" aria-label="Content Title"><button class="opn" data-open="${it.id}">Open</button></div></td>
@@ -865,7 +865,7 @@ function trow(it){const im=(it.imgs||[]).slice(0,3);const sl=V.sel.has(it.id);re
 <td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>
 <td><button class="thc" data-open="${it.id}">${im.map(s=>`<img src="${esc(s)}" alt="">`).join('')}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td>
 <td><button class="thc" data-open="${it.id}">${it.cover?`<img src="${esc(it.cover)}" alt="">`:''}</button></td>
-<td>${cellSel('type',it.type)}</td><td>${statusPill(it.status,'data-f="status"')}</td></tr>`}
+<td>${cellSel('type',it.type,1)}</td><td>${statusPill(it.status,'data-f="status"')}</td></tr>`}
 function renderTable(items){
   const sorter=V.sort==='desc'?(a,b)=>(b.date||'').localeCompare(a.date||''):(a,b)=>(a.date||'').localeCompare(b.date||'');
   const g={};items.forEach(it=>{const k=it.date?wk(it.date):'none';(g[k]=g[k]||[]).push(it)});
@@ -936,7 +936,7 @@ function renderBrief(){const its=S.items.filter(x=>!x.date&&(!V.q||(x.name+' '+x
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];return `<div class="brc"><button class="brct" data-open="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'Untitled')}</b>${tx(it.brief)?`<small>${esc(tx(it.brief))}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-bdate="${it.id}" aria-label="Jadwalkan ${esc(it.name||'brief')}"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten baru.</div>'}</div></div>`}
 $('view').addEventListener('change',e=>{const i=e.target.closest('[data-bdate]');if(!i||!i.value)return;const it=get(i.dataset.bdate);if(!it)return;it.date=i.value;save();render();toast('Masuk ke kalender: '+fmt(i.value))});
 $('new').addEventListener('click',()=>addItem(''));
-function addItem(date){const it={id:uid(),name:'',date,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
+function addItem(date){const it={id:uid(),name:'',date,type:'',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
 
 const view=$('view');
 view.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){const d=+n.dataset.nav;if(d===0){V.y=now.getFullYear();V.m=now.getMonth()}else{const x=new Date(V.y,V.m+d,1);V.y=x.getFullYear();V.m=x.getMonth()}render();return}
@@ -963,7 +963,7 @@ const pc=(f,v)=>'c-'+(f==='pillar'?((S.pillarColor&&S.pillarColor[v])||(S.pillar
 const IC={brief:'<path d="M3 6h7M3 10h5M3 14h4"/><path d="M11 15.5l.8-2.8 4.4-4.4 2 2-4.4 4.4z"/>',date:'<path d="M4 5h12v11H4zM4 8.5h12M7.5 3.5v3M12.5 3.5v3"/>',type:'<path d="M4 6h12M4 10h12M4 14h7"/>',pillar:'<path d="M3.5 10.5l6.8-6.8H16v5.7l-6.8 6.8z"/><circle cx="13" cy="7" r="1"/>',status:'<circle cx="10" cy="10" r="6"/><path d="M10 6.5V10l2.2 1.6"/>',source:'<path d="M8.5 11.5l3-3M7 9.5l-1.5 1.5a2.5 2.5 0 003.5 3.5l1.5-1.5M13 10.5l1.5-1.5a2.5 2.5 0 00-3.5-3.5L9.5 7"/>',page:'<path d="M6 3.5h5.5L15 7v9.5H6z"/><path d="M11.5 3.5V7H15"/>',text:'<path d="M4 5h12M4 9h12M4 13h8"/>',file:'<rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/><circle cx="8" cy="9" r="1.4"/><path d="M16.5 13l-4-3.5-6 6"/>'};
 const svg=k=>`<svg viewBox="0 0 20 20">${IC[k]}</svg>`;
 const OPT={type:['Post','Reels'],status:STATUS,get pillar(){return S.pillars}};
-function pillSel(f,val,blank){const bad=val&&!OPT[f].includes(val);return `<select class="pill ${val&&!bad?pc(f,val):'c-none'}" data-p="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected>Pilih</option>':''}${blank?`<option value="">Empty</option>`:''}${OPT[f].map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`}
+function pillSel(f,val,blank){const bad=val&&!OPT[f].includes(val);return `<select class="pill ${val&&!bad?pc(f,val):'c-none'}" data-p="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected>Pilih</option>':''}${blank?`<option value=""${val?'':' selected'}></option>`:''}${OPT[f].map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`}
 /* ================= BLOCK EDITOR v2 ================= */
 const BPH={p:"Ketik '/' untuk perintah, '@' untuk mention",h1:'Heading 1',h2:'Heading 2',h3:'Heading 3',ul:'List',ol:'List',todo:'To-do',quote:'Quote',callout:'Callout',toggle:'Toggle'};
 const BOX=new Map();
@@ -1140,7 +1140,7 @@ function pageHTML(it){
   ${canva(it.canva)?P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`):''}
   ${P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1))}
   ${it.type==='Reels'?P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0)):''}
-  ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('source','Link TikTok',`<div class="urlc"><input data-p="ttlink" value="${esc(it.ttlink||'')}" placeholder="Tempel link setelah diposting" aria-label="Link TikTok">${urlOpen(it.ttlink)}</div>`)+P('text','Sound',`<input data-p="sound" value="${esc(it.sound||'')}" placeholder="Judul lagu / sound" aria-label="Sound">`)+P('page','Views',`<input type="number" min="0" data-p="views" value="${esc(it.views||'')}" placeholder="Isi setelah diposting" aria-label="Views">`):P('type','Type',pillSel('type',it.type))}
+  ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('source','Link TikTok',`<div class="urlc"><input data-p="ttlink" value="${esc(it.ttlink||'')}" placeholder="Tempel link setelah diposting" aria-label="Link TikTok">${urlOpen(it.ttlink)}</div>`)+P('text','Sound',`<input data-p="sound" value="${esc(it.sound||'')}" placeholder="Judul lagu / sound" aria-label="Sound">`)+P('page','Views',`<input type="number" min="0" data-p="views" value="${esc(it.views||'')}" placeholder="Isi setelah diposting" aria-label="Views">`):P('type','Type',pillSel('type',it.type,1))}
   ${P('date','Reminder',remCtl(it))}
   ${it.kind==='tiktok'||!relStories(it.id).length?'':P('source','Related stories',`<div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')} · ${fmt(s.date)}</button>`).join('')||'<span class="emp">Belum ada. Hubungkan dari halaman story.</span>'}</div>`)}
   ${(S.props||[]).map(p=>P('text',esc(p.name),cpInput(p,(it.cp||{})[p.id]),p.id)).join('')}
@@ -1812,7 +1812,7 @@ async function notionImport(opt,prog){const m=await mcpNS();if(!m)throw {code:'n
   if(opt.feed){prog('Membaca struktur Feed…');const sc=await nSchema(m,S.notionSrc.feed);if(sc){(sc.Pillar&&sc.Pillar.options||[]).forEach(o=>{if(!S.pillars.includes(o.name))S.pillars.push(o.name);(S.pillarColor=S.pillarColor||{})[o.name]=NCOL[o.color]||'gray'});const g=sc.Status&&sc.Status.groups;if(g)Object.entries(g).forEach(([k,a])=>a.forEach(o=>addStatus(o.name,o.color,k==='complete')))}
     const rows=await nAll(m,S.notionSrc.feed,['Content Title','date:Date:start','Pillar','Source','Canva Link','Canva Page','Brief','Caption','Status','Upload','Cover'],prog);
     for(const r of rows){const id='n_'+nid(r.url);const files=(()=>{try{return JSON.parse(r.Upload||'[]').length+JSON.parse(r.Cover||'[]').length}catch(_){return 0}})();res.feed[2]+=files;
-      const pg=String(r['Canva Page']||'');const it={id,notion:r.url,kind:undefined,name:r['Content Title']||'',date:String(r['date:Date:start']||'').slice(0,10),pillar:r.Pillar||'',source:r.Source==='Canva'?'canva':r.Source==='File'?'upload':'',canva:r['Canva Link']||'',page:pg,brief:r.Brief||'',caption:r.Caption||'',status:r.Status||'Review',type:/\d\s*-\s*\d|,/.test(pg)?'Carousel':'Post'};delete it.kind;
+      const pg=String(r['Canva Page']||'');const it={id,notion:r.url,kind:undefined,name:r['Content Title']||'',date:String(r['date:Date:start']||'').slice(0,10),pillar:r.Pillar||'',source:r.Source==='Canva'?'canva':r.Source==='File'?'upload':'',canva:r['Canva Link']||'',page:pg,brief:r.Brief||'',caption:r.Caption||'',status:r.Status||'Review',type:''};delete it.kind;
       if(opt.body){prog(`Membaca isi halaman: ${it.name||'…'}`);try{const bl=await nBody(m,r.url);if(bl.length){it.body=bl;it.tplDone=true}}catch(_){}}
       const k=upsert(S.items,it,['type','imgs','comments','body','rem','remT','cover','tplDone','cp']);if(k==='new'){it.imgs=it.imgs||[];it.comments=[];res.feed[0]++}else res.feed[1]++}}
   if(opt.story){prog('Membaca struktur Story…');const sc=await nSchema(m,S.notionSrc.story);if(sc){(sc['Content Pillar']&&sc['Content Pillar'].options||[]).forEach(o=>{if(!S.spillars.includes(o.name))S.spillars.push(o.name);(S.spillarColor=S.spillarColor||{})[o.name]=NCOL[o.color]||'gray'});const g=sc.Status&&sc.Status.groups;if(g)Object.entries(g).forEach(([k,a])=>a.forEach(o=>addStatus(o.name,o.color,k==='complete')))}
@@ -1874,7 +1874,7 @@ const COLF={
  page:{l:'Canva Page',ic:'page',w:96,c:it=>canva(it.canva)?`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`:'<td class="cna"></td>'},
  upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td>`}},
  cover:{l:'Cover',ic:'file',w:90,c:it=>it.type==='Reels'?`<td><button class="thc" data-open="${it.id}">${it.cover?`<img src="${esc(it.cover)}" alt="">`:'<span class="thadd">＋</span>'}</button></td>`:'<td></td>'},
- type:{l:'Type',ic:'type',w:100,c:it=>`<td>${cellSel('type',it.type)}</td>`},
+ type:{l:'Type',ic:'type',w:100,c:it=>`<td>${cellSel('type',it.type,1)}</td>`},
  status:{l:'Status',ic:'status',w:110,c:it=>`<td>${statusPill(it.status,'data-f="status"')}</td>`},
  caption:{l:'Caption',ic:'text',w:220,c:it=>`<td><textarea class="auto" rows="1" data-f="caption" aria-label="Caption">${esc(it.caption)}</textarea></td>`},
  rel:{l:'Related stories',ic:'source',w:170,hide:1,c:it=>`<td><div class="relc">${relStories(it.id).map(s=>`<button class="relchip" data-relopen="${s.id}">${esc(textOf(s.name)||'Story')}</button>`).join('')}</div></td>`}};
@@ -2439,7 +2439,7 @@ const RI={inspo:'<svg viewBox="0 0 20 20"><path d="M10 2.8l1.9 4.3 4.6.4-3.5 3 1
 const RAIL=()=>[['home','Home',RI.home],['feed','Feed Planner',FDI],['story','Story Planner',STI],['tiktok','TikTok Planner',TTI],['drive','Assets',DRI],['inspo','Inspo',RI.inspo],['@pages','Halaman',RI.pages]];
 function buildRail(){const old=$('rail');if(old&&old.dataset.me===String(!!CL.me))return;if(old){old.remove();$('sub')&&$('sub').remove()}const app=$('app');
   const r=document.createElement('nav');r.id='rail';r.setAttribute('aria-label','Menu utama');r.dataset.me=String(!!CL.me);
-  r.innerHTML=`<div class="rlogo" data-rgo="home">wear my kind<i>.</i></div><div class="rgrp">${RAIL().map(([id,l,ic])=>`<button class="ri" data-rgo="${id}">${ic}<span>${l}</span>${id==='@pages'?'<i class="rchev">›</i>':''}</button>${id==='@pages'?'<div id="rpages"></div>':''}`).join('')}</div>
+  r.innerHTML=`<div class="rlogo" data-rgo="home">wear my kind</div><div class="rgrp">${RAIL().map(([id,l,ic])=>`<button class="ri" data-rgo="${id}">${ic}<span>${l}</span>${id==='@pages'?'<i class="rchev">›</i>':''}</button>${id==='@pages'?'<div id="rpages"></div>':''}`).join('')}</div>
   <div class="rsp"></div><div class="rgrp">
    <button class="ri" data-ract="search">${RI.search}<span>Search</span></button>
    <button class="ri" data-ract="bell">${RI.bell}<span>Notifikasi</span><b class="rbadge" id="rBadge" hidden></b></button>
@@ -2620,7 +2620,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 
 /* klik kolom mana pun di baris hari kosong: buat konten di tanggal itu lalu fokus ke kolom tsb */
 document.addEventListener('click',e=>{const td=e.target.closest('td.gcell');if(!td)return;const tr=td.closest('tr.ghost');if(!tr)return;const d=tr.dataset.gd,kind=tr.dataset.gk,k=td.dataset.gcol;let it;
-  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
+  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
   setTimeout(()=>{const row=document.querySelector(kind==='story'?`#sview tr[data-sid="${it.id}"]`:`#view tr[data-id="${it.id}"]`);if(!row)return;const i=colList(kind).indexOf(k);const cell=row.children[i+1];const f=cell&&cell.querySelector('textarea,input:not([type=checkbox]),select,button');if(f){f.focus();if(f.tagName==='BUTTON'||f.tagName==='SELECT')try{f.click();f.showPicker&&f.tagName==='SELECT'&&f.showPicker()}catch(_){}}},30)});
 
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('#pk .pd2');if(!i)return;const inp=i.querySelector('input[type=date]');if(inp&&e.target!==inp){try{inp.showPicker()}catch(_){inp.focus()}}else if(inp){try{inp.showPicker()}catch(_){}}});
@@ -2655,7 +2655,7 @@ function homeUpcoming(){const f=V.hf||'all';const days=Array.from({length:7},(_,
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#homePage [data-hf]');if(c){V.hf=c.dataset.hf;renderHome();return}const o=e.target.closest&&e.target.closest('#homePage [data-hopen]');if(o){e.stopPropagation();openPeek(o.dataset.hopen)}},true);
 
 /* tambah konten langsung dari Home ke platform tujuan */
-function homeAdd(d,k){let it;if(k==='story'){it=spNewAt(d);it.status='Draft'}else if(k==='tiktok'){it={id:uid(),kind:'tiktok',name:'',date:d,time:'',type:'Video',status:'Draft',pillar:'',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:'',sound:'',ttlink:'',views:'',comments:[],body:[],tplDone:true};S.tiktok.push(it)}else{it={id:uid(),name:'',date:d,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it)}
+function homeAdd(d,k){let it;if(k==='story'){it=spNewAt(d);it.status='Draft'}else if(k==='tiktok'){it={id:uid(),kind:'tiktok',name:'',date:d,time:'',type:'Video',status:'Draft',pillar:'',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:'',sound:'',ttlink:'',views:'',comments:[],body:[],tplDone:true};S.tiktok.push(it)}else{it={id:uid(),name:'',date:d,type:'',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it)}
   save();renderHome();openPeek(it.id,true)}
 function homeAddMenu(btn){document.querySelectorAll('.hamenu').forEach(m=>m.remove());const d=btn.dataset.hadd;if(V.hf&&V.hf!=='all'){homeAdd(d,V.hf);return}
   const m=document.createElement('div');m.className='hamenu';m.innerHTML=`<small>Tambah konten ke</small>${['feed','story','tiktok'].map(k=>`<button data-hak="${k}"><i style="background:${HPL[k].c}"></i>${HPL[k].l}</button>`).join('')}`;
