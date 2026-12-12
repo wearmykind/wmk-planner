@@ -779,7 +779,7 @@ function renderGrid(){
   $('hls').innerHTML=S.hl.map(h=>{const s=srcs(h)[0];return `<button class="hl" data-hl="${h.id}"><div class="ring">${s?`<img src="${esc(s.src)}" alt="" data-fb="" data-h="${hue(h.id)}">`:ph(h,'')}</div><span>${esc(h.name||'Highlight')}</span></button>`}).join('')+'<button class="hl" id="hlAdd"><div class="ring plus">+</div><span>New</span></button>';
   const g=$('grid');g.className='grid'+(V.ig==='reels'?' reels':'')+(V.plan?' planning':'');
   const RI='<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>';
-  g.innerHTML=it.length?it.map(x=>`<div class="tile" ${V.plan?'draggable="true"':''} data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.name||'New page')}">${tileMedia(x)}${x.type==='Reels'?`<span class="badge">${RI}</span>`:slides(x)>1?`<span class="badge">1/${slides(x)}</span>`:''}${S.gopt.dates?`<span class="dt">${fmt(x.date)}</span>`:''}</div>`).join(''):'<div class="empty">Tidak ada konten yang tampil.</div>';
+  g.innerHTML=it.length?it.map(x=>`<div class="tile" ${V.plan?'draggable="true"':''} data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.name||'New page')}">${tileMedia(x)}${x.date===TODAY?'<span class="ttoday">Today</span>':''}${x.type==='Reels'?`<span class="badge">${RI}</span>`:slides(x)>1?`<span class="badge">1/${slides(x)}</span>`:''}${S.gopt.dates?`<span class="dt">${fmt(x.date)}</span>`:''}</div>`).join(''):'<div class="empty">Tidak ada konten yang tampil.</div>';
   if(S.gopt.stats!==false)g.querySelectorAll('.tile').forEach(t=>{const x=get(t.dataset.id);if(x&&x.igStats)t.insertAdjacentHTML('beforeend',statBadge(x.igStats))});
   $('pbar').hidden=!V.plan;$('gSave').disabled=!V.planDirty;$('gPlan').classList.toggle('on',!!V.plan);
   $('ghint').textContent=V.plan?'Seret post untuk menukar posisi, lalu klik Save. Tanggal ikut menyesuaikan urutan baru.':'Seret foto dari komputer ke kotak grid untuk memasang foto. Klik Plan grid untuk mengatur ulang urutan.';
@@ -847,7 +847,7 @@ function twkRows(kind,rows){const html=r=>tRow(kind,r);if(!twkOn()||hasSort(kind
   rows.filter(x=>!days.includes(x.date)).forEach(x=>out.push(html(x)));return out.join('')}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-gnew]');if(!i||!i.value.trim())return;const name=i.value.trim(),date=i.dataset.gd;
   if(i.dataset.gnew==='story'){S.stories.push({id:uid(),kind:'story',date,pillars:[],name,brief:'',canva:'',page:'',imgs:[],status:'Draft',source:'upload',comments:[],body:[],tplDone:true});save();rerenderStory()}
-  else{S.items.push({id:uid(),name,date,type:'Carousel',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
+  else{S.items.push({id:uid(),name,date,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''});save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-gnew]')){e.preventDefault();e.target.blur()}});
 function twkKeys(tb,keys,g){if(!twkOn())return keys;const c=twkCur(tb);g[c]=(g[c]||[]).slice();if(g.none&&!hasSort(tb)){g[c].sort((a,b)=>(a.date||'').localeCompare(b.date||''));g[c]=g[c].concat(g.none)}else if(g.none)g[c]=g[c].concat(g.none);return [c]}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-twk],[data-twkall]');if(!a)return;const tb=a.dataset.twk||a.dataset.twkall;
@@ -936,7 +936,7 @@ function renderBrief(){const its=S.items.filter(x=>!x.date&&(!V.q||(x.name+' '+x
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];return `<div class="brc"><button class="brct" data-open="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'Untitled')}</b>${tx(it.brief)?`<small>${esc(tx(it.brief))}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-bdate="${it.id}" aria-label="Jadwalkan ${esc(it.name||'brief')}"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten baru.</div>'}</div></div>`}
 $('view').addEventListener('change',e=>{const i=e.target.closest('[data-bdate]');if(!i||!i.value)return;const it=get(i.dataset.bdate);if(!it)return;it.date=i.value;save();render();toast('Masuk ke kalender: '+fmt(i.value))});
 $('new').addEventListener('click',()=>addItem(''));
-function addItem(date){const it={id:uid(),name:'',date,type:'Carousel',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
+function addItem(date){const it={id:uid(),name:'',date,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render();openPeek(it.id,true)}
 
 const view=$('view');
 view.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){const d=+n.dataset.nav;if(d===0){V.y=now.getFullYear();V.m=now.getMonth()}else{const x=new Date(V.y,V.m+d,1);V.y=x.getFullYear();V.m=x.getMonth()}render();return}
@@ -962,7 +962,7 @@ const isDone=x=>(S.doneStatus||['Posted']).includes(x.status);
 const pc=(f,v)=>'c-'+(f==='pillar'?((S.pillarColor&&S.pillarColor[v])||(S.pillars.indexOf(v)<0?'gray':PCOL[S.pillars.indexOf(v)%8])):(f==='status'&&S.statusColor&&S.statusColor[v])?S.statusColor[v]:((COL[f]||{})[v]||'gray'));
 const IC={brief:'<path d="M3 6h7M3 10h5M3 14h4"/><path d="M11 15.5l.8-2.8 4.4-4.4 2 2-4.4 4.4z"/>',date:'<path d="M4 5h12v11H4zM4 8.5h12M7.5 3.5v3M12.5 3.5v3"/>',type:'<path d="M4 6h12M4 10h12M4 14h7"/>',pillar:'<path d="M3.5 10.5l6.8-6.8H16v5.7l-6.8 6.8z"/><circle cx="13" cy="7" r="1"/>',status:'<circle cx="10" cy="10" r="6"/><path d="M10 6.5V10l2.2 1.6"/>',source:'<path d="M8.5 11.5l3-3M7 9.5l-1.5 1.5a2.5 2.5 0 003.5 3.5l1.5-1.5M13 10.5l1.5-1.5a2.5 2.5 0 00-3.5-3.5L9.5 7"/>',page:'<path d="M6 3.5h5.5L15 7v9.5H6z"/><path d="M11.5 3.5V7H15"/>',text:'<path d="M4 5h12M4 9h12M4 13h8"/>',file:'<rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/><circle cx="8" cy="9" r="1.4"/><path d="M16.5 13l-4-3.5-6 6"/>'};
 const svg=k=>`<svg viewBox="0 0 20 20">${IC[k]}</svg>`;
-const OPT={type:['Carousel','Reels'],status:STATUS,get pillar(){return S.pillars}};
+const OPT={type:['Post','Reels'],status:STATUS,get pillar(){return S.pillars}};
 function pillSel(f,val,blank){const bad=val&&!OPT[f].includes(val);return `<select class="pill ${val&&!bad?pc(f,val):'c-none'}" data-p="${f}" aria-label="${f}">${bad?'<option value="" disabled hidden selected>Pilih</option>':''}${blank?`<option value="">Empty</option>`:''}${OPT[f].map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`}
 /* ================= BLOCK EDITOR v2 ================= */
 const BPH={p:"Ketik '/' untuk perintah, '@' untuk mention",h1:'Heading 1',h2:'Heading 2',h3:'Heading 3',ul:'List',ol:'List',todo:'To-do',quote:'Quote',callout:'Callout',toggle:'Toggle'};
@@ -1283,16 +1283,16 @@ function renderSB(){
   document.querySelectorAll('#sb [data-go="home"]').forEach(b=>b.classList.toggle('on',V.page==='home'));
 }
 function newPage(parent){const p={id:uid(),title:'',kind:'doc',parent:parent||null,open:true,fav:false,body:[]};S.pages.push(p);if(parent){const pp=getP(parent);if(pp)pp.open=true}save();go(p.id);setTimeout(()=>$('dTitle')?.focus(),50)}
-function go(id){if(V.sel&&V.sel.size)selClear();if(id!=='home'&&!getP(id))id='feed';if(CL.me&&id!=='home'&&!can(pageArea(getP(id)),'view')){toast('Kamu tidak punya akses ke halaman ini');id='home'}V.page=id;S.recent=[id].concat((S.recent||[]).filter(x=>x!==id)).slice(0,8);save();
+function go(id){if(V.sel&&V.sel.size)selClear();if(id!=='home'&&id!=='pages'&&!getP(id))id='feed';if(CL.me&&id!=='home'&&id!=='pages'&&!can(pageArea(getP(id)),'view')){toast('Kamu tidak punya akses ke halaman ini');id='home'}V.page=id;S.recent=[id].concat((S.recent||[]).filter(x=>x!==id)).slice(0,8);save();
   try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)}catch(e){}
   if(V.open)closePeek();renderPage();if(CL.me)presTrack();if(matchMedia('(max-width:1024px)').matches)$('app').classList.add('nosb');scrollTo(0,0)}
 function crumbs(p){const c=[];let x=p;while(x){c.unshift(x);x=x.parent?getP(x.parent):null}return c}
-function renderPage(){const id=V.page;const p=getP(id);const k=id==='home'?'home':p?p.kind:'doc';$('homePage').hidden=k!=='home';$('feedPage').hidden=k!=='feed';$('docPage').hidden=k!=='doc';$('storyPage').hidden=k!=='story';$('drivePage').hidden=k!=='drive';$('ttPage').hidden=k!=='tiktok';$('inspoPage').hidden=k!=='inspo';
-  $('crumb').innerHTML=id==='home'?'<b style="padding:0 6px">Home</b>':crumbs(p).map(x=>`<button data-go="${x.id}">${x.icon?iconHTML(x.icon)+' ':''}${esc(pgTitle(x))}</button>`).join('<i>/</i>');
+function renderPage(){const id=V.page;const p=getP(id);const k=(id==='home'||id==='pages')?'home':p?p.kind:'doc';$('homePage').hidden=k!=='home';$('feedPage').hidden=k!=='feed';$('docPage').hidden=k!=='doc';$('storyPage').hidden=k!=='story';$('drivePage').hidden=k!=='drive';$('ttPage').hidden=k!=='tiktok';$('inspoPage').hidden=k!=='inspo';
+  $('crumb').innerHTML=id==='home'?'<b style="padding:0 6px">Home</b>':id==='pages'?'<b style="padding:0 6px">Halaman</b>':crumbs(p).map(x=>`<button data-go="${x.id}">${x.icon?iconHTML(x.icon)+' ':''}${esc(pgTitle(x))}</button>`).join('<i>/</i>');
   $('tFav').hidden=!p;$('tMore').hidden=!p;if(p){$('tFav').classList.toggle('on',!!p.fav);$('tFav').innerHTML=`<svg viewBox="0 0 20 20"><path d="M10 3l2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.8 5.7 16l.9-4.7L3.1 8l4.8-.6z" ${p.fav?'fill="currentColor"':''}/></svg>`}
-  document.title=id==='home'?'Home':pgTitle(p);
+  document.title=id==='home'?'Home':id==='pages'?'Halaman':pgTitle(p);
   if(k==='feed'){$('feedHead').innerHTML=headHTML(p);$('feedCtl').innerHTML=ctlHTML(p)}
-  if(id==='home')renderHome();else if(p&&p.kind==='doc')renderDoc(p);else if(k==='story')renderStory();else if(k==='drive')renderDrive();else if(k==='tiktok')renderTT();else if(k==='inspo')renderInspo();try{buildRail();renderSub();layoutButtons();splitInit()}catch(_){}
+  if(id==='pages')renderPagesIdx();else if(id==='home')renderHome();else if(p&&p.kind==='doc')renderDoc(p);else if(k==='story')renderStory();else if(k==='drive')renderDrive();else if(k==='tiktok')renderTT();else if(k==='inspo')renderInspo();try{buildRail();renderSub();layoutButtons();splitInit()}catch(_){}
   renderSB()}
 function renderDoc(p){const k=kids(p.id);
   $('docPage').innerHTML=`${headHTML(p)}<div class="doc${p.cover?' hasc':''}">${ctlHTML(p)}<h1 id="dTitle" contenteditable="true" spellcheck="false">${esc(p.title)}</h1>${k.length?`<div class="subp">${k.map(c=>`<button data-go="${c.id}">${PGI}${esc(pgTitle(c))}</button>`).join('')}</div>`:''}${dTabs(p)}<div id="dLay">${dLayHTML(p)}</div></div>`;$('docPage').querySelectorAll('#dLay textarea.auto').forEach(fit)}
@@ -1301,8 +1301,7 @@ function renderHome(){const h=new Date().getHours();const g=h<12?'Good morning':
   const up=S.items.filter(x=>x.date&&x.date>=t&&x.date<=end).sort((a,b)=>a.date.localeCompare(b.date));
   $('homePage').innerHTML=`<div class="hp"><h1>${g}, Kim</h1>
   <h4><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Recently visited</h4><div class="rv">${(rec.length?rec.map(getP):S.pages.slice(0,4)).map(p=>`<button data-go="${p.id}"><div class="cv"></div><b>${esc(pgTitle(p))}</b><small>${{feed:'Feed planner',story:'Story planner',tiktok:'TikTok planner',drive:'Assets',inspo:'Inspo'}[p.kind]||'Page'}</small></button>`).join('')}</div>
-  <h4><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>Upcoming content · 7 hari ke depan</h4>
-  <div class="up">${up.length?up.map(x=>`<button data-goi="${x.id}"><time>${fmt(x.date)}</time><span style="flex:1">${esc(x.name||'New page')}</span>${OPT.type.includes(x.type)?`<span class="pill ${pc('type',x.type)}">${x.type}</span>`:''}<span class="pill ${pc('status',x.status)}">${x.status}</span></button>`).join(''):'<div class="empty">Tidak ada konten terjadwal 7 hari ke depan.</div>'}</div></div>`}
+  ${homeUpcoming()}</div>`}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!e.target.closest('.pop')){go(g.dataset.go);return}
   const gi=e.target.closest('[data-goi]');if(gi){const id=gi.dataset.goi;go('feed');openPeek(id);return}});
 $('sb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1340,7 +1339,7 @@ $('sq').addEventListener('input',()=>{sSel=0;renderSearch()});
 $('sq').addEventListener('keydown',e=>{const bs=[...$('sres').querySelectorAll('[data-sr]')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sSel=(sSel+(e.key==='ArrowDown'?1:-1)+bs.length)%Math.max(bs.length,1);renderSearch()}if(e.key==='Enter'){e.preventDefault();if(bs[sSel])pickSearch(bs[sSel].dataset.sr)}});
 $('sres').addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(b)pickSearch(b.dataset.sr)});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==V.page&&(h==='home'||getP(h)))go(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==V.page&&(h==='home'||h==='pages'||getP(h)))go(h)});
 if(S.sbHidden||matchMedia('(max-width:1024px)').matches)$('app').classList.add('nosb');
 $('title').addEventListener('input',()=>renderSB());
 
@@ -1843,7 +1842,7 @@ $('ndlg').addEventListener('click',async e=>{const b=e.target.closest('button');
     catch(err){msg(nErr(err))}finally{b.disabled=false}}});
 
 DP.addEventListener('keydown',bkKey);DP.addEventListener('input',bkIn);DP.addEventListener('mousedown',bkMd);DP.addEventListener('focusout',bkFo);DP.addEventListener('click',bkClick);
-V.page=(location.hash.slice(1)&&(location.hash.slice(1)==='home'||getP(location.hash.slice(1))))?location.hash.slice(1):(S.lastPage||'feed');
+V.page=(location.hash.slice(1)&&(location.hash.slice(1)==='home'||location.hash.slice(1)==='pages'||getP(location.hash.slice(1))))?location.hash.slice(1):(S.lastPage||'feed');
 const NOTION_SEED=undefined;/* data konten ada di Supabase, tidak ditaruh di file publik */
 /* data awal dari Notion (WMK Feed Planner + WMK Story Planner), ditanam saat build */
 function applySeed(){if(typeof NOTION_SEED==='undefined'||!NOTION_SEED)return;const N=NOTION_SEED;if(S.seedV===N.v)return;const m=N.meta;
@@ -2451,7 +2450,7 @@ function buildRail(){const old=$('rail');if(old&&old.dataset.me===String(!!CL.me
    <button class="ri" data-ract="set">${CL.me?`<span class="rav">${esc((String(CL.me.name||'?').trim()[0]||'?').toUpperCase())}</span>`:RI.set}<span>${CL.me?'Pengaturan & tim':'Pengaturan'}</span></button></div>`;
   const s=document.createElement('aside');s.id='sub';s.setAttribute('aria-label','Sub menu');
   app.prepend(s);app.prepend(r);document.body.classList.add('playout');
-  r.addEventListener('click',e=>{const g=e.target.closest('[data-rgo]');if(g){const id=g.dataset.rgo;if(id==='@pages'){V.railPages=!V.railPages;renderRailPages();return}V.subPages=0;go(id);return}
+  r.addEventListener('click',e=>{const g=e.target.closest('[data-rgo]');if(g){const id=g.dataset.rgo;if(id==='@pages'){V.railPages=true;V.subPages=0;go('pages');return}V.subPages=0;go(id);return}
     const a=e.target.closest('[data-ract]');if(!a)return;const k=a.dataset.ract;
     if(k==='search')openSearch();else if(k==='bell'){e.stopPropagation();setTimeout(()=>$('tBell').click(),0)}else if(k==='bank')openBank(null);else if(k==='act')openHist(null,null);else if(k==='trash')$('sbTrash').click();else if(k==='nav'){LS.set('wmk-nav',document.body.classList.contains('topnav')?'left':'top');navPref();V.railPages=false;renderRailPages();toast(document.body.classList.contains('topnav')?'Menu dipindah ke atas':'Menu dipindah ke kiri')}else if(k==='set'){if(CL.me)openAcct();else $('sbTrash').click()}});
   s.addEventListener('click',subClick);
@@ -2482,7 +2481,7 @@ function railIsMini(){if(document.body.classList.contains('topnav'))return true;
 function renderRailPages(){const el=$('rpages');if(!el)return;const mini=railIsMini();const open=mini?!!V.railPages:(V.railPages||pkOf(V.page)==='doc');V.railPages=open;el.classList.toggle('fly',mini);if(mini&&open){const b=document.querySelector('#rail [data-rgo="@pages"]');if(b){const r=b.getBoundingClientRect();if(document.body.classList.contains('topnav')){el.style.top=(r.bottom+6)+'px';el.style.left=r.left+'px'}else{el.style.top=Math.min(r.top,innerHeight-320)+'px';el.style.left=(r.right+8)+'px'}}}else{el.style.top='';el.style.left=''}
   const b=document.querySelector('#rail [data-rgo="@pages"]');if(b)b.classList.toggle('open',open);
   el.hidden=!open;el.innerHTML=open?(rpTree(null,0)||'')+`<button class="ri rpg" data-rnew="1" style="padding-left:30px">${RI.plus}<span>Halaman baru</span></button>`:''}
-function subSync(){try{splitInit();wzWatch()}catch(_){}const k=pkOf(V.page);document.querySelectorAll('#rail [data-rgo]').forEach(b=>{const id=b.dataset.rgo;b.classList.toggle('on',id===V.page)});document.querySelectorAll('#rail [data-rpg]').forEach(b=>b.classList.toggle('on',b.dataset.rpg===V.page));
+function subSync(){try{splitInit();wzWatch()}catch(_){}const k=pkOf(V.page);document.querySelectorAll('#rail [data-rgo]').forEach(b=>{const id=b.dataset.rgo;b.classList.toggle('on',id===V.page||(id==='@pages'&&V.page==='pages'))});document.querySelectorAll('#rail [data-rpg]').forEach(b=>b.classList.toggle('on',b.dataset.rpg===V.page));
   const s=$('sub');if(!s)return;
   s.querySelectorAll('[data-sview]').forEach(b=>b.classList.toggle('on',b.dataset.sview===V.view));
   s.querySelectorAll('[data-ssv]').forEach(b=>b.classList.toggle('on',b.dataset.ssv===(V.sv||'table')));
@@ -2621,7 +2620,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 
 /* klik kolom mana pun di baris hari kosong: buat konten di tanggal itu lalu fokus ke kolom tsb */
 document.addEventListener('click',e=>{const td=e.target.closest('td.gcell');if(!td)return;const tr=td.closest('tr.ghost');if(!tr)return;const d=tr.dataset.gd,kind=tr.dataset.gk,k=td.dataset.gcol;let it;
-  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Carousel',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
+  if(kind==='story'){it=spNewAt(d);save();rerenderStory()}else{it={id:uid(),name:'',date:d,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it);save();render()}
   setTimeout(()=>{const row=document.querySelector(kind==='story'?`#sview tr[data-sid="${it.id}"]`:`#view tr[data-id="${it.id}"]`);if(!row)return;const i=colList(kind).indexOf(k);const cell=row.children[i+1];const f=cell&&cell.querySelector('textarea,input:not([type=checkbox]),select,button');if(f){f.focus();if(f.tagName==='BUTTON'||f.tagName==='SELECT')try{f.click();f.showPicker&&f.tagName==='SELECT'&&f.showPicker()}catch(_){}}},30)});
 
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('#pk .pd2');if(!i)return;const inp=i.querySelector('input[type=date]');if(inp&&e.target!==inp){try{inp.showPicker()}catch(_){inp.focus()}}else if(inp){try{inp.showPicker()}catch(_){}}});
@@ -2639,6 +2638,38 @@ if(navigator.maxTouchPoints>1||matchMedia('(pointer:coarse)').matches)document.b
 /* simpan posisi geser horizontal tabel saat tampilan dirender ulang */
 (function(){const keep=root=>{if(!root)return null;return [...root.querySelectorAll('.tbl,.tw')].map(t=>t.scrollLeft)};const back=(root,arr)=>{if(!root||!arr)return;root.querySelectorAll('.tbl,.tw').forEach((t,i)=>{if(arr[i])t.scrollLeft=arr[i]})};
   ['view','sview','ttPage'].forEach(id=>{const el=$(id);if(!el)return;let last=null;el.addEventListener('scroll',()=>{last=keep(el)},true);new MutationObserver(()=>{if(last)back(el,last)}).observe(el,{childList:true,subtree:true})})})();
+
+/* ---------- Home: upcoming content IG Feed, IG Story, TikTok ---------- */
+const HPL={feed:{l:'IG Feed',c:'#2f80ed'},story:{l:'IG Story',c:'#d44c8a'},tiktok:{l:'TikTok',c:'#111'}};
+function hThumb(x,k){try{const s=k==='story'?sSrcs(x)[0]:k==='tiktok'?(x.cover?{src:x.cover}:srcs(x)[0]):(x.type==='Reels'&&x.cover?{src:x.cover}:srcs(x)[0]);return s&&s.src?s.src:''}catch(_){return ''}}
+function homeUpcoming(){const f=V.hf||'all';const days=Array.from({length:7},(_,i)=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i)));const end=days[6];
+  const pick=(arr,k)=>(arr||[]).filter(x=>x&&x.date&&x.date>=TODAY&&x.date<=end&&!String(x.id).startsWith('__')).map(x=>({x,k}));
+  const all=[...pick(S.items,'feed'),...pick(S.stories,'story'),...pick(S.tiktok,'tiktok')];const cnt=k=>all.filter(a=>a.k===k).length;
+  const list=f==='all'?all:all.filter(a=>a.k===f);
+  const chip=(k,l,n)=>`<button class="hfc${f===k?' on':''}" data-hf="${k}">${k!=='all'?`<i style="background:${HPL[k].c}"></i>`:''}${l}<span>${n}</span></button>`;
+  const card=({x,k})=>{const t=hThumb(x,k);const nm=textOf(x.name)||'Untitled';return `<button class="huc" data-hopen="${x.id}" style="--pc:${HPL[k].c}">${t?`<img src="${esc(t)}" alt="" loading="lazy">`:'<span class="hun"></span>'}<span class="hub"><small><i></i>${HPL[k].l}${k==='feed'&&x.type?` · ${esc(x.type)}`:''}</small><b>${esc(nm)}</b>${x.status?`<span class="pill ${pc('status',x.status)}">${esc(x.status)}</span>`:''}</span></button>`};
+  return `<div class="huh"><h4><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>Upcoming content · 7 hari ke depan</h4>
+  <div class="hfs">${chip('all','Semua',all.length)}${chip('feed','IG Feed',cnt('feed'))}${chip('story','IG Story',cnt('story'))}${chip('tiktok','TikTok',cnt('tiktok'))}</div></div>
+  <div class="hwk">${days.map(d=>{const its=list.filter(a=>a.x.date===d).sort((a,b)=>['feed','story','tiktok'].indexOf(a.k)-['feed','story','tiktok'].indexOf(b.k));const dt=pd(d);
+    return `<div class="hday${d===TODAY?' today':''}"><div class="hdh"><b>${d===TODAY?'Today':dt.toLocaleDateString('en-US',{weekday:'short'})}</b><span>${dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><button class="hadd" data-hadd="${d}" aria-label="Tambah konten ${dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})}" title="Tambah konten">+</button></div>${its.map(card).join('')||'<div class="hde">Kosong</div>'}</div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#homePage [data-hf]');if(c){V.hf=c.dataset.hf;renderHome();return}const o=e.target.closest&&e.target.closest('#homePage [data-hopen]');if(o){e.stopPropagation();openPeek(o.dataset.hopen)}},true);
+
+/* tambah konten langsung dari Home ke platform tujuan */
+function homeAdd(d,k){let it;if(k==='story'){it=spNewAt(d);it.status='Draft'}else if(k==='tiktok'){it={id:uid(),kind:'tiktok',name:'',date:d,time:'',type:'Video',status:'Draft',pillar:'',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:'',sound:'',ttlink:'',views:'',comments:[],body:[],tplDone:true};S.tiktok.push(it)}else{it={id:uid(),name:'',date:d,type:'Post',status:'Draft',pillar:'',source:'canva',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''};S.items.push(it)}
+  save();renderHome();openPeek(it.id,true)}
+function homeAddMenu(btn){document.querySelectorAll('.hamenu').forEach(m=>m.remove());const d=btn.dataset.hadd;if(V.hf&&V.hf!=='all'){homeAdd(d,V.hf);return}
+  const m=document.createElement('div');m.className='hamenu';m.innerHTML=`<small>Tambah konten ke</small>${['feed','story','tiktok'].map(k=>`<button data-hak="${k}"><i style="background:${HPL[k].c}"></i>${HPL[k].l}</button>`).join('')}`;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6+scrollY)+'px';m.style.left=Math.min(r.right-170,innerWidth-190)+scrollX+'px';
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-hak]');if(b){m.remove();homeAdd(d,b.dataset.hak)}})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#homePage [data-hadd]');if(b){e.stopPropagation();homeAddMenu(b);return}if(!e.target.closest||!e.target.closest('.hamenu'))document.querySelectorAll('.hamenu').forEach(m=>m.remove())},true);
+
+/* ---------- Halaman: daftar semua halaman (seperti Home) ---------- */
+function renderPagesIdx(){const docs=S.pages.filter(p=>p.kind==='doc');
+  const card=p=>{const par=p.parent?getP(p.parent):null;const n=docs.filter(c=>c.parent===p.id).length;
+    return `<button data-go="${p.id}"><div class="cv">${p.icon?`<span class="pic">${iconHTML(p.icon)}</span>`:''}</div><b>${esc(pgTitle(p))}</b><small>${par?'di '+esc(pgTitle(par)):'Page'}${n?` · ${n} sub-halaman`:''}</small></button>`};
+  $('homePage').innerHTML=`<div class="hp pidx"><h4><svg viewBox="0 0 20 20"><path d="M5.5 3.5h6l3 3v10h-9z"/><path d="M11.5 3.5v3h3"/></svg>Semua halaman <span class="pn">${docs.length}</span></h4>
+  <div class="rv">${docs.map(card).join('')}<button class="pnew" data-pnew="1"><div class="cv"><span class="pic">＋</span></div><b>Halaman baru</b><small>Buat halaman kosong</small></button></div></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pnew]'))newPage(null)});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3061,6 +3092,73 @@ body.touchdev .ig .tile .dt{opacity:1!important}
   #feedPage .ig{position:sticky!important;top:60px!important;max-height:calc(100vh - 76px);overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
   #feedPage .ig::-webkit-scrollbar{width:6px}#feedPage .ig::-webkit-scrollbar-thumb{background:light-dark(#d4d4d4,#444);border-radius:3px}
   body.playout.topnav #feedPage .ig{top:108px!important;max-height:calc(100vh - 124px)}
+}
+</style>
+<style>
+/* penanda hari ini: label "Today" + tanggal, ukuran sama dengan tanggal lain */
+.cal .dn.today{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.cal .dn.today::before{content:'Today';color:var(--red);font-weight:600;font-size:inherit;line-height:inherit}
+.cal .dn.today span{width:auto!important;height:auto!important;border-radius:999px!important;padding:0 6px;line-height:1.45;font-size:inherit;font-weight:600}
+</style>
+<style>
+.tile .ttoday{position:absolute;right:6px;bottom:6px;z-index:3;background:var(--red);color:#fff;font-size:10.5px;font-weight:600;line-height:16px;padding:0 7px;border-radius:999px;pointer-events:none;zoom:var(--wz,1)}
+.tile:has(.ttoday){box-shadow:inset 0 0 0 2px var(--red)}
+</style>
+<style>
+.tile .ttoday{left:50%!important;right:auto!important;transform:translateX(-50%)}
+.tile:has(.tdots) .ttoday{bottom:18px}
+</style>
+<style>
+/* Home upcoming */
+#homePage .hp{max-width:1180px}
+.huh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:34px}
+.huh h4{margin:0!important}
+.hfs{display:flex;gap:6px;flex-wrap:wrap}
+.hfc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--pane);color:var(--ink)}
+.hfc i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.hfc span{color:var(--mut);font-size:11.5px}
+.hfc.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hfc.on span{color:inherit;opacity:.7}
+.hwk{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:8px;margin-top:14px;overflow-x:auto;padding-bottom:6px}
+.hday{background:light-dark(#f7f7f5,#1c1c1c);border-radius:12px;padding:10px 8px;min-height:170px;display:flex;flex-direction:column;gap:6px}
+.hday.today{background:light-dark(#fff5f4,#2a1d1c);box-shadow:inset 0 0 0 1px light-dark(#f3c9c4,#5a2f2b)}
+.hdh{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 4px}
+.hdh b{font-size:12.5px}.hdh span{font-size:11.5px;color:var(--mut)}
+.hday.today .hdh b{color:var(--red)}
+.hde{font-size:11.5px;color:light-dark(#bdbdbd,#555);text-align:center;margin-top:20px}
+.huc{display:flex;gap:8px;align-items:flex-start;text-align:left;background:var(--pane);border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:8px;padding:7px;width:100%;transition:box-shadow .15s}
+.huc:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.huc img,.huc .hun{width:34px;height:42px;border-radius:5px;object-fit:cover;flex:none;background:var(--hov)}
+.hub{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.hub small{font-size:10.5px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.hub small i{width:6px;height:6px;border-radius:50%;background:var(--pc);display:inline-block}
+.hub b{font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hub .pill{align-self:flex-start;font-size:10.5px;padding:0 6px;line-height:16px}
+@media(max-width:700px){.hwk{grid-template-columns:repeat(7,minmax(160px,1fr))}}
+</style>
+<style>
+.hdh{gap:6px}.hdh span{margin-left:auto}
+.hadd{width:22px;min-height:22px;padding:0;border-radius:6px;color:var(--mut);font-size:16px;line-height:1;opacity:.55}
+.hday:hover .hadd,.hadd:focus-visible{opacity:1}.hadd:hover{background:var(--hov);color:var(--ink)}
+@media(hover:none){.hadd{opacity:1}}
+.hamenu{position:absolute;z-index:80;width:170px;background:var(--pane);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column}
+.hamenu small{font-size:11px;color:var(--mut);padding:4px 8px}
+.hamenu button{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:13px;text-align:left;width:100%}
+.hamenu button:hover{background:var(--hov)}.hamenu i{width:8px;height:8px;border-radius:50%;display:inline-block}
+</style>
+<style>
+.doc{max-width:1180px!important}@media(min-width:601px){.doc{padding-left:max(3vw,28px)!important;padding-right:max(3vw,28px)!important}}
+.pidx h4 .pn{color:var(--mut);font-weight:400;margin-left:4px}
+.pidx .rv .cv{display:flex;align-items:center;justify-content:center}
+.pidx .pic{font-size:20px;line-height:1;color:var(--mut)}
+.pidx .pnew{border-style:dashed!important;background:transparent!important}
+.pidx .pnew .cv{background:transparent!important}
+</style>
+<style>
+/* semua halaman lebih lebar, putih kiri-kanan lebih tipis */
+@media(min-width:601px){
+#main .page,#main .spg,#main .hp,#homePage .hp,#main .drv,#main .insp,#main .doc{max-width:1640px!important;padding-left:32px!important;padding-right:32px!important}
+#main .page,#main .spg,#main .hp,#main .drv,#main .insp{padding-top:24px!important}
+#main .doc{padding-top:36px!important}
 }
 </style>
 </body>
