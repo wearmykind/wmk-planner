@@ -48,6 +48,16 @@ export default async function handler(req, res) {
   if (!/^https?:\/\//i.test(url) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return res.status(400).json({ error: 'Link tidak valid' });
   res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600');
 
+  // 0) Mode resolve: ikuti redirect link pendek (mis. canva.link) dan kembalikan alamat akhirnya
+  if (req.query.resolve) {
+    try {
+      const r = await get(url, UAS[2]);
+      let final = r.url || '';
+      if (!/canva\.com\/design\//.test(final)) { const html = await readHead(r); const m = html.match(/https?:\/\/www\.canva\.com\/design\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+[^"'\s<]*/); if (m) final = m[0]; }
+      return res.status(200).json({ final });
+    } catch (_) { return res.status(200).json({ final: '' }); }
+  }
+
   // 1) oEmbed resmi
   for (const [re, mk] of OEMBED) {
     if (re.test(host)) { const o = await oembed(mk(url)); if (o) return res.status(200).json(o); }
