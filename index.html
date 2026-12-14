@@ -187,8 +187,15 @@ table th,.dlh{font-size:12px;font-weight:500;letter-spacing:.01em}
 .dempty .deu:hover{opacity:.88}
 .dfoot{display:flex;align-items:center;gap:6px}.gb,.vt,.fchip,.new{white-space:nowrap}.dfoot .dot{width:7px;height:7px;border-radius:50%;background:#4a9b6f;display:inline-block}
 </style>
+<style>
+.rlogo img{display:block;pointer-events:none}.rlogo .lgf{height:22px;width:auto}.rlogo .lgm{display:none;height:20px;width:auto;margin:0 auto}
+body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}.authlg img{height:34px;width:auto;display:block}
+#bootld{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;font:15px -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#8a8884;transition:opacity .2s}
+@media(prefers-color-scheme:dark){#bootld{background:#191919}}
+#bootld.out{opacity:0;pointer-events:none}
+</style>
 </head>
-<body>
+<body><div id="bootld">Memuat…</div>
 <style>
 .page{max-width:1440px;margin:0 auto;padding:40px max(4vw,16px) 80px}
 .icon{width:124px;height:124px;border-radius:6px;background:var(--cream);color:#2b2a27;display:grid;place-items:center;font:500 14.5px/1 var(--ff-ui);letter-spacing:-.3px;outline:none;text-align:center;padding:6px}
@@ -884,7 +891,7 @@ function renderBoard(items){const g=curView().group||'pillar';const keys=(OPT[g]
 function render(){
   const items=list();
   $('view').innerHTML=V.nodate?renderBrief():{cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](items);
-  $('nodate').textContent=`Brief (${S.items.filter(x=>!x.date).length})`;$('nodate').classList.toggle('on',V.nodate);
+  $('nodate').textContent=`Content Brief (${S.items.filter(x=>!x.date).length})`;$('nodate').classList.toggle('on',V.nodate);
   renderTabs();renderGrid();if(V.open)fillPeek();rerenderStory();rerenderTT();
 }
 const vtype=()=>(S.views.find(v=>v.id===V.view)||S.views[0]).type;
@@ -932,7 +939,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected)return;if(!e.targ
 $('q').addEventListener('input',e=>{V.q=e.target.value;render()});
 $('nodate').addEventListener('click',()=>{V.nodate=!V.nodate;render()});
 function renderBrief(){const its=S.items.filter(x=>!x.date&&(!V.q||(x.name+' '+x.brief+' '+x.caption).toLowerCase().includes(V.q.toLowerCase())));const tx=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent};
-  return `<div class="brf"><div class="brfh"><div><b>Brief</b><small>Ide konten yang belum punya tanggal. Isi tanggal kalau sudah oke, nanti otomatis masuk ke Content Calendar &amp; Content Table.</small></div><button class="twkp brfadd" data-tadd="none" aria-label="Tambah brief" title="Tambah brief">+</button></div>
+  return `<div class="brf"><div class="brfh"><div><b>Content Brief</b><small>Ide konten yang belum punya tanggal. Isi tanggal kalau sudah oke, nanti otomatis masuk ke Content Calendar &amp; Content Table.</small></div><button class="twkp brfadd" data-tadd="none" aria-label="Tambah brief" title="Tambah brief">+</button></div>
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];return `<div class="brc"><button class="brct" data-open="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'')}</b>${tx(it.brief)?`<small>${esc(tx(it.brief))}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-bdate="${it.id}" aria-label="Jadwalkan ${esc(it.name||'brief')}"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten baru.</div>'}</div></div>`}
 $('view').addEventListener('change',e=>{const i=e.target.closest('[data-bdate]');if(!i||!i.value)return;const it=get(i.dataset.bdate);if(!it)return;it.date=i.value;save();render();toast('Masuk ke kalender: '+fmt(i.value))});
 $('new').addEventListener('click',()=>addItem(''));
@@ -1968,7 +1975,7 @@ async function teamApi(payload){const tok=(await CL.sb.auth.getSession()).data.s
 function authShow(html){let a=$('auth');if(!a){a=document.createElement('div');a.id='auth';document.body.appendChild(a)}a.hidden=false;a.innerHTML=`<div class="authc"><div class="authlg"><img src="${LOGO_W}" alt="wear my kind."></div>${html}</div>`}
 function authHide(){const a=$('auth');if(a)a.hidden=true}
 async function renderLogin(err,setup){
-  if(setup===undefined){authShow('');try{setup=!(await teamApi({action:'status'})).hasOwner}catch(_){setup=false}}
+  if(setup===undefined){authShow('<p class="authp">Memuat…</p>');try{setup=!(await teamApi({action:'status'})).hasOwner}catch(_){setup=false}}
   authShow(setup?`<h1>Buat akun Owner</h1><p class="authp">Belum ada akun. Akun pertama ini jadi Owner yang bisa menambah tim.</p>${err?`<div class="autherr">${esc(err)}</div>`:''}
    <form id="setupF"><label>Nama<input id="auName" autocomplete="name" required></label><label>Username atau email<input id="auId" autocomplete="username" required></label><label>Password<input id="auPw" type="password" autocomplete="new-password" minlength="6" required placeholder="min. 6 karakter"></label><button class="authb" type="submit">Buat akun</button></form>`
   :`<h1>WMK Content Planner</h1><p class="authp">Masuk pakai akun yang sudah didaftarkan.</p>${err?`<div class="autherr">${esc(err)}</div>`:''}
@@ -1981,7 +1988,7 @@ async function renderLogin(err,setup){
     catch(x){renderLogin(x.message,setup)}}}
 async function afterLogin(sess){const {data:prof}=await CL.sb.from('profiles').select('*').eq('id',sess.user.id).maybeSingle();
   if(!prof){await CL.sb.auth.signOut();return renderLogin('Akun ini belum terdaftar. Hubungi Kim.')}
-  CL.me={...prof,email:sess.user.email};if(!CL.fast)authShow('');
+  CL.me={...prof,email:sess.user.email};if(!CL.fast)authShow('<p class="authp">Memuat…</p>');
   try{await cloudLoad()}catch(e){return authShow(`<div class="autherr">Gagal memuat data: ${esc(e.message)}</div><button class="authb" onclick="location.reload()">Coba lagi</button>`)}
   applySeed();ensureSys();rehydrate();renderSB();histReset();authHide();acctBtn();cloudPush();cloudLive();canvaReturn();igReturn();setTimeout(migrateLocalFiles,3000)}
 /* ---------- Sinkron multi-user: hanya kolom yang berubah yang dikirim, digabung di server ---------- */
@@ -2257,7 +2264,7 @@ let PWA=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 async function installApp(){if(PWA){PWA.prompt();const r=await PWA.userChoice;PWA=null;if(r.outcome==='accepted')toast('WMK Planner dipasang');openAcct('tampilan');return}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?'Di Safari: tekan tombol Bagikan lalu pilih "Tambah ke Layar Utama"':'Di Chrome: buka menu ⋮ lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama"')}
-async function bootCloud(){if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});let hasSess=false;try{hasSess=!!localStorage.getItem(KEY)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(_){}CL.fast=hasSess;if(!hasSess)authShow('');
+async function bootCloud(){if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});let hasSess=false;try{hasSess=!!localStorage.getItem(KEY)&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(_){}CL.fast=hasSess;if(!hasSess)authShow('<p class="authp">Memuat…</p>');
   try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('Tidak bisa memuat Supabase'));document.head.appendChild(s)})}
   catch(e){return authShow(`<div class="autherr">${esc(e.message)}. Periksa koneksi lalu muat ulang.</div>`)}
   CL.sb=supabase.createClient(SB_URL,SB_KEY);const {data:{session}}=await CL.sb.auth.getSession();
@@ -2398,8 +2405,8 @@ function ttCal(items){const y=V.tty??now.getFullYear(),m=V.ttm??now.getMonth();c
   return h+'</div>'}
 function ttBoard(items){return `<div class="board" style="grid-template-columns:repeat(${STATUS.length},minmax(220px,240px))">${STATUS.map(s=>{const c=items.filter(i=>i.status===s);return `<div class="col k-${pc('status',s).slice(2)}" data-ttst="${esc(s)}"><div class="ch"><span class="pill ${pc('status',s)}">${esc(s)}</span><span class="n">${c.length}</span></div>${c.map(ttCard).join('')}<button class="addc" data-ttadd="" data-ttaddst="${esc(s)}">+ New</button></div>`}).join('')}</div>`}
 function renderTTDB(){const v=V.ttv||'table',items=ttList();
-  $('ttbar').innerHTML=`<div class="vtabs">${TTV.map(([k,l])=>`<button class="vt${k===v?' on':''}" data-ttv="${k}"><span class="vi">${VI[k==='board'?'board':k==='cal'?'cal':'table']||''}</span> ${l}</button>`).join('')}</div><span class="sp"></span><input id="ttQ" type="search" placeholder="Cari…" value="${esc(V.ttq||'')}" aria-label="Cari TikTok"><button class="new" id="ttNew">New</button>`;
-  $('ttview').innerHTML=v==='cal'?ttCal(items):v==='board'?ttBoard(items):ttTable(items)}
+  $('ttbar').innerHTML=`<div class="vtabs">${TTV.map(([k,l])=>`<button class="vt${k===v?' on':''}" data-ttv="${k}"><span class="vi">${VI[k==='board'?'board':k==='cal'?'cal':'table']||''}</span> ${l}</button>`).join('')}</div><button class="vt ttbrfb${V.ttbrief?' on':''}" data-ttbrief="1">Content Brief (${S.tiktok.filter(x=>!x.date).length})</button><span class="sp"></span><input id="ttQ" type="search" placeholder="Cari…" value="${esc(V.ttq||'')}" aria-label="Cari TikTok"><button class="new" id="ttNew">New</button>`;
+  $('ttview').innerHTML=V.ttbrief?ttBriefBoard():v==='cal'?ttCal(items):v==='board'?ttBoard(items):ttTable(items)}
 function renderTT(){const p=ttp();if(!p)return;$('ttPage').innerHTML=`${headHTML(p)}<div class="spg ttpg${p.cover?' hasc':''}">${ctlHTML(p)}<h1 class="sttl" id="ttTitle" contenteditable="true" spellcheck="false">${esc(p.title||'WMK TikTok Planner')}</h1>
   <p class="achint">Rencana konten TikTok. Posting otomatis ke TikTok baru bisa setelah aplikasi lolos audit TikTok, jadi untuk sekarang posting manual dari aplikasi TikTok lalu isi link-nya di konten.</p>
   <div class="ttwrap"><div class="ttphone" id="ttPrev">${renderTTPrev()}</div><div class="ttdb"><div class="dbbar" id="ttbar"></div><div id="ttview"></div></div></div></div>`;renderTTDB()}
@@ -2451,7 +2458,7 @@ function buildRail(){const old=$('rail');if(old&&old.dataset.me===String(!!CL.me
    <button class="ri" data-ract="search">${RI.search}<span>Search</span></button>
    <button class="ri" data-ract="bell">${RI.bell}<span>Notifikasi</span><b class="rbadge" id="rBadge" hidden></b></button>
    <button class="ri" data-ract="bank">${RI.bank}<span>Bank caption</span></button>
-   ${CL.me?`<button class="ri" data-ract="act">${RI.act}<span>Aktivitas tim</span></button>`:''}
+   
    <button class="ri" data-ract="trash">${RI.trash}<span>Trash</span></button>
    <button class="ri" data-ract="nav"><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="M3.5 8h13"/></svg><span>Ganti posisi menu</span></button>
    <button class="ri" data-ract="set">${CL.me?`<span class="rav">${esc((String(CL.me.name||'?').trim()[0]||'?').toUpperCase())}</span>`:RI.set}<span>${CL.me?'Pengaturan & tim':'Pengaturan'}</span></button></div>`;
@@ -2759,6 +2766,17 @@ document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('
 function ttBrief(it){const t=textOf(it.brief)||'';const urls=[...new Set((t.match(/https?:\/\/[^\s<>"']+/g)||[]))];
   const chip=u=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(_){}return `<a class="brl" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">↗ ${esc(h)}</a>`};
   return `<textarea class="auto" rows="1" data-tf="brief" placeholder="Include reference link" aria-label="Brief">${esc(t)}</textarea>${urls.length?`<div class="brls">${urls.map(chip).join('')}</div>`:''}`}
+(()=>{const hide=()=>{const b=document.getElementById('bootld');if(b&&!b.classList.contains('out')){b.classList.add('out');setTimeout(()=>b.remove(),250)}};const go=()=>setTimeout(()=>requestAnimationFrame(hide),150);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();setTimeout(hide,3000)})();
+
+/* TikTok: Content Brief (ide tanpa tanggal) */
+function ttBriefBoard(){const q=(V.ttq||'').toLowerCase();const its=S.tiktok.filter(x=>!x.date&&(!q||((x.name||'')+' '+textOf(x.brief||'')+' '+(x.caption||'')).toLowerCase().includes(q)));
+  return `<div class="brf"><div class="brfh"><div><b>Content Brief</b><small>Ide konten TikTok yang belum punya tanggal. Isi tanggal kalau sudah oke, nanti otomatis masuk ke Calendar &amp; Table.</small></div><button class="twkp brfadd" data-ttbnew="1" aria-label="Tambah brief" title="Tambah brief">+</button></div>
+  <div class="brfg">${its.map(it=>{const m=srcs(it)[0];const b=textOf(it.brief||'');return `<div class="brc"><button class="brct" data-ttopen="${it.id}">${m?`<img class="ccth" src="${esc(it.cover||m.src)}" alt="" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'')}</b>${b?`<small>${esc(b)}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-ttbdate="${it.id}" aria-label="Jadwalkan"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten TikTok baru.</div>'}</div></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#ttPage'))return;
+  if(t.closest('[data-ttbrief]')){V.ttbrief=!V.ttbrief;renderTTDB();return}
+  if(t.closest('[data-ttv]'))V.ttbrief=false;
+  if(t.closest('[data-ttbnew]')){newTT('');return}},true);
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ttbdate]');if(!i||!i.value)return;const it=get(i.dataset.ttbdate);if(!it)return;it.date=i.value;save();i.blur();renderTTDB();if($('ttPrev'))$('ttPrev').innerHTML=renderTTPrev();toast('Masuk ke kalender: '+fmt(i.value))});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3400,5 +3418,20 @@ body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}
 #ttview .brl:hover{text-decoration:underline}
 </style>
 <style>#ttview textarea[data-tf="brief"]:not(:focus)::placeholder{color:transparent}</style>
+<style>
+/* Content Brief: kartu lebih kecil, 4 kolom, tanggal di tengah */
+.brfg{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+@media(max-width:1100px){.brfg{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:800px){.brfg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.brc{padding:10px 10px 8px!important;gap:6px!important;min-height:112px;justify-content:space-between}
+.brct b{font-size:12.5px!important}
+.brcf{justify-content:center}
+.brcf .sp{flex-basis:100%;height:0}
+.brcd{flex-basis:100%;justify-content:center;padding-top:6px;border-top:1px solid var(--line)}
+.brcd input{max-width:none!important;text-align:center}
+#ttbar .ttbrfb.on,#ttbar .ttbrfb:hover{color:#2f80ed}
+</style>
+<style>#ttbar:has(.ttbrfb.on) .vt[data-ttv].on{background:none!important;font-weight:inherit;color:var(--mut)}#ttbar .ttbrfb.on{background:light-dark(#eef4fd,#16202c)!important}</style>
+<style>#sbAct{display:none!important}</style>
 </body>
 </html>
