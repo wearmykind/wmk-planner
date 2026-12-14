@@ -787,14 +787,14 @@ function renderGrid(){
   $('hls').innerHTML=S.hl.map(h=>{const s=srcs(h)[0];return `<button class="hl" data-hl="${h.id}"><div class="ring">${s?`<img src="${esc(s.src)}" alt="" data-fb="" data-h="${hue(h.id)}">`:ph(h,'')}</div><span>${esc(h.name||'Highlight')}</span></button>`}).join('')+'<button class="hl" id="hlAdd"><div class="ring plus">+</div><span>New</span></button>';
   const g=$('grid');g.className='grid'+(V.ig==='reels'?' reels':'')+(V.plan?' planning':'');
   const RI='<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>';
-  g.innerHTML=it.length?it.map(x=>`<div class="tile" ${V.plan?'draggable="true"':''} data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.name||'New page')}">${tileMedia(x)}${x.date===TODAY?'<span class="ttoday">Today</span>':''}${x.type==='Reels'?`<span class="badge">${RI}</span>`:slides(x)>1?`<span class="badge">1/${slides(x)}</span>`:''}${S.gopt.dates?`<span class="dt">${fmt(x.date)}</span>`:''}</div>`).join(''):'<div class="empty">Tidak ada konten yang tampil.</div>';
+  g.innerHTML=it.length?it.map(x=>`<div class="tile${V.plan?' planon'+(V.planOrig&&V.planOrig.indexOf(x.id)!==V.plan.indexOf(x.id)?' moved':''):''}" ${V.plan?'draggable="true"':''} data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.name||'New page')}">${tileMedia(x)}${x.date===TODAY?'<span class="ttoday">Today</span>':''}${x.type==='Reels'?`<span class="badge">${RI}</span>`:slides(x)>1?`<span class="badge">1/${slides(x)}</span>`:''}${S.gopt.dates?`<span class="dt">${fmt(x.date)}</span>`:''}</div>`).join(''):'<div class="empty">Tidak ada konten yang tampil.</div>';
   if(S.gopt.stats!==false)g.querySelectorAll('.tile').forEach(t=>{const x=get(t.dataset.id);if(x&&x.igStats)t.insertAdjacentHTML('beforeend',statBadge(x.igStats))});
   $('pbar').hidden=!V.plan;$('gSave').disabled=!V.planDirty;$('gPlan').classList.toggle('on',!!V.plan);
   $('ghint').textContent=V.plan?'Seret post untuk menukar posisi, lalu klik Save. Tanggal ikut menyesuaikan urutan baru.':'Seret foto dari komputer ke kotak grid untuk memasang foto. Klik Plan grid untuk mengatur ulang urutan.';
 }
 $('gRefresh').addEventListener('click',()=>{render();toast('Grid diperbarui')});
 $('gIns').addEventListener('click',()=>openIns());
-$('gPlan').addEventListener('click',()=>{if(V.plan){V.plan=null;V.planDirty=false}else{V.plan=S.items.filter(x=>x.date).sort(byDate).map(x=>x.id);V.planDirty=false}renderGrid()});
+$('gPlan').addEventListener('click',()=>{if(V.plan){V.plan=null;V.planDirty=false}else{V.plan=S.items.filter(x=>x.date).sort(byDate).map(x=>x.id);V.planOrig=V.plan.slice();V.planDirty=false}renderGrid()});
 $('gCancel').addEventListener('click',()=>{V.plan=null;V.planDirty=false;renderGrid()});
 $('gSave').addEventListener('click',()=>{const its=V.plan.map(get).filter(Boolean);const ds=its.map(x=>x.date).sort().reverse();its.forEach((x,i)=>x.date=ds[i]);V.plan=null;V.planDirty=false;save();render();toast('Urutan grid disimpan. Tanggal sudah diperbarui.')});
 function renderGmenu(){const o=S.gopt;$('gmenu').innerHTML=`<label class="sw"><span>Tampilkan angka insight</span><input type="checkbox" data-go2="stats"${o.stats!==false?' checked':''}></label><label class="sw"><span>Tampilkan tanggal</span><input type="checkbox" data-go2="dates"${o.dates?' checked':''}></label><label class="sw"><span>Sembunyikan "no image yet"</span><input type="checkbox" data-go2="hideEmpty"${o.hideEmpty?' checked':''}></label><label class="sw"><span>Putar video otomatis</span><input type="checkbox" data-go2="autoplay"${o.autoplay===true?' checked':''}></label><label class="sw"><span>Tampilkan profil & highlights</span><input type="checkbox" data-go2="profile"${o.profile?' checked':''}></label><hr><label for="gUser">Username IG</label><input id="gUser" value="${esc(S.igUser||'wearmykind')}">`}
@@ -3478,5 +3478,14 @@ body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}
 }
 </style>
 <style>.board .ch .n{margin-left:8px}.board .col h3>span:last-child{margin-left:8px}.board .ch{gap:0}</style>
+<style>
+/* Plan grid aktif: post bisa digeser ditandai */
+.tile.planon{cursor:grab}
+.tile.planon::before{content:'';position:absolute;inset:3px;border:2px dashed light-dark(#7fadeb,#3a6ea8);border-radius:4px;pointer-events:none;z-index:3}
+.tile.planon:hover::before{border-style:solid;border-color:#2f80ed}
+.tile.planon::after{content:'⠿';position:absolute;left:8px;bottom:8px;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.92);color:#2f6fc0;font-size:14px;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:none;z-index:4}
+.tile.moved::before{border:3px solid #f0a020!important}
+.tile.moved::after{content:'Dipindah';width:auto;padding:0 8px;height:20px;line-height:20px;font-size:10.5px;font-weight:700;color:#fff;background:#e08a00;border-radius:999px}
+</style>
 </body>
 </html>
