@@ -1145,7 +1145,7 @@ function pageHTML(it){
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Pilih tanggal'}</span><svg class="pdi" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('pillar','Pillar',pillSel('pillar',it.pillar,1))}
   ${it.kind==='tiktok'?'':P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Link Canva, iCloud, CapCut, Pinterest, dll" aria-label="Link">${urlOpen(it.canva||it.link)}</div>`)}
-  ${canva(it.canva)?P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`):''}
+  ${it.kind==='tiktok'?'':P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`)}
   ${P('file','Upload',fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1))}
   ${it.type==='Reels'?P('file','Cover',fileCell(it.cover?[it.cover]:[],'data-rmc','pCover','image/*',0)):''}
   ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`):P('type','Type',pillSel('type',it.type,1))}
@@ -1446,7 +1446,7 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
   <div class="pb pbsb"><span class="pl">${svg('text')}Story Brief${aiBtn('sbrief')}</span><div class="pbv"><textarea data-p="brief" rows="3" placeholder="Slide 1 : …" aria-label="Story Brief">${esc(it.brief)}</textarea></div></div>
   ${P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Link Canva, iCloud, CapCut, Pinterest, dll" aria-label="Link">${urlOpen(it.canva||it.link)}</div>`)}
-  ${!canva(it.canva)?'':P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'mis. 1-3'}" aria-label="Canva Page">`)}
+  ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'mis. 1-3'}" aria-label="Canva Page">`)}
   ${P('file','Media',fileCell(it.imgs||[],'data-rm','pFile','image/*',1))}
   ${P('source','Related post',`<select data-p="rel" class="relsel" aria-label="Related post">${feedOpts(it.rel)}</select>${it.rel&&get(it.rel)?` <button class="relchip" data-relopen="${it.rel}">Buka</button>`:''}`)}
   <div class="pb"><span class="pl">${svg('status')}Status</span><div class="pbv">${statusPill(it.status,'data-p="status"')}</div></div>
@@ -1880,7 +1880,7 @@ const COLF={
  brief:{l:'Brief',ic:'text',w:190,c:it=>`<td><textarea class="auto" rows="1" data-f="brief" aria-label="Brief">${esc(it.brief)}</textarea></td>`},
  source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected></option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
  canva:{l:'Link',ic:'source',w:160,c:it=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="" aria-label="Link">${urlOpen(it.canva||it.link)}</div></td>`},
- page:{l:'Canva Page',ic:'page',w:96,c:it=>canva(it.canva)?`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`:'<td class="cna"></td>'},
+ page:{l:'Canva Page',ic:'page',w:96,c:it=>`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
  upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td>`}},
  cover:{l:'Cover',ic:'file',w:90,c:it=>it.type==='Reels'?`<td><button class="thc" data-open="${it.id}">${it.cover?`<img src="${esc(it.cover)}" alt="">`:'<span class="thadd">＋</span>'}</button></td>`:'<td></td>'},
  type:{l:'Type',ic:'type',w:100,c:it=>`<td>${cellSel('type',it.type,1)}</td>`},
@@ -1895,7 +1895,7 @@ const COLS={
  name:{l:'Content Title',ic:'type',w:190,c:(it,lk)=>`<td><div class="nmw"><textarea class="auto" data-sf="name" rows="1" aria-label="Content Title"${lk}>${esc(it.name)}</textarea><button class="opn" data-sopen="${it.id}">Open</button></div></td>`},
  brief:{l:'Story Brief',ic:'text',w:360,c:(it,lk)=>`<td><textarea class="auto" data-sf="brief" rows="1" aria-label="Story Brief"${lk}>${esc(it.brief)}</textarea></td>`},
  canva:{l:'Link',ic:'source',w:160,c:(it,lk)=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="" aria-label="Link"${lk}>${urlOpen(it.canva||it.link)}</div></td>`},
- page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>canva(it.canva)?`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`:'<td class="cna"></td>'},
+ page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`},
  media:{l:'Media',ic:'file',w:90,c:it=>`<td><button class="thc" data-sopen="${it.id}">${(it.imgs||[]).slice(0,3).map(s=>`<img src="${esc(s)}" alt="">`).join('')}</button></td>`},
  status:{l:'Status',ic:'status',w:110,c:(it,lk)=>`<td>${statusPill(it.status,'data-sf="status"'+lk)}</td>`},
  rel:{l:'Related post',ic:'source',w:180,hide:1,c:(it,lk)=>`<td><select data-sf="rel" class="relsel" aria-label="Related post"${lk}>${feedOpts(it.rel)}</select></td>`}};
@@ -2645,7 +2645,7 @@ document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.clo
 document.addEventListener('mouseout',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.car>div,.tttile');if(!h||(e.relatedTarget&&h.contains(e.relatedTarget)))return;h.querySelectorAll('video').forEach(v=>{if(!v.paused||v.currentTime>0.2){v.pause();try{v.currentTime=0;if(v.poster)v.load()}catch(_){}}})});
 
 /* kolom Link: link apa pun jadi preview (Canva -> desain, lainnya -> gambar preview link) */
-function setLink(it,url){url=String(url||'').trim();if(canva(url)){it.canva=url;it.link='';it.source='canva'}else{it.link=url;it.canva='';it.linkImg='';it.linkImgFor='';if(url)it.source='link';else if((it.imgs||[]).length)it.source='upload'}save()}
+function setLink(it,url){url=String(url||'').trim();if(/^https?:\/\/(www\.)?canva\.link\//i.test(url))setTimeout(()=>cvResolve(it),0);if(canva(url)){it.canva=url;it.link='';it.source='canva'}else{it.link=url;it.canva='';it.linkImg='';it.linkImgFor='';if(url)it.source='link';else if((it.imgs||[]).length)it.source='upload'}save()}
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-linkany]'))return;e.stopImmediatePropagation();const tr=t.closest('[data-id],[data-sid]');const id=tr?(tr.dataset.id||tr.dataset.sid):(cur()&&cur().id);const it=id&&get(id);if(!it)return;setLink(it,t.value);render();try{rerenderStory()}catch(_){}if(V.open)fillPeek()},true);
 /* perangkat layar sentuh (iPad, HP): tanggal grid selalu tampil */
 if(navigator.maxTouchPoints>1||matchMedia('(pointer:coarse)').matches)document.body.classList.add('touchdev');
@@ -2783,6 +2783,12 @@ document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closes
 function isBlankIt(x){const t=v=>(typeof v==='string'?v:textOf(v||'')).trim();return !t(x.name)&&!t(x.brief)&&!t(x.caption)&&!x.canva&&!x.link&&!x.ttlink&&!x.cover&&!(x.imgs||[]).length&&!(Array.isArray(x.body)&&x.body.some(b=>b&&String(b.x||'').trim()))}
 function dropBlank(id){if(!id)return;for(const arr of [S.items,S.tiktok]){const i=(arr||[]).findIndex(x=>x.id===id);if(i>=0&&!arr[i].date&&isBlankIt(arr[i])){arr.splice(i,1);save();render();if(typeof rerenderTT==='function')rerenderTT();return}}if(V.nodate)render();if(V.ttbrief&&typeof renderTTDB==='function'&&document.getElementById('ttview'))renderTTDB()}
 presPaint=function(){const b=document.getElementById('presBar');if(b)b.innerHTML='';document.querySelectorAll('#pkPres').forEach(x=>x.remove())};
+
+/* link pendek canva.link -> diubah otomatis jadi link desain Canva lengkap (supaya preview & Canva Page jalan) */
+const CVR=new Set();
+async function cvResolve(it){const u=it&&it.link;if(!u||!/canva\.link\//i.test(u)||CVR.has(it.id))return;CVR.add(it.id);
+  try{const r=await fetch('/api/linkprev?resolve=1&url='+encodeURIComponent(u));const o=await r.json();if(o.final&&canva(o.final)&&it.link===u){it.canva=o.final;it.link='';it.source='canva';save();render();if(typeof rerenderStory==='function')rerenderStory();if(typeof canvaAuto==='function')canvaAuto(it.id)}}catch(_){}}
+setInterval(()=>{[...(S.items||[]),...(S.stories||[])].filter(x=>x.link&&!x.canva&&/canva\.link\//i.test(x.link)&&!CVR.has(x.id)).slice(0,5).forEach(cvResolve)},4000);
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
