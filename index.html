@@ -3444,5 +3444,31 @@ body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}
 #presBar,.presbar,.pfed,.fedit{display:none!important}
 </style>
 <style>.dbbar>#nodate.vt{margin-left:2px;background:none;border:0}.dbbar>#nodate.vt.on{background:light-dark(#eef4fd,#16202c)!important;color:#2f80ed}</style>
+<style>
+/* ===== tampilan HP ===== */
+@media(max-width:600px){
+  .wkstrip{flex-wrap:wrap!important;white-space:normal!important;row-gap:6px!important;column-gap:8px!important;padding:8px 10px!important}
+  .wkstrip .wkr{font-size:12.5px}
+  .wkdots2{margin-left:0!important;order:3;gap:5px}
+  .wkd2{width:8px;height:8px}
+  .wkn{order:4;font-size:12px}
+  .wkstrip .wkdl{display:inline-block!important;order:5;margin-left:auto!important;font-size:11px!important}
+  .cal .wkl{display:none!important}
+  .cal .dn.today::before{display:none!important}
+  .cal .day.nwempty::after{content:'+'!important;padding:0 6px!important;font-size:14px!important}
+  .cal .musetag{font-size:0!important;padding:0 4px!important}.cal .musetag::first-letter{font-size:11px}
+  .cal .cc b{font-size:10.5px!important;line-height:1.25!important}
+  .cal .cc small,.cal .cc .pill{font-size:9.5px!important}
+  .cal .dn{font-size:11px!important}
+  .musec{gap:6px 10px!important;padding:10px!important}
+  .musetx{flex:1 1 calc(100% - 44px)!important;flex-direction:column;gap:1px!important}
+  .musetx span{font-size:12px}
+  .musecnt,.musewarn{margin-left:38px;white-space:normal!important}
+  .musec .musebtn{margin-left:auto}
+  .spv{width:84px!important}
+  #ttview .twkb,.twkb{flex-wrap:wrap;row-gap:6px}
+  .brfg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
 </body>
 </html>
