@@ -2682,7 +2682,7 @@ function wkMark(){const m0=wkMon(TODAY),m1=new Date(m0);m1.setDate(m0.getDate()+
     const sig=TODAY+'|'+arr.length+'|'+arr.filter(x=>x.date>=k1&&x.date<k2).map(x=>x.date+x.status).join(',');
     cal.querySelectorAll('.day').forEach(d=>{const k=d.getAttribute('data-'+attr);if(!k)return;d.classList.toggle('thisw',k>=k0&&k<k1);d.classList.toggle('nextw',k>=k1&&k<k2);
       d.querySelectorAll('.wkl').forEach(x=>x.remove());d.classList.toggle('nwempty',k>=k1&&k<k2&&!d.querySelector('.cc,.scc,.ttc,[data-open],[data-sopen],[data-ttopen]'));
-      if(k===k1)d.insertAdjacentHTML('afterbegin','<span class="wkl wk1">Siapkan</span>')});
+      if(k===k1)d.insertAdjacentHTML('afterbegin','<span class="wkl wk1">Next week</span>')});
     wkStrip(arr,cal)});
   document.querySelectorAll('.twkb[data-wkk]').forEach(el=>wkStrip(el.dataset.wkk==='story'?S.stories:S.items,el));
   const tv=document.getElementById('ttview');if(tv&&tv.firstElementChild&&!tv.querySelector('.cal')){const f=tv.firstElementChild.classList.contains('wkstrip')?tv.firstElementChild.nextElementSibling:tv.firstElementChild;if(f)wkStrip(S.tiktok,f)}
@@ -2691,15 +2691,13 @@ function wkStrip(arr,anchor){const m0=wkMon(TODAY),m1=new Date(m0);m1.setDate(m0
   const k1=ymd(m1),k2=ymd(new Date(m1.getFullYear(),m1.getMonth(),m1.getDate()+7));const fri=new Date(m0);fri.setDate(m0.getDate()+4);
   const sig=TODAY+'|'+arr.length+'|'+arr.filter(x=>x.date>=k1&&x.date<k2).map(x=>x.date+x.status).join(',');
   let strip=anchor.previousElementSibling&&anchor.previousElementSibling.classList.contains('wkstrip')?anchor.previousElementSibling:null;
-    const nx=arr.filter(x=>x.date>=k1&&x.date<k2);const ok=x=>x.status==='Ready'||x.status==='Scheduled';
-    const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HR=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
-    const idd=d=>`${d.getDate()} ${BL[d.getMonth()]}`;let filled=0,ready=0;
-    const dots=HR.map((h,i)=>{const d=new Date(m1);d.setDate(m1.getDate()+i);const k=ymd(d);const its=nx.filter(x=>x.date===k);
-      const st=!its.length?'e':its.every(ok)?'r':'d';if(its.length)filled++;if(st==='r')ready++;
-      return `<span class="wkd ${st}" title="${h} ${idd(d)}: ${!its.length?'belum ada konten':st==='r'?'siap tayang':'masih dikerjakan'}"><i></i><small>${h}</small></span>`}).join('');
-    const done=ready===7;const late=!done&&TODAY>ymd(fri);
-    const msg=done?'Semua konten minggu depan sudah siap':filled<7?`${7-filled} hari belum ada konten`:`${7-ready} konten belum siap tayang`;
-    const html=`<span class="wkic">${done?'✓':'✎'}</span><span class="wkt"><b>Siapkan minggu depan</b><small>${idd(m1)} – ${idd(e1)} · ${msg}</small></span><span class="wkdots">${dots}</span><span class="wkdl${late?' late':''}${done?' ok':''}">${done?'Siap':late?'Lewat target':'Target '+HR[4]+', '+idd(fri)}</span>`;
+    const nx=arr.filter(x=>x.date>=k1&&x.date<k2);let sched=0;
+    const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const dm=d=>`${d.getDate()} ${MO[d.getMonth()]}`;
+    const dots=DY.map((n,i)=>{const d=new Date(m1);d.setDate(m1.getDate()+i);const its=nx.filter(x=>x.date===ymd(d));const st=!its.length?'e':its.every(x=>x.status==='Scheduled')?'r':'d';if(st==='r')sched++;
+      return `<i class="wkd2 ${st}" title="${n}, ${dm(d)}: ${!its.length?'no content yet':st==='r'?'scheduled':'not scheduled yet'}"></i>`}).join('');
+    const done=sched===7;const late=!done&&TODAY>ymd(fri);
+    const html=`<span class="wkl wk1">Next week</span><span class="wkr">${dm(m1)} – ${dm(e1)}</span><span class="wkdots2">${dots}</span><span class="wkn"><b>${sched}/7</b> scheduled content</span><span class="wkdl${late?' late':''}${done?' ok':''}">${done?'All scheduled':late?'Past due':'Due : Friday, '+dm(fri)}</span>`;
   if(!strip){strip=document.createElement('div');strip.className='wkstrip';anchor.parentNode.insertBefore(strip,anchor)}
   strip.classList.toggle('done',done);if(strip.dataset.sig!==sig){strip.innerHTML=html;strip.dataset.sig=sig}
 }
@@ -3214,7 +3212,7 @@ body:not(.touchdev) .ig .tile:has(.ttoday):hover .dt{opacity:1}
 .cal .day:hover .wkl{opacity:0}
 .wkl.wk0{background:light-dark(#e3f1d9,#1d3312);color:light-dark(#2d5a10,#b6d99a)}
 .wkl.wk1{background:light-dark(#dceafc,#13304f);color:light-dark(#0c447c,#a9cdf5)}
-.cal .day.nwempty::after{content:'+ Tambah';position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:12px;color:light-dark(#2f6fc0,#8bb8ee);border:1px dashed light-dark(#9cc2f2,#2f5f94);border-radius:8px;padding:6px 10px;pointer-events:none;white-space:nowrap}
+.cal .day.nwempty::after{content:'+ Add';position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:12px;color:light-dark(#2f6fc0,#8bb8ee);border:1px dashed light-dark(#9cc2f2,#2f5f94);border-radius:8px;padding:6px 10px;pointer-events:none;white-space:nowrap}
 .cal .day.nwempty:hover::after{opacity:0}
 .wkstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);background:light-dark(#f3f8ff,#16202c);border:1px solid light-dark(#cfe0f7,#24405f);border-radius:10px;padding:8px 12px;margin:0 0 10px}
 .wkstrip .wkl{position:static;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;line-height:1.5}.wkstrip{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}.wkstrip>span:not(.wkl):not(.wkbar):not(.wkdl){overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -3242,6 +3240,23 @@ body:not(.touchdev) .ig .tile:has(.ttoday):hover .dt{opacity:1}
 .wkdl.late{background:light-dark(#fde2e1,#3d1515);color:var(--red)!important}
 .wkdl.ok{background:light-dark(#e3f1d9,#1d3312);color:light-dark(#2d5a10,#b6d99a)!important}
 @media(max-width:700px){.wkdots small{display:none}.wkdl{display:none}}
+</style>
+<style>
+/* strip minggu depan: tipis, progress bar */
+.wkstrip{padding:6px 12px!important;gap:12px!important;font-size:12.5px!important;min-height:0}
+.wkstrip .wkbar{flex:1 1 auto!important;width:auto!important;min-width:80px;max-width:none;height:4px!important;border-radius:2px}
+.wkstrip .wkbar i{border-radius:2px;transition:width .3s}
+.wkstrip.done .wkbar i{background:#4f8a2a}
+.wkr{color:var(--txt,inherit);font-weight:600;flex:none}
+.wkn{flex:none;color:var(--mut)}.wkn b{color:var(--txt,inherit)}
+.wkstrip .wkdl{padding:2px 9px!important;font-size:11.5px!important}
+</style>
+<style>
+.wkdots2{display:flex;gap:6px;align-items:center;margin-left:auto;flex:none}
+.wkd2{width:9px;height:9px;border-radius:50%;border:1.5px solid light-dark(#b9c3d0,#4a5260);display:block;box-sizing:border-box}
+.wkd2.d{border-color:#2f80ed;background:light-dark(#cfe2fb,#1d3a5e)}
+.wkd2.r{border-color:#2f80ed;background:#2f80ed}
+.wkstrip.done .wkd2.r{border-color:#4f8a2a;background:#4f8a2a}
 </style>
 </body>
 </html>
