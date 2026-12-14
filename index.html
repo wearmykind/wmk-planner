@@ -2373,23 +2373,23 @@ const ttp=()=>getP('tiktok');
 function ttList(){const q=(V.ttq||'').toLowerCase();return S.tiktok.filter(x=>!q||((x.name||'')+' '+(x.caption||'')+' '+(x.brief||'')).toLowerCase().includes(q))}
 function ttMedia(x){const v=vids.get(x.id);const s=x.cover||x.poster||(srcs(x)[0]||{}).src;if(v)return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s?` poster="${esc(s)}"`:''} data-vfb="${s?esc(s):''}"></video>`;return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<div class="noimg">${esc(x.name||'no image yet')}</div>`}
 function renderTTPrev(){const its=S.tiktok.filter(x=>x.date&&(!V.tthide||['Ready','Posted'].includes(x.status))).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));const tv=S.tiktok.reduce((t,x)=>t+(+x.views||0),0);
-  return `<div class="ttph"><div class="ttav">${esc(String(S.brand||'w')[0])}</div><b>@${esc(S.ttUser||'wearmykind')}</b><div class="ttstat"><span><b>${its.length}</b>Konten</span><span><b>${nfmt(tv)}</b>Views</span><span><b>${S.tiktok.filter(x=>x.status==='Posted').length}</b>Posted</span></div><div class="tttab">▦</div></div>
+  return `<div class="ttph"><div class="ttav">${esc(String(S.brand||'w')[0])}</div><b>@${esc(S.ttUser||'wearmykind')}</b><div class="ttstat"><span><b>${its.length}</b>Content</span><span><b>${S.tiktok.filter(x=>x.status==='Posted').length}</b>Posted</span></div><div class="tttab">▦</div></div>
   <div class="ttgrid">${its.map(x=>`<button class="tttile" data-ttopen="${x.id}" aria-label="${esc(x.name||'Konten')}">${ttMedia(x)}<span class="ttv">▷ ${x.views?nfmt(x.views):'0'}</span><span class="ttd">${fmt(x.date)}</span>${x.type==='Photo'?'<span class="badge">▤</span>':''}</button>`).join('')||'<p class="fse" style="grid-column:1/-1;padding:16px">Belum ada konten bertanggal.</p>'}</div>
   <div class="ttopt"><label class="pmchk"><input type="checkbox" id="ttHide"${V.tthide?' checked':''} data-ro-ok> Hanya Ready & Posted</label><input id="ttUser" placeholder="username TikTok" value="${esc(S.ttUser||'')}" aria-label="Username TikTok"></div>`}
 const TTV=[['cal','Calendar'],['table','Table'],['board','Status Board']];
 function ttRow(it){return `<tr data-ttid="${it.id}"><td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-tf="date" value="${esc(it.date)}" aria-label="Tanggal"></td>
   <td><div class="nmw"><textarea class="auto" rows="1" data-tf="name" placeholder="" aria-label="Judul">${esc(it.name)}</textarea><button class="opn" data-ttopen="${it.id}">Open</button></div></td>
   <td><select class="pill ${pc('type',it.type)}" data-tf="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select></td>
-  <td>${cellSel('pillar',it.pillar,1).replace('data-f=','data-tf=')}</td><td>${shootCell(it)}</td><td>${statusPill(it.status,'data-tf="status"')}</td>
+  <td>${cellSel('pillar',it.pillar,1).replace('data-f=','data-tf=')}</td><td>${ttBrief(it)}</td><td>${shootCell(it)}</td><td>${statusPill(it.status,'data-tf="status"')}</td>
   <td><textarea class="auto" rows="1" data-tf="caption" placeholder="" aria-label="Caption">${esc(it.caption)}</textarea></td>
   <td><button class="thc" data-ttopen="${it.id}">${it.cover||srcs(it)[0]?`<img src="${esc(it.cover||srcs(it)[0].src)}" alt="">`:''}${vids.get(it.id)?'<span class="chip">video</span>':''}</button></td></tr>`}
 function ttTable(items){const r=items.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   if(!V.ttall){if(!V.ttwk)V.ttwk=wk(TODAY);const c=V.ttwk,DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let rows='';
     for(let i=0;i<7;i++){const d=pd(c);d.setDate(d.getDate()+i);const k=ymd(d);const its=r.filter(x=>x.date===k);
       if(its.length)its.forEach(it=>{rows+=ttRow(it).replace(/^<tr data-ttid="([^"]+)">/,`<tr data-ttid="$1"><td class="tday">${DN[i]}</td>`)});
-      else rows+=`<tr class="ghost ttghost" data-ttg="${k}"><td class="tday">${DN[i]}</td><td class="dc"><span>${fmt(k)}</span></td><td class="gcell" data-ttgc="name"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`}
-    return `<div class="twkb on"><button class="twkp" data-ttgadd="${wk(TODAY)===c?TODAY:c}" aria-label="Tambah konten" title="Tambah konten">+</button><button class="cir" data-ttwk="-7" aria-label="Minggu sebelumnya">‹</button><b>${wkLabel(c)}</b><button class="cir" data-ttwk="7" aria-label="Minggu berikutnya">›</button>${c!==wk(TODAY)?'<button class="twkt" data-ttwk="0">Minggu ini</button>':''}<span class="sp"></span><button class="twkt" data-ttall="1">Lihat semua minggu</button></div><div class="tw"><table class="ttt"><colgroup><col style="width:70px"><col style="width:100px"><col style="width:220px"><col style="width:100px"><col style="width:130px"><col style="width:150px"><col style="width:110px"><col style="width:260px"><col style="width:90px"></colgroup><thead><tr><th>Day</th><th>Date</th><th>Judul</th><th>Type</th><th>Pillar</th><th>Shoot Day</th><th>Status</th><th>Caption</th><th>Media</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-  return `<div class="twkb"><button class="twkp" data-ttgadd="" aria-label="Tambah konten" title="Tambah konten">+</button><b>Semua minggu</b><span class="sp"></span><button class="twkt" data-ttall="0">Per minggu</button></div><div class="tw"><table class="ttt"><colgroup><col style="width:100px"><col style="width:220px"><col style="width:100px"><col style="width:130px"><col style="width:150px"><col style="width:110px"><col style="width:260px"><col style="width:90px"></colgroup><thead><tr><th>Date</th><th>Judul</th><th>Type</th><th>Pillar</th><th>Shoot Day</th><th>Status</th><th>Caption</th><th>Media</th></tr></thead><tbody>${r.map(ttRow).join('')}</tbody></table></div><button class="addrow" data-ttadd="">+ New</button>`}
+      else rows+=`<tr class="ghost ttghost" data-ttg="${k}"><td class="tday">${DN[i]}</td><td class="dc"><span>${fmt(k)}</span></td><td class="gcell" data-ttgc="name"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`}
+    return `<div class="twkb on"><button class="twkp" data-ttgadd="${wk(TODAY)===c?TODAY:c}" aria-label="Tambah konten" title="Tambah konten">+</button><button class="cir" data-ttwk="-7" aria-label="Minggu sebelumnya">‹</button><b>${wkLabel(c)}</b><button class="cir" data-ttwk="7" aria-label="Minggu berikutnya">›</button>${c!==wk(TODAY)?'<button class="twkt" data-ttwk="0">Minggu ini</button>':''}<span class="sp"></span><button class="twkt" data-ttall="1">Lihat semua minggu</button></div><div class="tw"><table class="ttt"><colgroup><col style="width:70px"><col style="width:100px"><col style="width:220px"><col style="width:100px"><col style="width:130px"><col style="width:240px"><col style="width:150px"><col style="width:110px"><col style="width:260px"><col style="width:90px"></colgroup><thead><tr><th>Day</th><th>Date</th><th>Judul</th><th>Type</th><th>Pillar</th><th>Brief</th><th>Shoot Day</th><th>Status</th><th>Caption</th><th>Media</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+  return `<div class="twkb"><button class="twkp" data-ttgadd="" aria-label="Tambah konten" title="Tambah konten">+</button><b>Semua minggu</b><span class="sp"></span><button class="twkt" data-ttall="0">Per minggu</button></div><div class="tw"><table class="ttt"><colgroup><col style="width:100px"><col style="width:220px"><col style="width:100px"><col style="width:130px"><col style="width:240px"><col style="width:150px"><col style="width:110px"><col style="width:260px"><col style="width:90px"></colgroup><thead><tr><th>Date</th><th>Judul</th><th>Type</th><th>Pillar</th><th>Brief</th><th>Shoot Day</th><th>Status</th><th>Caption</th><th>Media</th></tr></thead><tbody>${r.map(ttRow).join('')}</tbody></table></div><button class="addrow" data-ttadd="">+ New</button>`}
 function ttCard(it){return `<button class="cc" draggable="true" data-ttopen="${it.id}" data-ttdrag="${it.id}"><b class="${it.name?'':'ph2'}">${esc(it.name||'')}</b><span class="pills"><span class="pill ${pc('status',it.status)}">${esc(it.status)}</span>${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}</span></button>`}
 function ttCal(items){const y=V.tty??now.getFullYear(),m=V.ttm??now.getMonth();const first=new Date(y,m,1);const start=new Date(y,m,1-((first.getDay()+6)%7));const last=new Date(y,m+1,0);const span=Math.ceil(((first.getDay()+6)%7+last.getDate())/7)*7;
   const by={};items.forEach(it=>{if(it.date)(by[it.date]=by[it.date]||[]).push(it)});
@@ -2753,6 +2753,12 @@ let museRaf=0;new MutationObserver(()=>{if(museRaf)return;museRaf=requestAnimati
 function shootOf(it){if(it.shoot)return {d:it.shoot,auto:false};if(!it.date)return null;const ds=museDates().filter(d=>{const [a,b]=museWeek(d);return it.date>=a&&it.date<=b});return ds.length?{d:ds[ds.length-1],auto:true}:null}
 function shootCell(it){const s=shootOf(it);const lbl=s?museDay(s.d):'';
   return `<div class="shc${it.taken?' tk':''}"><input type="checkbox" data-mtake="${it.id}"${it.taken?' checked':''} title="Sudah take" aria-label="Sudah take"><label class="shd${s?'':' emp'}">${s?esc(lbl)+(s.auto?' <span class="shm">📸</span>':''):'Pilih'}<input type="date" data-tf="shoot" value="${esc(it.shoot||'')}" aria-label="Shoot day"></label></div>`}
+
+/* TikTok: kolom Brief (teks + link inspo) */
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('#ttview textarea[data-tf="brief"]'))setTimeout(()=>{if(typeof rerenderTT==='function')rerenderTT()},0)});
+function ttBrief(it){const t=textOf(it.brief)||'';const urls=[...new Set((t.match(/https?:\/\/[^\s<>"']+/g)||[]))];
+  const chip=u=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(_){}return `<a class="brl" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">↗ ${esc(h)}</a>`};
+  return `<textarea class="auto" rows="1" data-tf="brief" placeholder="" aria-label="Brief">${esc(t)}</textarea>${urls.length?`<div class="brls">${urls.map(chip).join('')}</div>`:''}`}
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3387,6 +3393,11 @@ body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}
 <style>
 /* keterangan jumlah karakter disembunyikan */
 .capc,[data-capc]{display:none!important}
+</style>
+<style>
+#ttview .brls{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#ttview .brl{font-size:11.5px;color:light-dark(#2f6fc0,#8bb8ee);background:light-dark(#eef4fd,#16202c);border-radius:999px;padding:1px 8px;text-decoration:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ttview .brl:hover{text-decoration:underline}
 </style>
 </body>
 </html>
