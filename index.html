@@ -839,7 +839,7 @@ function wkLabel(k){const a=pd(k),b=new Date(a.getFullYear(),a.getMonth(),a.getD
 function twkOn(){try{return localStorage.getItem('wmk-tblweek')!=='0'}catch(_){return true}}
 function twkCur(tb){const k=tb==='story'?'stwk':'twk';if(!V[k])V[k]=wk(TODAY);return V[k]}
 function twkAddDate(tb){const c=twkCur(tb);return wk(TODAY)===c?TODAY:c}
-function twkBar(tb){const on=twkOn(),c=twkCur(tb);const add=tb==='story'?(sp().locked?'':`<button class="twkp" data-sadd="${twkAddDate(tb)}" aria-label="Tambah konten" title="Tambah konten">+</button>`):`<button class="twkp" data-tadd="${on?twkAddDate(tb):'none'}" aria-label="Tambah konten" title="Tambah konten">+</button>`;return `<div class="twkb${on?' on':''}">${add}${on?`<button class="cir" data-twk="${tb}" data-d="-7" aria-label="Minggu sebelumnya">‹</button><b>${wkLabel(c)}</b><button class="cir" data-twk="${tb}" data-d="7" aria-label="Minggu berikutnya">›</button>${c!==wk(TODAY)?`<button class="twkt" data-twk="${tb}" data-d="0">Minggu ini</button>`:''}`:'<b>Semua minggu</b>'}<span class="sp"></span><button class="twkt" data-twkall="${tb}">${on?'Lihat semua minggu':'Per minggu'}</button></div>`}
+function twkBar(tb){const on=twkOn(),c=twkCur(tb);const add=tb==='story'?(sp().locked?'':`<button class="twkp" data-sadd="${twkAddDate(tb)}" aria-label="Tambah konten" title="Tambah konten">+</button>`):`<button class="twkp" data-tadd="${on?twkAddDate(tb):'none'}" aria-label="Tambah konten" title="Tambah konten">+</button>`;return `<div class="twkb${on?' on':''}" data-wkk="${tb}">${add}${on?`<button class="cir" data-twk="${tb}" data-d="-7" aria-label="Minggu sebelumnya">‹</button><b>${wkLabel(c)}</b><button class="cir" data-twk="${tb}" data-d="7" aria-label="Minggu berikutnya">›</button>${c!==wk(TODAY)?`<button class="twkt" data-twk="${tb}" data-d="0">Minggu ini</button>`:''}`:'<b>Semua minggu</b>'}<span class="sp"></span><button class="twkt" data-twkall="${tb}">${on?'Lihat semua minggu':'Per minggu'}</button></div>`}
 function twkRows(kind,rows){const html=r=>tRow(kind,r);if(!twkOn()||hasSort(kind)||(kind==='story'&&sp().locked))return rows.map(html).join('');
   const c=pd(twkCur(kind));const days=Array.from({length:7},(_,i)=>ymd(new Date(c.getFullYear(),c.getMonth(),c.getDate()+i)));const used=new Set(rows.map(r=>r.date));
   const ghost=d=>{const ks=colList(kind);return `<tr class="ghost" data-gd="${d}" data-gk="${kind}"><td class="ck"></td>${ks.map(k=>k==='day'?`<td class="dayc">${pd(d).toLocaleDateString('en-US',{weekday:'short'})}</td>`:k==='date'?`<td class="dc"><span>${fmt(d)}</span></td>`:k==='prev'?`<td class="spc">${spEmpty(`data-gd2="${d}"`)}</td>`:k==='name'?`<td><input class="gnew" data-gnew="${kind}" data-gd="${d}" placeholder="" aria-label="Judul konten ${fmt(d)}"></td>`:`<td class="gcell" data-gcol="${k}"></td>`).join('')}<td></td></tr>`};
@@ -2670,6 +2670,40 @@ function renderPagesIdx(){const docs=S.pages.filter(p=>p.kind==='doc');
   $('homePage').innerHTML=`<div class="hp pidx"><h4><svg viewBox="0 0 20 20"><path d="M5.5 3.5h6l3 3v10h-9z"/><path d="M11.5 3.5v3h3"/></svg>Semua halaman <span class="pn">${docs.length}</span></h4>
   <div class="rv">${docs.map(card).join('')}<button class="pnew" data-pnew="1"><div class="cv"><span class="pic">＋</span></div><b>Halaman baru</b><small>Buat halaman kosong</small></button></div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pnew]'))newPage(null)});
+
+/* ---------- Kalender: tandai minggu ini (tayang) & minggu depan (disiapkan) ---------- */
+function wkMon(k){const d=pd(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function wkMark(){const m0=wkMon(TODAY),m1=new Date(m0);m1.setDate(m0.getDate()+7);const e1=new Date(m1);e1.setDate(m1.getDate()+6);
+  const k0=ymd(m0),k1=ymd(m1),k2=ymd(new Date(m1.getFullYear(),m1.getMonth(),m1.getDate()+7)),ke=ymd(e1);
+  const fri=new Date(m0);fri.setDate(m0.getDate()+4);
+  document.querySelectorAll('.cal').forEach(cal=>{const cell=cal.querySelector('.day[data-day],.day[data-scday],.day[data-ttday]');if(!cell)return;
+    const attr=cell.hasAttribute('data-day')?'day':cell.hasAttribute('data-scday')?'scday':'ttday';
+    const arr=attr==='day'?S.items:attr==='scday'?S.stories:S.tiktok;
+    const sig=TODAY+'|'+arr.length+'|'+arr.filter(x=>x.date>=k1&&x.date<k2).map(x=>x.date+x.status).join(',');
+    cal.querySelectorAll('.day').forEach(d=>{const k=d.getAttribute('data-'+attr);if(!k)return;d.classList.toggle('thisw',k>=k0&&k<k1);d.classList.toggle('nextw',k>=k1&&k<k2);
+      d.querySelectorAll('.wkl').forEach(x=>x.remove());d.classList.toggle('nwempty',k>=k1&&k<k2&&!d.querySelector('.cc,.scc,.ttc,[data-open],[data-sopen],[data-ttopen]'));
+      if(k===k1)d.insertAdjacentHTML('afterbegin','<span class="wkl wk1">Siapkan</span>')});
+    wkStrip(arr,cal)});
+  document.querySelectorAll('.twkb[data-wkk]').forEach(el=>wkStrip(el.dataset.wkk==='story'?S.stories:S.items,el));
+  const tv=document.getElementById('ttview');if(tv&&tv.firstElementChild&&!tv.querySelector('.cal')){const f=tv.firstElementChild.classList.contains('wkstrip')?tv.firstElementChild.nextElementSibling:tv.firstElementChild;if(f)wkStrip(S.tiktok,f)}
+}
+function wkStrip(arr,anchor){const m0=wkMon(TODAY),m1=new Date(m0);m1.setDate(m0.getDate()+7);const e1=new Date(m1);e1.setDate(m1.getDate()+6);
+  const k1=ymd(m1),k2=ymd(new Date(m1.getFullYear(),m1.getMonth(),m1.getDate()+7));const fri=new Date(m0);fri.setDate(m0.getDate()+4);
+  const sig=TODAY+'|'+arr.length+'|'+arr.filter(x=>x.date>=k1&&x.date<k2).map(x=>x.date+x.status).join(',');
+  let strip=anchor.previousElementSibling&&anchor.previousElementSibling.classList.contains('wkstrip')?anchor.previousElementSibling:null;
+    const nx=arr.filter(x=>x.date>=k1&&x.date<k2);const ok=x=>x.status==='Ready'||x.status==='Scheduled';
+    const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HR=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+    const idd=d=>`${d.getDate()} ${BL[d.getMonth()]}`;let filled=0,ready=0;
+    const dots=HR.map((h,i)=>{const d=new Date(m1);d.setDate(m1.getDate()+i);const k=ymd(d);const its=nx.filter(x=>x.date===k);
+      const st=!its.length?'e':its.every(ok)?'r':'d';if(its.length)filled++;if(st==='r')ready++;
+      return `<span class="wkd ${st}" title="${h} ${idd(d)}: ${!its.length?'belum ada konten':st==='r'?'siap tayang':'masih dikerjakan'}"><i></i><small>${h}</small></span>`}).join('');
+    const done=ready===7;const late=!done&&TODAY>ymd(fri);
+    const msg=done?'Semua konten minggu depan sudah siap':filled<7?`${7-filled} hari belum ada konten`:`${7-ready} konten belum siap tayang`;
+    const html=`<span class="wkic">${done?'✓':'✎'}</span><span class="wkt"><b>Siapkan minggu depan</b><small>${idd(m1)} – ${idd(e1)} · ${msg}</small></span><span class="wkdots">${dots}</span><span class="wkdl${late?' late':''}${done?' ok':''}">${done?'Siap':late?'Lewat target':'Target '+HR[4]+', '+idd(fri)}</span>`;
+  if(!strip){strip=document.createElement('div');strip.className='wkstrip';anchor.parentNode.insertBefore(strip,anchor)}
+  strip.classList.toggle('done',done);if(strip.dataset.sig!==sig){strip.innerHTML=html;strip.dataset.sig=sig}
+}
+let wkRaf=0;new MutationObserver(()=>{if(wkRaf)return;wkRaf=requestAnimationFrame(()=>{wkRaf=0;try{wkMark()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3172,6 +3206,42 @@ body.touchdev .ig .tile .dt{opacity:1!important}
 .ig .tile:has(.ttoday):hover .ttoday{opacity:0}
 body.touchdev .ig .tile:has(.ttoday) .dt{opacity:0!important}
 body:not(.touchdev) .ig .tile:has(.ttoday):hover .dt{opacity:1}
+</style>
+<style>
+/* minggu depan (disiapkan) & minggu ini (tayang) di kalender bulanan */
+.cal .day.nextw{background:light-dark(#f3f8ff,#16202c)}
+.cal .wkl{position:absolute;top:6px;left:6px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;line-height:1.5;z-index:1;pointer-events:none}
+.cal .day:hover .wkl{opacity:0}
+.wkl.wk0{background:light-dark(#e3f1d9,#1d3312);color:light-dark(#2d5a10,#b6d99a)}
+.wkl.wk1{background:light-dark(#dceafc,#13304f);color:light-dark(#0c447c,#a9cdf5)}
+.cal .day.nwempty::after{content:'+ Tambah';position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:12px;color:light-dark(#2f6fc0,#8bb8ee);border:1px dashed light-dark(#9cc2f2,#2f5f94);border-radius:8px;padding:6px 10px;pointer-events:none;white-space:nowrap}
+.cal .day.nwempty:hover::after{opacity:0}
+.wkstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);background:light-dark(#f3f8ff,#16202c);border:1px solid light-dark(#cfe0f7,#24405f);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.wkstrip .wkl{position:static;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;line-height:1.5}.wkstrip{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}.wkstrip>span:not(.wkl):not(.wkbar):not(.wkdl){overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wkstrip b{color:var(--txt,inherit);font-weight:600;font-size:13px}
+.wkstrip b,.wkstrip .wkl,.wkdl{flex:none}.wkbar{flex:none;width:90px;height:6px;border-radius:3px;background:light-dark(#dfe6ef,#2a3542);overflow:hidden;display:inline-block}
+.wkbar i{display:block;height:100%;background:#2f80ed;border-radius:3px}
+.wkdl{margin-left:auto;font-weight:600;color:light-dark(#7a4c05,#e7c07a)}
+.wkdl.late{color:var(--red)}
+</style>
+<style>
+/* strip minggu depan versi simpel */
+.wkstrip{gap:14px!important;padding:10px 14px!important;color:var(--txt,inherit)!important}
+.wkstrip.done{background:light-dark(#f1f8ea,#18240f)!important;border-color:light-dark(#cde4b8,#2c4519)!important}
+.wkic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:light-dark(#dceafc,#13304f);color:light-dark(#0c447c,#a9cdf5);font-size:14px}
+.wkstrip.done .wkic{background:light-dark(#e3f1d9,#1d3312);color:light-dark(#2d5a10,#b6d99a)}
+.wkt{display:flex;flex-direction:column;line-height:1.35;min-width:0;overflow:hidden}
+.wkt b{font-size:13.5px}.wkt small{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.wkdots{display:flex;gap:6px;margin-left:auto;flex:none}
+.wkd{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wkd i{width:12px;height:12px;border-radius:50%;border:1.5px solid light-dark(#c4c9d1,#4a5260);display:block}
+.wkd.d i{border-color:#2f80ed;background:light-dark(#cfe2fb,#1d3a5e)}
+.wkd.r i{border-color:#2f80ed;background:#2f80ed}
+.wkd small{font-size:10px;color:var(--mut)}
+.wkdl{font-size:12px;padding:4px 10px;border-radius:999px;background:light-dark(#fff3dc,#3a2a0c);color:light-dark(#7a4c05,#e7c07a)!important;margin-left:0!important}
+.wkdl.late{background:light-dark(#fde2e1,#3d1515);color:var(--red)!important}
+.wkdl.ok{background:light-dark(#e3f1d9,#1d3312);color:light-dark(#2d5a10,#b6d99a)!important}
+@media(max-width:700px){.wkdots small{display:none}.wkdl{display:none}}
 </style>
 </body>
 </html>
