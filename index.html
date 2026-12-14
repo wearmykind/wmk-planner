@@ -340,9 +340,9 @@ td input,td select{border-color:transparent;padding:4px 6px;font-size:13px;min-h
   <div class="desc" id="desc" contenteditable="true" spellcheck="false"><p>IG GRID Wear My Kind</p><ul><li><b>Menarik &amp; Aesthetic</b>: setiap post harus bagus dan clean</li><li><b>Harmonis &amp; Selaras</b>: keseluruhan feed rapi, menyatu, dan tidak terlalu ramai.</li></ul></div>
   <div class="dbbar">
     <div class="vtabs" id="tabs"></div>
+    <button class="vt nodate" id="nodate">Content Brief (0)</button>
     <span class="sp"></span>
     <div class="tool">
-      <button class="nodate" id="nodate">No date (0)</button>
       <button class="ib" id="fBtn" title="Filter" aria-label="Filter"><svg viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg></button>
       <button class="ib" id="sBtn" title="Urutkan" aria-label="Urutkan"><svg viewBox="0 0 20 20"><path d="M6 4v12M3 7l3-3 3 3M14 16V4M11 13l3 3 3-3"/></svg></button>
       <input id="q" type="search" placeholder="Cari…" aria-label="Cari konten" hidden>
@@ -891,7 +891,7 @@ function renderBoard(items){const g=curView().group||'pillar';const keys=(OPT[g]
 function render(){
   const items=list();
   $('view').innerHTML=V.nodate?renderBrief():{cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](items);
-  $('nodate').textContent=`Content Brief (${S.items.filter(x=>!x.date).length})`;$('nodate').classList.toggle('on',V.nodate);
+  $('nodate').textContent=`Content Brief (${S.items.filter(x=>!x.date&&!isBlankIt(x)).length})`;$('nodate').classList.toggle('on',V.nodate);
   renderTabs();renderGrid();if(V.open)fillPeek();rerenderStory();rerenderTT();
 }
 const vtype=()=>(S.views.find(v=>v.id===V.view)||S.views[0]).type;
@@ -938,7 +938,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected)return;if(!e.targ
 
 $('q').addEventListener('input',e=>{V.q=e.target.value;render()});
 $('nodate').addEventListener('click',()=>{V.nodate=!V.nodate;render()});
-function renderBrief(){const its=S.items.filter(x=>!x.date&&(!V.q||(x.name+' '+x.brief+' '+x.caption).toLowerCase().includes(V.q.toLowerCase())));const tx=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent};
+function renderBrief(){const its=S.items.filter(x=>!x.date&&!isBlankIt(x)&&(!V.q||(x.name+' '+x.brief+' '+x.caption).toLowerCase().includes(V.q.toLowerCase())));const tx=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent};
   return `<div class="brf"><div class="brfh"><div><b>Content Brief</b><small>Ide konten yang belum punya tanggal. Isi tanggal kalau sudah oke, nanti otomatis masuk ke Content Calendar &amp; Content Table.</small></div><button class="twkp brfadd" data-tadd="none" aria-label="Tambah brief" title="Tambah brief">+</button></div>
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];return `<div class="brc"><button class="brct" data-open="${it.id}">${m?`<img class="ccth" src="${esc(m.src)}" alt="" data-fb="" data-h="${hue(it.id)}" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'')}</b>${tx(it.brief)?`<small>${esc(tx(it.brief))}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-bdate="${it.id}" aria-label="Jadwalkan ${esc(it.name||'brief')}"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten baru.</div>'}</div></div>`}
 $('view').addEventListener('change',e=>{const i=e.target.closest('[data-bdate]');if(!i||!i.value)return;const it=get(i.dataset.bdate);if(!it)return;it.date=i.value;save();render();toast('Masuk ke kalender: '+fmt(i.value))});
@@ -1170,7 +1170,7 @@ function applyTpl(it,k){if(k==='empty'){it.tplDone=true;it.body=[{id:uid(),t:'p'
 const isH=()=>String(V.open||'').startsWith('h:');
 const cur=()=>isH()?S.hl.find(h=>'h:'+h.id===V.open):get(V.open);
 function openPeek(id,focus){V.open=id;fillPeek();if(CL.me)presTrack();$('peek').classList.add('open');$('scrim').classList.add('on');if(focus)setTimeout(()=>$('pName')?.focus(),230)}
-function closePeek(){V.open=null;if(CL.me)presTrack();$('peek').classList.remove('open');$('scrim').classList.remove('on')}
+function closePeek(){const _oid=V.open;V.open=null;setTimeout(()=>dropBlank(_oid),0);if(CL.me)presTrack();$('peek').classList.remove('open');$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',closePeek);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.open)closePeek()});
 function fillPeek(){
@@ -1733,7 +1733,7 @@ const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,
 function icsOf(list){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//WMK Planner//ID','CALSCALE:GREGORIAN'];list.filter(it=>it.date).forEach(it=>{const s=evStart(it),e2=new Date(s.getTime()+30*6e4);L.push('BEGIN:VEVENT','UID:'+it.id+'@wmk-planner','DTSTAMP:'+icsT(new Date()),'DTSTART:'+icsT(s),'DTEND:'+icsT(e2),'SUMMARY:'+icsEsc(evText(it)),'DESCRIPTION:'+icsEsc(evDesc(it)));if(it.rem!==''&&it.rem!=null)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(evText(it)),'TRIGGER:-P'+(+it.rem?it.rem+'D':'T0M'),'END:VALARM');L.push('END:VEVENT')});L.push('END:VCALENDAR');return L.join('\r\n')}
 function remCtl(it){return it.date?`<div class="remc"><select data-p="rem" aria-label="Reminder"><option value=""${!it.rem&&it.rem!=='0'?' selected':''}>Tidak ada</option><option value="0"${it.rem==='0'?' selected':''}>Hari H</option><option value="1"${it.rem==='1'?' selected':''}>H-1</option><option value="3"${it.rem==='3'?' selected':''}>H-3</option></select><input type="time" data-p="remT" value="${esc(it.remT||'09:00')}" aria-label="Jam"><a class="gcal" href="${gcalURL(it)}" target="_blank" rel="noopener">+ Google Calendar</a><button class="gcal" data-ics="${it.id}">.ics</button></div>`:'<span class="emp" style="padding:0 6px">Isi tanggal dulu</span>'}
 function dueList(){const t=TODAY,tm=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),w=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));const all=S.items.concat(S.stories).filter(x=>x.date&&!isDone(x));
-  const lim=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-14));return {late:all.filter(x=>x.date<t&&x.date>=lim),today:all.filter(x=>x.date===t),tom:all.filter(x=>x.date===tm),week:all.filter(x=>x.date>tm&&x.date<=w)}}
+  const lim=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-14));return {late:[],today:all.filter(x=>x.date===t),tom:all.filter(x=>x.date===tm),week:all.filter(x=>x.date>tm&&x.date<=w)}}
 function renderBell(){const d=dueList();const n=d.late.length+d.today.length+d.tom.length;$('tBell').innerHTML=`<svg viewBox="0 0 20 20"><path d="M6 8a4 4 0 018 0c0 4 1.5 5 1.5 5h-11S6 12 6 8zM8.5 15.5a1.5 1.5 0 003 0"/></svg>${n?`<span class="bdg">${n}</span>`:''}`;
   if($('bellp').hidden)return;const sec=(l,a,c)=>a.length?`<h4 class="${c||''}">${l} · ${a.length}</h4>${a.sort((x,y)=>x.date.localeCompare(y.date)).map(x=>`<button data-goit="${x.id}"><time>${fmt(x.date)}</time><span>${esc(textOf(x.name)||'')}</span><span class="pill ${pc('status',x.status)}">${isStory(x)?'Story':x.type}</span></button>`).join('')}`:'';
   const perm='Notification' in window?Notification.permission:'unsupported';
@@ -2013,7 +2013,7 @@ function mergeRow(tb,r){const key=TBL[tb];if(!key||!r||!r.id)return false;const 
   const data=r.data!==undefined&&r.data!==null?r.data:(ob?ob.d:undefined);if(data===undefined)return false;
   const nb={d:data,pos:r.pos??(ob?ob.pos:0),del:!!r.deleted};B[r.id]=nb;if(String(r.id).startsWith('__'))return false;
   const i=arr.findIndex(x=>x.id===r.id);
-  if(nb.del){if(i<0)return false;const it=arr[i];arr.splice(i,1);hDel(key,r.id);if(V.open===r.id){closePeek();toast(`"${textOf(it.name||it.title)||'Konten'}" dihapus oleh anggota lain`)}return true}
+  if(nb.del){if(i<0)return false;const it=arr[i];arr.splice(i,1);hDel(key,r.id);if(V.open===r.id){closePeek();void 0}return true}
   if(i<0){if(ob&&!ob.del)return false;/* kamu baru menghapusnya, menunggu terkirim */insertByPos(tb,arr,clone(data),nb.pos);hArr(key,a=>{if(!a.some(x=>x.id===r.id))a.splice(Math.max(0,arr.findIndex(x=>x.id===r.id)),0,clone(data))});return true}
   const it=arr[i],od=ob?ob.d:{};let ch=false;
   for(const k of new Set([...Object.keys(od||{}),...Object.keys(data),...Object.keys(it)])){if(k==='id')continue;if(jeq(it[k],od[k])&&!jeq(it[k],data[k])){setK(it,k,data[k]);hItem(key,r.id,o=>setK(o,k,data[k]));ch=true}}
@@ -2061,13 +2061,13 @@ async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;let changed=fals
     for(const tb in TBL){if(!CL.base[tb])CL.base[tb]={};const {rows,snap}=buildRows(tb);if(!rows.length)continue;const arr=S[TBL[tb]]=S[TBL[tb]]||[],B=CL.base[tb];
       for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);const {data,error}=await CL.sb.rpc('wmk_patch',{tbl:tb,rows:part});if(error)throw error;
         for(const r of data||[]){B[r.id]={d:r.data,pos:r.pos??0,del:!!r.deleted};const it=arr.find(x=>x.id===r.id),sn=snap[r.id],sent=part.find(z=>z.id===r.id);
-          if(r.deleted){if(it&&!(sent&&sent.del)){arr.splice(arr.indexOf(it),1);hDel(TBL[tb],r.id);changed=true;if(V.open===r.id)closePeek();toast(`"${textOf(it.name||it.title)||'Konten'}" sudah dihapus anggota lain. Bisa dikembalikan dari Trash.`)}continue}
+          if(r.deleted){if(it&&!(sent&&sent.del)){arr.splice(arr.indexOf(it),1);hDel(TBL[tb],r.id);changed=true;if(V.open===r.id)closePeek();void 0}continue}
           if(it&&sn){for(const k of new Set([...Object.keys(r.data),...Object.keys(it)])){if(k==='id')continue;if(jeq(it[k],sn[k])&&!jeq(it[k],r.data[k])){setK(it,k,r.data[k]);hItem(TBL[tb],r.id,o=>setK(o,k,r.data[k]));changed=true}}}
           if(r.conflicts&&r.conflicts.length)conf.push({t:textOf((it||r.data).name||(it||r.data).title)||'konten',keys:r.conflicts,by:r.by})}}}
     if(canEditAny()){const {ops,snap}=wsOps();if(ops.length){const {data,error}=await CL.sb.rpc('wmk_ws_ops',{ops});if(error)throw error;if(isMap(data)){CL.wsBase=clone(data);
         for(const k of new Set([...Object.keys(data),...Object.keys(snap)])){if(wsSkip(k))continue;if(jeq(S[k],snap[k])&&!jeq(S[k],data[k])){setK(S,k,data[k]);hWs(k,null,data[k]);changed=true}}}}}
     syncSt('Tersimpan','ok');
-    if(conf.length){const c=conf[0];toast(`${c.by||'Anggota lain'} juga baru mengubah ${c.keys.map(flab).join(', ')} di "${c.t}". Versi kamu yang dipakai, versi sebelumnya ada di Riwayat.`)}}
+    if(conf.length){const c=conf[0];void 0}}
   catch(e){if(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))){syncSt('Tidak tersimpan: tidak ada izin','err');toast('Perubahan tidak tersimpan karena kamu tidak punya izin mengubah bagian ini');try{await cloudLoad({reset:true});changed=true}catch(_){}}
     else{syncSt(navigator.onLine?'Gagal simpan, mencoba lagi…':'Offline, menunggu koneksi…','err');clearTimeout(CL.rt);CL.rt=setTimeout(doPush,6000)}}
   finally{CL.busy=0;if(changed)remoteRender();if(CL.again){CL.again=0;doPush()}}}
@@ -2294,7 +2294,7 @@ function presPaint(){const bar=$('presBar');if(!bar)return;const o=PR.others;
   if(here.length){const t=`${here.map(u=>avHTML(u)).join('')}<span>${here.map(u=>esc(u.name)).join(', ')} juga membuka ini${here.some(u=>u.field)?' · '+here.filter(u=>u.field).map(u=>`${esc(u.name)} sedang mengubah ${esc(flab(u.field==='pName'?'name':u.field))}`).join(', '):''}</span>`;
     if(!ban){ban=document.createElement('div');ban.id='pkPres';const bar2=pk.querySelector('.pkbar');if(bar2)bar2.after(ban);else pk.prepend(ban)}if(ban.innerHTML!==t)ban.innerHTML=t}else if(ban)ban.remove();
   here.forEach(u=>{if(!u.field)return;const el=u.field==='body'?pk.querySelector('[data-body-of]'):(pk.querySelector(`[data-p="${CSS.escape(u.field)}"]`)||pk.querySelector('#'+CSS.escape(u.field)));const box=el&&(el.closest('.pr,.pb,.sec')||el);if(box){box.classList.add('prf');box.style.setProperty('--pc',ucol(u.uid));box.dataset.who=u.name+' sedang mengetik'}})}
-document.addEventListener('focusin',e=>{if(!CL.me)return;presTrack();const f=presField(e.target);if(!f||!V.open)return;const u=PR.others.find(x=>x.open===V.open&&x.field===f&&!x.away);const key=V.open+f;if(u&&PR.warned!==key){PR.warned=key;toast(`${u.name} sedang mengubah ${flab(f==='pName'?'name':f)} ini. Kalau kalian mengubah kolom yang sama, yang terakhir disimpan yang dipakai (versi lain tetap ada di Riwayat).`)}});
+document.addEventListener('focusin',e=>{if(!CL.me)return;presTrack();const f=presField(e.target);if(!f||!V.open)return;const u=PR.others.find(x=>x.open===V.open&&x.field===f&&!x.away);const key=V.open+f;if(u&&PR.warned!==key){PR.warned=key;void 0}});
 document.addEventListener('focusout',()=>{if(CL.me)presTrack()});
 addEventListener('hashchange',()=>{if(CL.me)presTrack()});
 
@@ -2405,7 +2405,7 @@ function ttCal(items){const y=V.tty??now.getFullYear(),m=V.ttm??now.getMonth();c
   return h+'</div>'}
 function ttBoard(items){return `<div class="board" style="grid-template-columns:repeat(${STATUS.length},minmax(220px,240px))">${STATUS.map(s=>{const c=items.filter(i=>i.status===s);return `<div class="col k-${pc('status',s).slice(2)}" data-ttst="${esc(s)}"><div class="ch"><span class="pill ${pc('status',s)}">${esc(s)}</span><span class="n">${c.length}</span></div>${c.map(ttCard).join('')}<button class="addc" data-ttadd="" data-ttaddst="${esc(s)}">+ New</button></div>`}).join('')}</div>`}
 function renderTTDB(){const v=V.ttv||'table',items=ttList();
-  $('ttbar').innerHTML=`<div class="vtabs">${TTV.map(([k,l])=>`<button class="vt${k===v?' on':''}" data-ttv="${k}"><span class="vi">${VI[k==='board'?'board':k==='cal'?'cal':'table']||''}</span> ${l}</button>`).join('')}</div><button class="vt ttbrfb${V.ttbrief?' on':''}" data-ttbrief="1">Content Brief (${S.tiktok.filter(x=>!x.date).length})</button><span class="sp"></span><input id="ttQ" type="search" placeholder="Cari…" value="${esc(V.ttq||'')}" aria-label="Cari TikTok"><button class="new" id="ttNew">New</button>`;
+  $('ttbar').innerHTML=`<div class="vtabs">${TTV.map(([k,l])=>`<button class="vt${k===v?' on':''}" data-ttv="${k}"><span class="vi">${VI[k==='board'?'board':k==='cal'?'cal':'table']||''}</span> ${l}</button>`).join('')}</div><button class="vt ttbrfb${V.ttbrief?' on':''}" data-ttbrief="1">Content Brief (${S.tiktok.filter(x=>!x.date&&!isBlankIt(x)).length})</button><span class="sp"></span><input id="ttQ" type="search" placeholder="Cari…" value="${esc(V.ttq||'')}" aria-label="Cari TikTok"><button class="new" id="ttNew">New</button>`;
   $('ttview').innerHTML=V.ttbrief?ttBriefBoard():v==='cal'?ttCal(items):v==='board'?ttBoard(items):ttTable(items)}
 function renderTT(){const p=ttp();if(!p)return;$('ttPage').innerHTML=`${headHTML(p)}<div class="spg ttpg${p.cover?' hasc':''}">${ctlHTML(p)}<h1 class="sttl" id="ttTitle" contenteditable="true" spellcheck="false">${esc(p.title||'WMK TikTok Planner')}</h1>
   <p class="achint">Rencana konten TikTok. Posting otomatis ke TikTok baru bisa setelah aplikasi lolos audit TikTok, jadi untuk sekarang posting manual dari aplikasi TikTok lalu isi link-nya di konten.</p>
@@ -2769,7 +2769,7 @@ function ttBrief(it){const t=textOf(it.brief)||'';const urls=[...new Set((t.matc
 (()=>{const hide=()=>{const b=document.getElementById('bootld');if(b&&!b.classList.contains('out')){b.classList.add('out');setTimeout(()=>b.remove(),250)}};const go=()=>setTimeout(()=>requestAnimationFrame(hide),150);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();setTimeout(hide,3000)})();
 
 /* TikTok: Content Brief (ide tanpa tanggal) */
-function ttBriefBoard(){const q=(V.ttq||'').toLowerCase();const its=S.tiktok.filter(x=>!x.date&&(!q||((x.name||'')+' '+textOf(x.brief||'')+' '+(x.caption||'')).toLowerCase().includes(q)));
+function ttBriefBoard(){const q=(V.ttq||'').toLowerCase();const its=S.tiktok.filter(x=>!x.date&&!isBlankIt(x)&&(!q||((x.name||'')+' '+textOf(x.brief||'')+' '+(x.caption||'')).toLowerCase().includes(q)));
   return `<div class="brf"><div class="brfh"><div><b>Content Brief</b><small>Ide konten TikTok yang belum punya tanggal. Isi tanggal kalau sudah oke, nanti otomatis masuk ke Calendar &amp; Table.</small></div><button class="twkp brfadd" data-ttbnew="1" aria-label="Tambah brief" title="Tambah brief">+</button></div>
   <div class="brfg">${its.map(it=>{const m=srcs(it)[0];const b=textOf(it.brief||'');return `<div class="brc"><button class="brct" data-ttopen="${it.id}">${m?`<img class="ccth" src="${esc(it.cover||m.src)}" alt="" loading="lazy">`:''}<span><b class="${it.name?'':'ph2'}">${esc(it.name||'')}</b>${b?`<small>${esc(b)}</small>`:''}</span></button><div class="brcf">${it.type?`<span class="pill ${pc('type',it.type)}">${esc(it.type)}</span>`:''}${it.pillar?`<span class="pill ${pc('pillar',it.pillar)}">${esc(it.pillar)}</span>`:''}<span class="sp"></span><label class="brcd" title="Jadwalkan">📅 <input type="date" data-ttbdate="${it.id}" aria-label="Jadwalkan"></label></div></div>`}).join('')||'<div class="empty">Belum ada brief. Klik + untuk menulis ide konten TikTok baru.</div>'}</div></div>`}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#ttPage'))return;
@@ -2777,6 +2777,11 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(t.closest('[data-ttv]'))V.ttbrief=false;
   if(t.closest('[data-ttbnew]')){newTT('');return}},true);
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ttbdate]');if(!i||!i.value)return;const it=get(i.dataset.ttbdate);if(!it)return;it.date=i.value;save();i.blur();renderTTDB();if($('ttPrev'))$('ttPrev').innerHTML=renderTTPrev();toast('Masuk ke kalender: '+fmt(i.value))});
+
+/* draft kosong (tanpa tanggal & tanpa isi) tidak ditampilkan dan dibuang saat detail ditutup */
+function isBlankIt(x){const t=v=>(typeof v==='string'?v:textOf(v||'')).trim();return !t(x.name)&&!t(x.brief)&&!t(x.caption)&&!x.canva&&!x.link&&!x.ttlink&&!x.cover&&!(x.imgs||[]).length&&!(Array.isArray(x.body)&&x.body.some(b=>b&&String(b.x||'').trim()))}
+function dropBlank(id){if(!id)return;for(const arr of [S.items,S.tiktok]){const i=(arr||[]).findIndex(x=>x.id===id);if(i>=0&&!arr[i].date&&isBlankIt(arr[i])){arr.splice(i,1);save();render();if(typeof rerenderTT==='function')rerenderTT();return}}if(V.nodate)render();if(V.ttbrief&&typeof renderTTDB==='function'&&document.getElementById('ttview'))renderTTDB()}
+presPaint=function(){const b=document.getElementById('presBar');if(b)b.innerHTML='';document.querySelectorAll('#pkPres').forEach(x=>x.remove())};
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3433,5 +3438,11 @@ body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}
 </style>
 <style>#ttbar:has(.ttbrfb.on) .vt[data-ttv].on{background:none!important;font-weight:inherit;color:var(--mut)}#ttbar .ttbrfb.on{background:light-dark(#eef4fd,#16202c)!important}</style>
 <style>#sbAct{display:none!important}</style>
+<style>
+/* tanpa ikon di tab, tanpa tanda anggota online */
+.vt .vi{display:none!important}
+#presBar,.presbar,.pfed,.fedit{display:none!important}
+</style>
+<style>.dbbar>#nodate.vt{margin-left:2px;background:none;border:0}.dbbar>#nodate.vt.on{background:light-dark(#eef4fd,#16202c)!important;color:#2f80ed}</style>
 </body>
 </html>
