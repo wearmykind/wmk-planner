@@ -1228,9 +1228,9 @@ const TPL={post:{name:'Single Post',type:'Post',body:[['h2','Konsep visual'],['p
 function addFromTpl(k){addItem('');const it=S.items[S.items.length-1];applyTpl(it,k)}
 
 function renderLight(){clearTimeout(renderLight.t);renderLight.t=setTimeout(()=>{$('view').innerHTML=V.nodate?renderBrief():{cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](list());renderGrid();if(V.page==='story')renderStoryDB()},300)}
-async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await imgIn(f))}if(!isStory(it))it.source='upload';save();render()}
+async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);thMake(it.video,f,true);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await imgIn(f))}if(!isStory(it))it.source='upload';save();render()}
 /* Foto: di versi online, file asli disimpan ke R2 tanpa dikompres (kualitas penuh). Hanya file > 4 MB atau format lain yang diperkecil dengan kualitas tinggi. */
-async function imgIn(f){if(CL.me){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<=4*1024*1024){try{return await cloudUp(f)}catch(e){toast(e.message)}}return shrink(f,2160,.92)}return shrink(f)}
+async function imgIn(f){if(CL.me){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<=4*1024*1024){try{const u=await cloudUp(f);thMake(u,f,false);return u}catch(e){toast(e.message)}}return shrink(f,2160,.92)}return shrink(f)}
 function shrink(f,max=1080,q=.82){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(f)})}
 
 /* ---------- toast + undo ---------- */
@@ -2952,6 +2952,44 @@ function blkMove(f,dir){const o=f.o,i=f.i,lv=o.body[i].lv||0,n=span(o,i);
   const row=document.querySelector(`#docPage [data-row="${id}"]`);if(row){row.classList.add('moved');setTimeout(()=>row.classList.remove('moved'),500);row.scrollIntoView({block:'nearest'})}return true}
 document.addEventListener('keydown',e=>{if(!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;const bx=e.target.closest&&e.target.closest('#docPage .bx[data-b]');if(!bx)return;
   e.preventDefault();e.stopPropagation();const f=findBlk(bx.dataset.b);if(f)blkMove(f,e.key==='ArrowUp'?-1:1)},true);
+
+/* ---------- Thumbnail ringan: kalender, grid & tabel memuat versi kecil (±60 kB), bukan file asli beberapa MB ---------- */
+const R2DIRECT='https://pub-4b0734c7d2d5409d90998dcf89447862.r2.dev';
+const TH=()=>(S.thumbs&&typeof S.thumbs==='object')?S.thumbs:(S.thumbs={});
+const thIsVid=u=>/\.(mp4|mov|webm|m4v)$/i.test(u),thIsImg=u=>/\.(jpe?g|png|webp|gif)$/i.test(u);
+const thUrl=t=>t.startsWith('/img/')?R2PUB+t.slice(4):t;
+function thKey(src){src=String(src||'').split('#')[0];if(!src)return null;if(src.startsWith('/img/'))return src;for(const P of [R2PUB,R2DIRECT])if(P.startsWith('http')&&src.startsWith(P+'/'))return '/img'+src.slice(P.length);
+  try{const u=new URL(src,location.href);if(u.origin===location.origin&&u.pathname.startsWith('/img/'))return u.pathname}catch(_){}return null}
+function thOf(k){const t=k&&TH()[k];return typeof t==='string'&&t.startsWith('/img/')?t:null}
+const THBIG='#car,#dprev,.mbox,#lb,.lb,[data-nothumb]';
+function thApply(el){if(!el||!el.getAttribute||el.closest(THBIG))return;
+  if(el.tagName==='IMG'){const src=el.getAttribute('src');if(!src||el.dataset.thd===src)return;const t=thOf(thKey(src));if(!t)return;const ns=thUrl(t);el.dataset.full=src;el.dataset.thd=ns;el.setAttribute('src',ns);
+    el.addEventListener('error',()=>{if(el.dataset.full&&el.getAttribute('src')===ns){el.dataset.thd=el.dataset.full;el.setAttribute('src',el.dataset.full)}},{once:true});return}
+  if(el.tagName==='VIDEO'){const src=el.getAttribute('src');if(!src||src.startsWith('blob:')||el.controls||el.autoplay)return;const p=el.getAttribute('poster');
+    if(p){const tp=thOf(thKey(p));if(tp&&el.dataset.thp!==p){el.dataset.thp=thUrl(tp);el.setAttribute('poster',thUrl(tp))}}
+    else{const t=thOf(thKey(src));if(t){el.setAttribute('poster',thUrl(t));el.dataset.thp=thUrl(t)}}
+    if(el.getAttribute('poster')&&el.preload!=='none')el.preload='none'}}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){thApply(m.target);continue}m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.tagName==='IMG'||n.tagName==='VIDEO')thApply(n);n.querySelectorAll&&n.querySelectorAll('img,video').forEach(thApply)})}})
+  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+function thFrame(src,cors){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';if(cors)v.crossOrigin='anonymous';let done=0;const to=setTimeout(()=>{if(!done){done=1;v.removeAttribute('src');v.load();rej(new Error('timeout'))}},25000);
+  v.addEventListener('loadeddata',()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(_){}},{once:true});
+  v.addEventListener('seeked',()=>{if(done)return;done=1;clearTimeout(to);try{const c=thCanvas(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{v.removeAttribute('src');v.load();b?res(b):rej(new Error('blob'))},'image/jpeg',.8)}catch(e){rej(e)}},{once:true});
+  v.addEventListener('error',()=>{if(!done){done=1;clearTimeout(to);rej(new Error('video'))}},{once:true});v.src=src})}
+function thCanvas(w,h){const k=Math.min(1,640/Math.max(w||1,h||1));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));return c}
+async function thFromBlob(b){const bm=await createImageBitmap(b);const c=thCanvas(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return await new Promise((res,rej)=>c.toBlob(x=>x?res(x):rej(new Error('blob')),'image/jpeg',.8))}
+async function thMake(k,file,isVid){try{if(!CL.me||!k||!String(k).startsWith('/img/')||thOf(k))return;let tb;
+    if(file){tb=isVid?await thFrame(URL.createObjectURL(file),false):await thFromBlob(file)}
+    else if(thIsVid(k)){try{tb=await thFrame(R2DIRECT+k.slice(4),true)}catch(_){tb=await thFrame(k,false)}}
+    else{let r=null;try{r=await fetch(R2DIRECT+k.slice(4),{mode:'cors'});if(!r.ok)r=null}catch(_){r=null}if(!r)r=await fetch(k);if(!r.ok)throw new Error('HTTP '+r.status);tb=await thFromBlob(await r.blob())}
+    if(!tb||tb.size<200)throw new Error('kosong');const u=await cloudUp(tb);TH()[k]=u;save();document.querySelectorAll('img,video').forEach(thApply)}
+  catch(e){if(!file){TH()[k]='x';save()}}}
+let thRun=0;
+async function thBackfill(){if(thRun||!CL.me||!CL.loaded||document.hidden)return;thRun=1;try{const T=TH(),vals=new Set(Object.values(T)),want=new Set();
+    const walk=(v,d)=>{if(d>12)return;if(typeof v==='string'){if(v.startsWith('/img/')&&(thIsImg(v)||thIsVid(v))&&!(v in T)&&!vals.has(v))want.add(v)}else if(Array.isArray(v))v.forEach(x=>walk(x,d+1));else if(v&&typeof v==='object')for(const kk in v)walk(v[kk],d+1)};
+    for(const k in S)if(k!=='thumbs')walk(S[k],0);
+    let n=0;for(const k of want){if(document.hidden||!CL.me)break;if(k in TH())continue;await thMake(k,null,thIsVid(k));if(++n>=40)break;await new Promise(r=>setTimeout(r,500))}}
+  finally{thRun=0}}
+setInterval(thBackfill,90000);setTimeout(thBackfill,15000);
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
