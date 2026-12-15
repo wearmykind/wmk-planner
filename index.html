@@ -2789,6 +2789,17 @@ const CVR=new Set();
 async function cvResolve(it){const u=it&&it.link;if(!u||!/canva\.link\//i.test(u)||CVR.has(it.id))return;CVR.add(it.id);
   try{const r=await fetch('/api/linkprev?resolve=1&url='+encodeURIComponent(u));const o=await r.json();if(o.final&&canva(o.final)&&it.link===u){it.canva=o.final;it.link='';it.source='canva';save();render();if(typeof rerenderStory==='function')rerenderStory();if(typeof canvaAuto==='function')canvaAuto(it.id)}}catch(_){}}
 setInterval(()=>{[...(S.items||[]),...(S.stories||[])].filter(x=>x.link&&!x.canva&&/canva\.link\//i.test(x.link)&&!CVR.has(x.id)).slice(0,5).forEach(cvResolve)},4000);
+
+/* TikTok table: garis & kolom bisa di-resize (lebar disimpan per browser) */
+function ttColW(){try{return JSON.parse(localStorage.getItem('wmk-ttcolw')||'{}')}catch(_){return {}}}
+function ttResInit(){document.querySelectorAll('#ttview table.ttt').forEach(t=>{const cols=t.querySelectorAll('col'),ths=t.querySelectorAll('thead th');if(!cols.length||t.dataset.res)return;t.dataset.res='1';const W=ttColW();
+  ths.forEach((th,i)=>{const k=th.textContent.trim();if(W[k]&&cols[i])cols[i].style.width=W[k]+'px';th.style.position='relative';const h=document.createElement('span');h.className='ttres';h.title='Geser untuk ubah lebar kolom';th.appendChild(h);
+    h.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();const c=cols[i];if(!c)return;const x0=e.clientX,w0=th.getBoundingClientRect().width;document.body.classList.add('ttresing');h.classList.add('on');
+      const mv=ev=>{c.style.width=Math.max(50,Math.round(w0+ev.clientX-x0))+'px'};
+      const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);document.body.classList.remove('ttresing');h.classList.remove('on');const W2=ttColW();W2[k]=parseInt(c.style.width);try{localStorage.setItem('wmk-ttcolw',JSON.stringify(W2))}catch(_){}};
+      document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});
+    h.addEventListener('dblclick',e=>{e.stopPropagation();const W2=ttColW();delete W2[k];try{localStorage.setItem('wmk-ttcolw',JSON.stringify(W2))}catch(_){}renderTTDB()})})})}
+new MutationObserver(()=>{if(document.querySelector('#ttview table.ttt:not([data-res])'))ttResInit()}).observe(document.body,{childList:true,subtree:true});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3487,5 +3498,23 @@ body.lgmini .rlogo .lgf{display:none}body.lgmini .rlogo .lgm{display:block}
 .tile.moved::before{border:3px solid #f0a020!important}
 .tile.moved::after{content:'Dipindah';width:auto;padding:0 8px;height:20px;line-height:20px;font-size:10.5px;font-weight:700;color:#fff;background:#e08a00;border-radius:999px}
 </style>
+<style>
+/* garis tabel TikTok */
+#ttview .ttt th,#ttview .ttt td{border:1px solid var(--line)}
+#ttview .ttt{border:1px solid var(--line)}
+#ttview .ttt th{background:light-dark(#fafaf9,#1c1c1c)}
+.ttres{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2}
+.ttres:hover,.ttres.on{background:#2f80ed;opacity:.5}
+body.ttresing{cursor:col-resize;user-select:none}
+</style>
+<style>
+/* samakan tabel Feed & Story dengan TikTok: garis penuh + header abu-abu */
+#view .nt,#sview .nt,.nt{border:1px solid var(--line)!important;border-collapse:collapse}
+.nt th,.nt td{border:1px solid var(--line)!important}
+.nt th:last-child,.nt td:last-child{border-right:1px solid var(--line)!important}
+.nt thead th{background:light-dark(#fafaf9,#1c1c1c)}
+.nt thead th:hover{background:var(--hov)}
+</style>
+<style>.nt th .th svg{display:none!important}.nt th .th{gap:0!important}</style>
 </body>
 </html>
