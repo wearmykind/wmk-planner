@@ -2005,7 +2005,26 @@ const wsSkip=k=>ARRK.includes(k)||LOCALK.includes(k);
 const wsOf=()=>{const o={};for(const k in S)if(!wsSkip(k))o[k]=S[k];return o};
 CL.base={};CL.wsBase={};
 async function selAll(tb){const out=[];for(let f=0;;f+=1000){const {data,error}=await CL.sb.from(tb).select('id,data,pos,deleted').range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)return out}}
-function setK(o,k,v){if(v===undefined)delete o[k];else o[k]=clone(v)}
+function setK(o,k,v){if(k==='body'&&Array.isArray(o[k])&&Array.isArray(v)){syncArr(o[k],v);return}if(v===undefined)delete o[k];else o[k]=clone(v)}
+/* isi halaman disalin ke objek yang sama (tidak diganti), supaya yang sedang diketik tidak terlepas & hilang */
+function syncBlk(lb,sb){const lc=Array.isArray(lb.cols)?lb.cols:null;const c=clone(sb);for(const k of Object.keys(lb))if(!(k in c))delete lb[k];
+  for(const k in c){if(k==='cols'&&lc&&Array.isArray(c.cols)){const byId={};lc.forEach(x=>byId[x.id]=x);const out=c.cols.map(sc=>{const l=byId[sc.id];if(l){if(!Array.isArray(l.body))l.body=[];syncArr(l.body,sc.body||[]);for(const kk in sc)if(kk!=='body'&&kk!=='id')l[kk]=sc[kk];return l}return sc});lc.splice(0,lc.length,...out);lb.cols=lc}else lb[k]=c[k]}}
+function syncArr(local,server){const byId={};local.forEach(b=>{if(b&&b.id)byId[b.id]=b});const out=(server||[]).map(sb=>{const lb=sb&&byId[sb.id];if(lb){syncBlk(lb,sb);return lb}return clone(sb)});local.splice(0,local.length,...out)}
+/* gabung 3 arah per blok: perubahan lokal tetap dipakai, perubahan orang/tab lain juga tidak ditimpa */
+function mergeArr(base,local,server){base=base||[];server=server||[];const bI={},lI={},sI={};base.forEach(b=>bI[b.id]=b);local.forEach(b=>lI[b.id]=b);server.forEach(b=>sI[b.id]=b);const out=[];
+  server.forEach(sb=>{const lb=lI[sb.id],bb=bI[sb.id];
+    if(lb){if(jeq(lb,bb)){syncBlk(lb,sb)}else if(lb.t==='cols'&&sb.t==='cols'&&bb&&bb.t==='cols'){const bc={},sc={};(bb.cols||[]).forEach(c=>bc[c.id]=c);(sb.cols||[]).forEach(c=>sc[c.id]=c);(lb.cols||[]).forEach(c=>{if(sc[c.id]&&bc[c.id]){if(!Array.isArray(c.body))c.body=[];mergeArr(bc[c.id].body,c.body,sc[c.id].body)}})}out.push(lb)}
+    else if(!bb||!jeq(bb,sb))out.push(clone(sb))});
+  local.forEach((lb,i)=>{if(sI[lb.id]||bI[lb.id])return;let at=0;for(let j=i-1;j>=0;j--){const k=out.indexOf(local[j]);if(k>=0){at=k+1;break}}out.splice(at,0,lb)});
+  local.splice(0,local.length,...out);return local}
+async function guardStale(tb,part,snap){const ids=part.filter(r=>r.patch&&r.base&&Object.keys(r.patch).length).map(r=>r.id);if(!ids.length)return false;
+  const {data,error}=await CL.sb.from(tb).select('id,data').in('id',ids);if(error||!data)return false;let ch=false;const arr=S[TBL[tb]]||[];
+  for(const row of data){const r=part.find(x=>x.id===row.id);const it=arr.find(x=>x.id===row.id);if(!r||!it||!row.data)continue;
+    for(const k of Object.keys(r.patch)){if(!(k in r.base))continue;const cur=row.data[k];if(jeq(cur,r.base[k])||jeq(cur,r.patch[k]))continue;
+      if(k==='body'&&Array.isArray(it.body)&&Array.isArray(cur)){mergeArr(r.base[k],it.body,cur);r.patch[k]=clone(it.body);ch=true}
+      r.base[k]=cur===undefined?null:clone(cur)}
+    if(snap)snap[row.id]=clone(it)}
+  return ch}
 /* perubahan dari orang lain juga dicatat di titik awal undo, supaya Undo hanya membalik perubahan kamu */
 const hArr=(key,f)=>{if(HIST.obj){HIST.obj[key]=HIST.obj[key]||[];f(HIST.obj[key])}};
 const hItem=(key,id,f)=>{const o=HIST.obj&&(HIST.obj[key]||[]).find(x=>x.id===id);if(o)f(o)};
@@ -2062,7 +2081,7 @@ function wsOps(){const w=wsOf(),B=CL.wsBase||{},ops=[];
 async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;let changed=false;const conf=[];
   try{await liftImages();
     for(const tb in TBL){if(!CL.base[tb])CL.base[tb]={};const {rows,snap}=buildRows(tb);if(!rows.length)continue;const arr=S[TBL[tb]]=S[TBL[tb]]||[],B=CL.base[tb];
-      for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);const {data,error}=await CL.sb.rpc('wmk_patch',{tbl:tb,rows:part});if(error)throw error;
+      for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);try{if(await guardStale(tb,part,snap))changed=true}catch(_){}const {data,error}=await CL.sb.rpc('wmk_patch',{tbl:tb,rows:part});if(error)throw error;
         for(const r of data||[]){B[r.id]={d:r.data,pos:r.pos??0,del:!!r.deleted};const it=arr.find(x=>x.id===r.id),sn=snap[r.id],sent=part.find(z=>z.id===r.id);
           if(r.deleted){if(it&&!(sent&&sent.del)){arr.splice(arr.indexOf(it),1);hDel(TBL[tb],r.id);changed=true;if(V.open===r.id)closePeek();void 0}continue}
           if(it&&sn){for(const k of new Set([...Object.keys(r.data),...Object.keys(it)])){if(k==='id')continue;if(jeq(it[k],sn[k])&&!jeq(it[k],r.data[k])){setK(it,k,r.data[k]);hItem(TBL[tb],r.id,o=>setK(o,k,r.data[k]));changed=true}}}
@@ -3721,5 +3740,6 @@ body.colrzing{cursor:col-resize;user-select:none}
 @media(min-width:601px) and (hover:hover){#docPage .gut{display:flex!important;left:-26px;top:3px}#docPage .gut .bplus{display:none!important}#docPage .blk:hover>.gut{opacity:1}#docPage .t-cols>.gut{display:none!important}#docPage .cbody .gut{left:-22px}}
 #docPage .blk.moved{background:light-dark(rgba(35,131,226,.12),rgba(35,131,226,.25));transition:background .4s;border-radius:4px}
 </style>
+<style>#docPage .colctl .cgrip{width:auto!important;min-width:0!important;white-space:nowrap;text-align:left;letter-spacing:0;font-size:12.5px!important;padding:0 8px!important}#docPage .cbody .t-h3 .bx{background:light-dark(#f1f1ef,#2a2a2a);border-radius:6px;padding:3px 8px;font-size:19px!important}#docPage .cbody .t-h3{margin-top:6px}</style>
 </body>
 </html>
