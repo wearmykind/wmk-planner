@@ -964,7 +964,7 @@ view.addEventListener('dragover',e=>{const z=e.target.closest('.day,.col');if(z&
 view.addEventListener('drop',e=>{const z=e.target.closest('.day,.col');if(!z||!cardDrag)return;e.preventDefault();const it=get(cardDrag);if(z.dataset.day)it.date=z.dataset.day;else it[z.dataset.grp]=z.dataset.val;cardDrag=null;save();render()});
 view.addEventListener('dragend',()=>{cardDrag=null;view.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
 
-const COL={status:{Idea:'gray',Draft:'yellow',Review:'purple',Ready:'blue',Posted:'green'},pillar:{Product:'brown',Styling:'pink',Education:'purple',Lifestyle:'orange'},type:{Post:'gray',Carousel:'blue',Reels:'red'},source:{canva:'blue',upload:'gray',link:'orange'}};
+const COL={status:{Idea:'gray',Draft:'yellow',Review:'purple',Ready:'blue',Posted:'green'},pillar:{Product:'brown',Styling:'pink',Education:'purple',Lifestyle:'orange'},type:{Post:'blue',Carousel:'blue',Reels:'red'},source:{canva:'blue',upload:'gray',link:'orange'}};
 const PCOL=['green','brown','pink','purple','orange','blue','yellow','red'];
 const isDone=x=>(S.doneStatus||['Posted']).includes(x.status);
 const pc=(f,v)=>'c-'+(f==='pillar'?((S.pillarColor&&S.pillarColor[v])||(S.pillars.indexOf(v)<0?'gray':PCOL[S.pillars.indexOf(v)%8])):(f==='status'&&S.statusColor&&S.statusColor[v])?S.statusColor[v]:((COL[f]||{})[v]||'gray'));
@@ -3517,5 +3517,6 @@ body.ttresing{cursor:col-resize;user-select:none}
 </style>
 <style>.nt th .th svg{display:none!important}.nt th .th{gap:0!important}</style>
 <style>#ttview .ttt td{vertical-align:top}#ttview .ttt td.tday,#ttview .ttt td.dc{padding-top:6px}#ttview .ttt td select{margin-top:5px}#ttview .ttt td .pill{margin-top:5px}#ttview .ttt td select[data-tf="status"]{margin-top:1px}</style>
+<style>@media(min-width:601px){#main .page,#main .spg,#main .hp{padding-bottom:32px!important}}</style>
 </body>
 </html>
