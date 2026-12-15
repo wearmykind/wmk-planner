@@ -2709,8 +2709,8 @@ function wkStrip(arr,anchor){const m0=wkMon(TODAY),m1=new Date(m0);m1.setDate(m0
     const nx=arr.filter(x=>x.date>=k1&&x.date<k2);let sched=0;
     const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
     const dm=d=>`${d.getDate()} ${MO[d.getMonth()]}`;
-    const dots=DY.map((n,i)=>{const d=new Date(m1);d.setDate(m1.getDate()+i);const its=nx.filter(x=>x.date===ymd(d));const st=!its.length?'e':its.every(x=>x.status==='Scheduled')?'r':'d';if(st==='r')sched++;
-      return `<i class="wkd2 ${st}" title="${n}, ${dm(d)}: ${!its.length?'no content yet':st==='r'?'scheduled':'not scheduled yet'}"></i>`}).join('');
+    const dots=DY.map((n,i)=>{const d=new Date(m1);d.setDate(m1.getDate()+i);const its=nx.filter(x=>x.date===ymd(d));const hasT=its.some(x=>(textOf(x.name)||'').trim());const st=hasT?'r':its.length?'d':'e';if(its.length&&its.every(x=>x.status==='Scheduled'))sched++;
+      return `<i class="wkd2 ${st}" title="${n}, ${dm(d)}: ${!its.length?'no content yet':st==='r'?'title filled':'no title yet'}"></i>`}).join('');
     const done=sched===7;const late=!done&&TODAY>ymd(fri);
     const html=`<span class="wkl wk1">Next week</span><span class="wkr">${dm(m1)} – ${dm(e1)}</span><span class="wkdots2">${dots}</span><span class="wkn"><b>${sched}/7</b> scheduled content</span><span class="wkdl${late?' late':''}${done?' ok':''}">${done?'All scheduled':late?'Past due':'Due : Friday, '+dm(fri)}</span>`;
   if(!strip){strip=document.createElement('div');strip.className='wkstrip';anchor.parentNode.insertBefore(strip,anchor)}
@@ -3516,5 +3516,6 @@ body.ttresing{cursor:col-resize;user-select:none}
 .nt thead th:hover{background:var(--hov)}
 </style>
 <style>.nt th .th svg{display:none!important}.nt th .th{gap:0!important}</style>
+<style>#ttview .ttt td{vertical-align:top}#ttview .ttt td .shc,#ttview .ttt td .tday{padding-top:6px}</style>
 </body>
 </html>
