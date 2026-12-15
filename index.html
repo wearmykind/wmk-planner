@@ -1320,7 +1320,7 @@ $('sb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   if(d.pfav){const p=getP(d.pfav);p.fav=!p.fav;sbMenu=null;save();renderPage();return}
   if(d.pdup){const p=getP(d.pdup);const c=JSON.parse(JSON.stringify(p));c.id=uid();c.kind='doc';c.title=pgTitle(p)+' (copy)';c.fav=false;if(p.kind!=='doc'){c.body=[{id:uid(),t:'p',x:'Salinan halaman ini berupa halaman teks.'}]}else c.body=(c.body||[]).map(x=>({...x,id:uid()}));S.pages.splice(S.pages.indexOf(p)+1,0,c);sbMenu=null;save();go(c.id);return}
   if(d.pdelp){const del=new Set([d.pdelp]);let ch=true;while(ch){ch=false;S.pages.forEach(p=>{if(p.parent&&del.has(p.parent)&&!del.has(p.id)){del.add(p.id);ch=true}})}
-    const removed=S.pages.filter(p=>del.has(p.id));toTrash('page',pgTitle(removed.find(p=>p.id===d.pdelp)||removed[0]),removed);S.pages=S.pages.filter(p=>!del.has(p.id));sbMenu=null;save();if(del.has(V.page))go('feed');else renderSB();toast(`Halaman dipindah ke Trash`,true);return}
+    const removed=S.pages.filter(p=>del.has(p.id));toTrash('page',pgTitle(removed.find(p=>p.id===d.pdelp)||removed[0]),removed);S.pages=S.pages.filter(p=>!del.has(p.id));sbMenu=null;save();if(del.has(V.page)){const cp=getP(V.page)||removed.find(p=>p.id===V.page);const par=cp&&cp.parent&&!del.has(cp.parent)?cp.parent:'pages';go(par)}else if(V.page==='pages'){renderPage()}else renderSB();toast(`Halaman dipindah ke Trash`,true);return}
   if(b.id==='sbAdd'||b.id==='sbNew'){newPage(null);return}
   if(b.id==='sbClose'){$('app').classList.add('nosb');S.sbHidden=true;save();return}
   if(b.id==='sbSearch'){openSearch();return}
@@ -1997,7 +1997,8 @@ async function afterLogin(sess){const {data:prof}=await CL.sb.from('profiles').s
 const TBL={feed_items:'items',stories:'stories',pages:'pages',tiktok_items:'tiktok'};
 const ARRK=['items','stories','pages','tiktok'];
 const LOCALK=['recent','pmode','sbHidden','collapsed','scollapsed'];/* pilihan tampilan per orang, tidak dibagi ke tim */
-const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const canon=v=>{if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object'){return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'}return v===undefined?'null':JSON.stringify(v)};
+const jeq=(a,b)=>a===b||canon(a)===canon(b);
 const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
 const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const wsSkip=k=>ARRK.includes(k)||LOCALK.includes(k);
@@ -2855,6 +2856,10 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest('#dtb button'
   if(b.dataset.tt){dtbSet(b.dataset.tt,true);return}
   if(b.dataset.tins){dtbIns(b.dataset.tins);return}});
 document.addEventListener('change',e=>{const s=e.target.closest('#dtb [data-tb=style]');if(s){dtbSet(s.value,false)}const c=e.target.closest('#dtb [data-tb=cols]');if(c&&c.value){const n=c.value;c.value='';dtbIns('cols'+n)}});
+
+/* ---------- Jaga posisi scroll: re-render di halaman yang sama tidak lompat ke atas ---------- */
+{let lastPg=null;const _rp=renderPage;renderPage=function(){const same=V.page===lastPg;const y=scrollY,m=$('main'),my=m?m.scrollTop:0;const r=_rp.apply(this,arguments);lastPg=V.page;
+  if(same){const back=()=>{if(Math.abs(scrollY-y)>2)scrollTo(0,y);if(m&&Math.abs(m.scrollTop-my)>2)m.scrollTop=my};back();requestAnimationFrame(back)}return r}}
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3614,9 +3619,10 @@ body.ttresing{cursor:col-resize;user-select:none}
 .dsep{width:1px;height:20px;background:light-dark(#c7c7c7,#555);margin:0 5px}
 @media(max-width:600px){.dtb{gap:0;padding:4px;top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dtb::-webkit-scrollbar{display:none}.dtb>*{flex:none}.dtb button{width:30px;height:30px;min-height:30px}.dsep{margin:0 2px}}
 </style>
-<style>#docPage .t-cols .cols{gap:18px}#docPage .t-cols .col2{border:1px dashed light-dark(#e1dfdb,#3a3a3a);border-radius:10px;padding:8px 12px;min-height:44px}#docPage .t-cols .col2:focus-within{border-color:var(--blue)}#docPage .cbody .bx:empty::before{content:'Tulis di sini…';color:var(--mut)}</style>
+<style>#docPage .t-cols .cols{gap:18px}#docPage .t-cols .col2{border:1px dashed light-dark(#e1dfdb,#3a3a3a);border-radius:10px;padding:8px 12px;min-height:44px}#docPage .t-cols .col2:focus-within{border-color:var(--blue)}</style>
 <style>.dtb>*{flex:none}.yt.ytt{max-width:340px;aspect-ratio:9/16;height:auto}.yt.ytt iframe{width:100%;height:100%}</style>
 <style>.mbox:has(>.yt){display:block!important;width:100%}.mbox>.yt{width:min(100%,640px)}.mbox>.yt.ytt{width:min(100%,340px)}.mbox>.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px}</style>
 <style>@media(min-width:601px){#docPage .doc{max-width:1640px!important;margin:0 auto!important;padding:22px 32px 80px!important}.nidx{max-width:1640px!important;padding-left:32px!important;padding-right:32px!important}}@media(max-width:600px){#docPage .doc{max-width:none!important}}</style>
+<style>#docPage .cbody .blk{gap:4px}#docPage .cbody .bul{width:auto;min-width:10px;text-align:left;padding-left:0}#docPage .cbody .bx[data-ph]:empty::before,#docPage .cbody .bx:empty::after{content:none!important}#docPage .cbody .blk:only-child .bx:empty::before{content:none!important}</style>
 </body>
 </html>
