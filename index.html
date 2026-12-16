@@ -2084,11 +2084,11 @@ async function doPush(){if(CL.busy){CL.again=1;return}CL.busy=1;let changed=fals
       for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);try{if(await guardStale(tb,part,snap))changed=true}catch(_){}const {data,error}=await CL.sb.rpc('wmk_patch',{tbl:tb,rows:part});if(error)throw error;
         for(const r of data||[]){B[r.id]={d:r.data,pos:r.pos??0,del:!!r.deleted};const it=arr.find(x=>x.id===r.id),sn=snap[r.id],sent=part.find(z=>z.id===r.id);
           if(r.deleted){if(it&&!(sent&&sent.del)){arr.splice(arr.indexOf(it),1);hDel(TBL[tb],r.id);changed=true;if(V.open===r.id)closePeek();void 0}continue}
-          if(it&&sn){for(const k of new Set([...Object.keys(r.data),...Object.keys(it)])){if(k==='id')continue;if(jeq(it[k],sn[k])&&!jeq(it[k],r.data[k])){setK(it,k,r.data[k]);hItem(TBL[tb],r.id,o=>setK(o,k,r.data[k]));changed=true}}}
+          const stl=new Set(Array.isArray(r.stale)?r.stale:[]);if(it&&stl.size){for(const k of stl){if(k==='body'&&Array.isArray(it.body)&&Array.isArray(r.data.body)){mergeArr(sent&&sent.base?sent.base.body:[],it.body,r.data.body);changed=true}}CL.retry=1}if(it&&sn){for(const k of new Set([...Object.keys(r.data),...Object.keys(it)])){if(k==='id'||stl.has(k))continue;if(jeq(it[k],sn[k])&&!jeq(it[k],r.data[k])){setK(it,k,r.data[k]);hItem(TBL[tb],r.id,o=>setK(o,k,r.data[k]));changed=true}}}
           if(r.conflicts&&r.conflicts.length)conf.push({t:textOf((it||r.data).name||(it||r.data).title)||'konten',keys:r.conflicts,by:r.by})}}}
     if(canEditAny()){const {ops,snap}=wsOps();if(ops.length){const {data,error}=await CL.sb.rpc('wmk_ws_ops',{ops});if(error)throw error;if(isMap(data)){CL.wsBase=clone(data);
         for(const k of new Set([...Object.keys(data),...Object.keys(snap)])){if(wsSkip(k))continue;if(jeq(S[k],snap[k])&&!jeq(S[k],data[k])){setK(S,k,data[k]);hWs(k,null,data[k]);changed=true}}}}}
-    syncSt('Tersimpan','ok');
+    syncSt('Tersimpan','ok');if(CL.retry){CL.retry=0;setTimeout(cloudPush,300)}
     if(conf.length){const c=conf[0];void 0}}
   catch(e){if(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))){syncSt('Tidak tersimpan: tidak ada izin','err');toast('Perubahan tidak tersimpan karena kamu tidak punya izin mengubah bagian ini');try{await cloudLoad({reset:true});changed=true}catch(_){}}
     else{syncSt(navigator.onLine?'Gagal simpan, mencoba lagi…':'Offline, menunggu koneksi…','err');clearTimeout(CL.rt);CL.rt=setTimeout(doPush,6000)}}
