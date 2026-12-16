@@ -1965,7 +1965,7 @@ grid.addEventListener('dragleave',e=>{if(!e.relatedTarget||!grid.contains(e.rela
 grid.addEventListener('drop',async e=>{if(!hasFiles(e))return;const t=e.target.closest('.tile');grid.querySelectorAll('.fover').forEach(x=>x.classList.remove('fover'));if(!t)return;e.preventDefault();e.stopPropagation();const it=get(t.dataset.id);const fs=[...e.dataTransfer.files].filter(f=>/^(image|video)\//.test(f.type));if(!it||!fs.length)return;it.imgs=it.imgs||[];if(!it.canva||it.source!=='canva')it.source='upload';await upload(it,fs);toast(`${fs.length} file ditambahkan ke “${textOf(it.name)||'post'}”`)},true);
 
 /* ================= LOGIN + SINKRON SUPABASE (hanya saat di-host) ================= */
-const CLOUD_ON=/\.vercel\.app$/.test(location.hostname)||new URLSearchParams(location.search).has('cloud');
+const CLOUD_ON=(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(location.hostname))||new URLSearchParams(location.search).has('cloud');
 const SB_URL='https://cmmgewcgxeffclwzdiow.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNtbWdld2NneGVmZmNsd3pkaW93Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0NDkyOTMsImV4cCI6MjEwMzAyNTI5M30.d7VuqNHNPr1AbRZXGAuNWdV9HJ_pEgCAGsm8nOeyVsI',ID_SUFFIX='@wmkplanner.local';
 const CL={sb:null,me:null,last:{},busy:0,again:0,t:null,uiDirty:0};
 const normId=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v.replace(/\s+/g,'')+ID_SUFFIX};
