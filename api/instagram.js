@@ -13,7 +13,7 @@ const REDIRECT = 'https://wmk-planner.vercel.app/ig-callback';
 const SCOPES = 'instagram_business_basic,instagram_business_content_publish';
 
 const KEY = () => createHash('sha256').update('wmk-ig:' + process.env.IG_APP_SECRET).digest();
-function seal(o) { const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', KEY(), iv); const d = Buffer.concat([c.update(JSON.stringify(o)), c.final()]); return Buffer.concat([iv, c.getAuthTag(), d]).toString('base64url'); }
+function seal(o) { const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', KEY(), iv); const d = Buffer.concat([c.update(JSON.stringify(o), 'utf8'), c.final()]); return Buffer.concat([iv, c.getAuthTag(), d]).toString('base64url'); }
 function unseal(s) { const r = Buffer.from(String(s), 'base64url'); const d = createDecipheriv('aes-256-gcm', KEY(), r.subarray(0, 12)); d.setAuthTag(r.subarray(12, 28)); return JSON.parse(Buffer.concat([d.update(r.subarray(28)), d.final()]).toString()); }
 
 async function ownerOf(tok) {
