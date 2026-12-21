@@ -758,7 +758,7 @@ function bg(h){return 'background:var(--hov);color:var(--mut)'}
 function ph(it,label){const h=hue(it.id);return `<div class="ph" style="${bg(h)}">${esc(label||it.name)}</div>`}
 function vPosterOwn(it){return it.poster||it.cover||''}
 function vPoster(it){const c=canvaPart(it)[0];if(c&&c.src)return c.src;if(it.cover)return it.cover;if(it.poster)return it.poster;return ''}
-function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const p0=vPoster(it),s0=p0?{src:p0}:srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video><span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
+function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const p0=vPoster(it),s0=p0?{src:p0}:srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video>${p0?`<img class="vcov" src="${esc(p0)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const h=t.dataset.h;const d=document.createElement('div');d.className='ph';d.style.cssText=bg(+h);d.textContent=t.dataset.fb;t.replaceWith(d)}},true);
 
 function list(){return applyFS(list0(),'feed')}
@@ -2994,6 +2994,10 @@ async function thBackfill(){if(thRun||!CL.me||!CL.loaded||document.hidden)return
     let n=0;for(const k of want){if(document.hidden||!CL.me)break;if(k in TH())continue;await thMake(k,null,thIsVid(k));if(++n>=40)break;await new Promise(r=>setTimeout(r,500))}}
   finally{thRun=0}}
 setInterval(thBackfill,90000);setTimeout(thBackfill,15000);
+
+/* cover Canva/cover di atas video: hilang saat kursor mendekat (video jalan), muncul lagi saat kursor pergi */
+document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.tttile');if(h&&h.querySelector('.vcov'))h.classList.add('vplay')});
+document.addEventListener('mouseout',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.tttile');if(!h||(e.relatedTarget&&h.contains(e.relatedTarget)))return;h.classList.remove('vplay');h.querySelectorAll('video').forEach(v=>{try{v.pause();v.currentTime=0}catch(_){}})});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3785,5 +3789,6 @@ body.colrzing{cursor:col-resize;user-select:none}
 <style>#docPage .colctl .cgrip{width:auto!important;min-width:0!important;white-space:nowrap;text-align:left;letter-spacing:0;font-size:12.5px!important;padding:0 8px!important}#docPage .cbody .t-h3 .bx{background:light-dark(#f1f1ef,#2a2a2a);border-radius:6px;padding:3px 8px;font-size:19px!important}#docPage .cbody .t-h3{margin-top:6px}</style>
 <style>.fth.fvid{overflow:hidden}.fth.fvid video{width:100%!important;height:100%!important;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;background:#111}.fth.fvid i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}.thc .tvid{width:22px;height:28px;border-radius:3px;object-fit:cover;display:block;background:#111}.thc .tvw{position:relative;display:inline-block}.thc .tvw i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;color:#fff;font-size:8px;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}</style>
 <style>#pk .fcell .fadd{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.2;white-space:nowrap;color:var(--mut);padding:0 6px}#pk .fcell .fth+.fadd,#pk .fcell .fadd:not(:first-child){font-size:18px;width:46px;padding:0}</style>
+<style>.vcov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .15s;z-index:1}.vplay .vcov{opacity:0}.vbadge{z-index:2}#pk .vcov{display:none}</style>
 </body>
 </html>
