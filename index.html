@@ -756,6 +756,7 @@ function slides(it){const s=srcs(it);return s.length||pages(it.page).length}
 function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h}
 function bg(h){return 'background:var(--hov);color:var(--mut)'}
 function ph(it,label){const h=hue(it.id);return `<div class="ph" style="${bg(h)}">${esc(label||it.name)}</div>`}
+function vPosterOwn(it){return it.poster||it.cover||''}
 function vPoster(it){const c=canvaPart(it)[0];if(c&&c.src)return c.src;if(it.cover)return it.cover;if(it.poster)return it.poster;return ''}
 function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const p0=vPoster(it),s0=p0?{src:p0}:srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video><span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const h=t.dataset.h;const d=document.createElement('div');d.className='ph';d.style.cssText=bg(+h);d.textContent=t.dataset.fb;t.replaceWith(d)}},true);
@@ -872,7 +873,7 @@ function trow(it){const im=(it.imgs||[]).slice(0,3);const sl=V.sel.has(it.id);re
 <td><select class="pill ${pc('source',it.source)}" data-f="source" aria-label="Source"><option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>
 <td><input data-f="canva" value="${esc(it.canva)}" aria-label="Canva Link"></td>
 <td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>
-<td><button class="thc" data-open="${it.id}">${im.map(s=>`<img src="${esc(s)}" alt="">`).join('')}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPoster(it)?` poster="${esc(vPoster(it))}"`:''}></video><i>▶</i></span>`:''}</button></td>
+<td><button class="thc" data-open="${it.id}">${im.map(s=>`<img src="${esc(s)}" alt="">`).join('')}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPosterOwn(it)?` poster="${esc(vPosterOwn(it))}"`:''}></video><i>▶</i></span>`:''}</button></td>
 <td><button class="thc" data-open="${it.id}">${it.cover?`<img src="${esc(it.cover)}" alt="">`:''}</button></td>
 <td>${cellSel('type',it.type,1)}</td><td>${statusPill(it.status,'data-f="status"')}</td></tr>`}
 function renderTable(items){
@@ -1127,7 +1128,7 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest('[data-fm],[d
 document.addEventListener('keydown',e=>{if(e.target.id!=='fmLink')return;if(e.key==='Enter'){e.preventDefault();let u=e.target.value.trim();if(u&&!/^(https?:|mailto:)/i.test(u))u='https://'+u;fmtRestore();if(u)document.execCommand('createLink',false,u);fmtDone();fmtHide()}if(e.key==='Escape'){fmtHide();fmtRestore()}});
 const PT={text:'Text',number:'Number',date:'Date',checkbox:'Checkbox',url:'URL'};
 function statusPill(v,attr){const bad=v&&!STATUS.includes(v);return `<span class="spill ${bad?'c-none':pc('status',v)}"><select ${attr} aria-label="Status">${bad?'<option value="" disabled hidden selected>Pilih</option>':''}${STATUS.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select></span>`}
-function vidCell(it,html){const v=it&&it.video;if(!v)return html;return html.replace('<div class="fcell">',`<div class="fcell"><span class="fth fvid"><video src="${esc(v)}#t=0.1" muted playsinline preload="metadata"${vPoster(it)?` poster="${esc(vPoster(it))}"`:''}></video><i aria-hidden="true">▶</i><button data-rmv="1" aria-label="Hapus video">×</button></span>`)}
+function vidCell(it,html){const v=it&&it.video;if(!v)return html;return html.replace('<div class="fcell">',`<div class="fcell"><span class="fth fvid"><video src="${esc(v)}#t=0.1" muted playsinline preload="metadata"${vPosterOwn(it)?` poster="${esc(vPosterOwn(it))}"`:''}></video><i aria-hidden="true">▶</i><button data-rmv="1" aria-label="Hapus video">×</button></span>`)}
 function fileCell(list,rmAttr,inputId,accept,multi){return `<div class="fcell">${list.map((s,i)=>`<span class="fth"><img src="${esc(s)}" alt=""><button ${rmAttr}="${i}" aria-label="Hapus">×</button></span>`).join('')}<label class="fadd">${list.length?'＋':'＋ Tambah'}<input id="${inputId}" type="file" accept="${accept}"${multi?' multiple':''} hidden></label></div>`}
 function cpInput(p,v){const a=`data-cpv="${p.id}" aria-label="${esc(p.name)}"`;
   if(p.type==='checkbox')return `<input type="checkbox" ${a}${v?' checked':''} style="width:auto;margin:6px">`;
@@ -1136,8 +1137,9 @@ function cpInput(p,v){const a=`data-cpv="${p.id}" aria-label="${esc(p.name)}"`;
 function pageHTML(it){
   const P=(k,label,val,del)=>`<div class="pr"><span class="pl">${svg(k)}<span class="plt">${label}</span>${del?`<button class="pdel" data-pdel="${del}" aria-label="Hapus properti">×</button>`:''}</span><div class="pv">${val}</div></div>`;
   const B=(k,label,val)=>`<div class="pb"><span class="pl">${svg(k)}${label}</span><div class="pbv">${val}</div></div>`;
-  const n=Math.max(srcs(it).length,1);
-  const sl=Array.from({length:n},(_,i)=>`<div>${media(it,i)}</div>`).join('');
+  const upV=vids.get(it.id),upI=it.imgs||[],upN=(upV?1:0)+upI.length;
+  const n=upN||Math.max(srcs(it).length,1);
+  const sl=upN?(upV?`<div><video src="${esc(upV)}${upV.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${vPosterOwn(it)?` poster="${esc(vPosterOwn(it))}"`:''}></video><span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span></div>`:'')+upI.map(u=>`<div><img src="${esc(u)}" alt="" loading="lazy"></div>`).join(''):Array.from({length:n},(_,i)=>`<div>${media(it,i)}</div>`).join('');
   const empty=!it.tplDone&&(!it.body||!it.body.some(b=>b.x||b.t!=='p'));
   const tl=tplList();V.tsel=Math.min(V.tsel||0,tl.length);
   return `<div class="pkbar"><div class="grp"><button id="pClose" title="Tutup" aria-label="Tutup"><svg viewBox="0 0 20 20"><path d="M5 5l5 5-5 5M11 5l5 5-5 5"/></svg></button><button id="pMode" title="Ganti tampilan (side / center / full)" aria-label="Ganti tampilan"><svg viewBox="0 0 20 20"><path d="M11 4h5v5M9 16H4v-5M16 4l-6 6M4 16l6-6"/></svg></button></div>
@@ -1883,7 +1885,7 @@ const COLF={
  source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected></option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
  canva:{l:'Link',ic:'source',w:160,c:it=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="" aria-label="Link">${urlOpen(it.canva||it.link)}</div></td>`},
  page:{l:'Canva Page',ic:'page',w:96,c:it=>`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
- upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPoster(it)?` poster="${esc(vPoster(it))}"`:''}></video><i>▶</i></span>`:''}</button></td>`}},
+ upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPosterOwn(it)?` poster="${esc(vPosterOwn(it))}"`:''}></video><i>▶</i></span>`:''}</button></td>`}},
  type:{l:'Type',ic:'type',w:100,c:it=>`<td>${cellSel('type',it.type,1)}</td>`},
  status:{l:'Status',ic:'status',w:110,c:it=>`<td>${statusPill(it.status,'data-f="status"')}</td>`},
  caption:{l:'Caption',ic:'text',w:220,c:it=>`<td><textarea class="auto" rows="1" data-f="caption" aria-label="Caption">${esc(it.caption)}</textarea></td>`},
@@ -2412,7 +2414,7 @@ function ttRow(it){return `<tr data-ttid="${it.id}"><td class="dc"><span>${it.da
   <td><select class="pill ${pc('type',it.type)}" data-tf="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select></td>
   <td>${cellSel('pillar',it.pillar,1).replace('data-f=','data-tf=')}</td><td>${ttBrief(it)}</td><td>${shootCell(it)}</td><td>${statusPill(it.status,'data-tf="status"')}</td>
   <td><textarea class="auto" rows="1" data-tf="caption" placeholder="" aria-label="Caption">${esc(it.caption)}</textarea></td>
-  <td><button class="thc" data-ttopen="${it.id}">${it.cover||srcs(it)[0]?`<img src="${esc(it.cover||srcs(it)[0].src)}" alt="">`:''}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPoster(it)?` poster="${esc(vPoster(it))}"`:''}></video><i>▶</i></span>`:''}</button></td></tr>`}
+  <td><button class="thc" data-ttopen="${it.id}">${it.cover||srcs(it)[0]?`<img src="${esc(it.cover||srcs(it)[0].src)}" alt="">`:''}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPosterOwn(it)?` poster="${esc(vPosterOwn(it))}"`:''}></video><i>▶</i></span>`:''}</button></td></tr>`}
 function ttTable(items){const r=items.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   if(!V.ttall){if(!V.ttwk)V.ttwk=wk(TODAY);const c=V.ttwk,DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let rows='';
     for(let i=0;i<7;i++){const d=pd(c);d.setDate(d.getDate()+i);const k=ymd(d);const its=r.filter(x=>x.date===k);
@@ -2963,7 +2965,8 @@ function thKey(src){src=String(src||'').split('#')[0];if(!src)return null;if(src
   try{const u=new URL(src,location.href);if(u.origin===location.origin&&u.pathname.startsWith('/img/'))return u.pathname}catch(_){}return null}
 function thOf(k){const t=k&&TH()[k];return typeof t==='string'&&t.startsWith('/img/')?t:null}
 const THBIG='#car,#dprev,.mbox,#lb,.lb,[data-nothumb]';
-function thApply(el){if(!el||!el.getAttribute||el.closest(THBIG))return;
+function thApply(el){if(el&&el.tagName==='VIDEO'&&el.closest&&el.closest('#pk')&&/canva\.com/.test(el.getAttribute('poster')||'')){el.removeAttribute('poster');el.preload='metadata';const t=thOf(thKey(el.getAttribute('src')));if(t)el.setAttribute('poster',thUrl(t))}
+  if(!el||!el.getAttribute||el.closest(THBIG))return;
   if(el.tagName==='IMG'){const src=el.getAttribute('src');if(!src||el.dataset.thd===src)return;const t=thOf(thKey(src));if(!t)return;const ns=thUrl(t);el.dataset.full=src;el.dataset.thd=ns;el.setAttribute('src',ns);
     el.addEventListener('error',()=>{if(el.dataset.full&&el.getAttribute('src')===ns){el.dataset.thd=el.dataset.full;el.setAttribute('src',el.dataset.full)}},{once:true});return}
   if(el.tagName==='VIDEO'){const src=el.getAttribute('src');if(!src||src.startsWith('blob:')||el.controls||el.autoplay)return;const p=el.getAttribute('poster');
