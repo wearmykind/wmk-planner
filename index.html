@@ -4,7 +4,7 @@
 <link rel="manifest" href="/manifest.json?v=2"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WMK Planner"><meta name="mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>WMK Feed Planner</title>
+<title>IG Feed Planner</title>
 <style>
 /* COLOUR: persis Notion WMK: putih bersih, krem cuma di kartu kalender (#f8f1df) dan blok cover (#eeeae4)
    VOICE: tenang, rapi, seperti workspace Notion
@@ -229,7 +229,7 @@ h1{font-size:clamp(28px,3.4vw,36px);line-height:1.1;margin:18px 0 6px;outline:no
   <div id="feedPage"><div id="feedHead"></div>
 <div class="page"><div id="feedCtl"></div>
   <div class="icon" id="brand" contenteditable="true" spellcheck="false" aria-label="Logo brand">wear my kind.</div>
-  <h1 id="title" contenteditable="true" spellcheck="false">WMK Feed Planner</h1>
+  <h1 id="title" contenteditable="true" spellcheck="false">IG Feed Planner</h1>
   
   <div class="wrap">
 
@@ -720,7 +720,7 @@ function seed(){
   const t=new Date();const y=t.getFullYear(),m=t.getMonth();
   const d=n=>ymd(new Date(y,m,n));
   const rows=[['Denim collection lookbook',0,'Carousel','Posted','1-4'],['Basic tee styling',1,'Post','Posted','1'],['Office look 3 cara',2,'Carousel','Posted','1-2'],['Kyra Jeans',3,'Reels','Ready','1'],['Nora leather top',8,'Carousel','Ready','1-3'],['How to care: leather',9,'Reels','Draft','1'],['Basic tee - White',12,'Post','Draft','1'],['Lola beige top',13,'Carousel','Draft','1-2'],['Vest brown set',14,'Post','Idea','1'],['Erika rosie dress',17,'Carousel','Idea','1-3']];
-  return {title:'WMK Feed Planner',desc:null,items:rows.map(([name,day,type,status,page],i)=>({id:uid(),name,pillar:PILLARS[i%5],date:day?d(day):ymd(new Date(y,m,0)),type,status,source:'upload',canva:'',page,imgs:[],link:'',brief:'',caption:''})).concat([{id:uid(),name:'Ide: behind the scene',date:'',type:'Reels',status:'Draft',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''}])};
+  return {title:'IG Feed Planner',desc:null,items:rows.map(([name,day,type,status,page],i)=>({id:uid(),name,pillar:PILLARS[i%5],date:day?d(day):ymd(new Date(y,m,0)),type,status,source:'upload',canva:'',page,imgs:[],link:'',brief:'',caption:''})).concat([{id:uid(),name:'Ide: behind the scene',date:'',type:'Reels',status:'Draft',source:'upload',canva:'',page:'1',imgs:[],link:'',brief:'',caption:''}])};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.items))S=seed();
@@ -1280,11 +1280,12 @@ const FDI='<svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13"
 if(!Array.isArray(S.pages)){const mk=(title,body,parent)=>({id:uid(),title,kind:'doc',parent:parent||null,open:true,fav:false,body:body.map(([t,x,c])=>({id:uid(),t,x,c:!!c}))});
   const loc=mk('Lokasi Shooting',[['h2','Mangkunegaran'],['ul','Video OOTD di depan pendopo'],['ul','Foto duduk di tangga'],['h2','Laweyan Cafe'],['ul','Video "the traffic was crazy"'],['todo','Foto outfit putih',1],['callout','Contoh isi: ganti dengan lokasi dan rencana shooting kamu.']]);
   S.pages=[{id:'feed',title:'',kind:'feed',parent:null,open:true,fav:true},loc,mk('Photo & Video Catalog',[['p','Baru:'],['todo','Gemma Leather Top'],['todo','Jane Cardigan'],['todo','Nora NEW color',1]]),mk('Quick Note',[])]}
-const pgTitle=p=>p.kind==='feed'?(S.title||'WMK Feed Planner'):(p.title||'New page');
+const PGFIX={'WMK Feed Planner':'IG Feed Planner','WMK Story Planner':'IG Story Planner','WMK TikTok Planner':'TikTok Planner'};const pgFix=t=>PGFIX[t]||t;
+const pgTitle=p=>pgFix(p.kind==='feed'?(S.title||'IG Feed Planner'):(p.title||'New page'));
 const STI='<svg viewBox="0 0 20 20"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></svg>';const DRI='<svg viewBox="0 0 20 20"><path d="M2.5 6V15a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5V8A1.5 1.5 0 0016 6.5H9.5L8 4.5H4A1.5 1.5 0 002.5 6z"/></svg>';
 const pgIcon=p=>p&&p.icon?`<span class="sbic">${iconHTML(p.icon)}</span>`:p.kind==='feed'?FDI:p.kind==='story'?STI:p.kind==='drive'?DRI:p.kind==='tiktok'?TTI:PGI;
 const getP=id=>S.pages.find(p=>p.id===id);
-if(!getP('story'))S.pages.splice(1,0,{id:'story',title:'WMK Story Planner',kind:'story',parent:null,open:true,fav:true});
+if(!getP('story'))S.pages.splice(1,0,{id:'story',title:'IG Story Planner',kind:'story',parent:null,open:true,fav:true});
 if(!getP('drive'))S.pages.splice(2,0,{id:'drive',title:'Assets',kind:'drive',parent:null,open:true,fav:false});
 const kids=id=>S.pages.filter(p=>p.parent===id);
 let sbMenu=null;
@@ -1428,7 +1429,7 @@ function fit(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 function renderStory(){const p=sp();
   if(!p.todoBox)p.todoBox={id:'story-todo',body:[{id:uid(),t:'todo',x:'8.8 SALE - kasih tau live juga'},{id:uid(),t:'todo',x:'25.8 - kasih tau live juga'},{id:uid(),t:'todo',x:''}]};
   if(!p.notesBox)p.notesBox={id:'story-notes',body:[{id:uid(),t:'ul',x:''},{id:uid(),t:'ul',x:''},{id:uid(),t:'ul',x:''}]};
-  $('storyPage').innerHTML=`${headHTML(p)}<div class="spg${p.cover?' hasc':''}">${ctlHTML(p)}<div class="icon sicon">${esc(S.brand||'wear my kind.')}</div><h1 class="sttl" id="sTitle" contenteditable="true" spellcheck="false">${esc(p.title||'WMK Story Planner')}</h1>
+  $('storyPage').innerHTML=`${headHTML(p)}<div class="spg${p.cover?' hasc':''}">${ctlHTML(p)}<div class="icon sicon">${esc(S.brand||'wear my kind.')}</div><h1 class="sttl" id="sTitle" contenteditable="true" spellcheck="false">${esc(pgFix(p.title||'IG Story Planner'))}</h1>
   <h3 class="bh" id="sNote" contenteditable="true" spellcheck="false">${esc(p.note2??'UNTUK LIAT KOLOM TABLE - DI GESER')}</h3>
   <div class="swrap"><div class="sptop"><div class="snotes"><h5>NOTES</h5><div class="body" data-body-of="story-notes">${bodyHTML(p.notesBox)}</div></div><div id="sprevBox">${renderSPrev()}</div></div><div class="sdb"><div class="dbbar" id="sdbar"></div><div id="sview"></div></div></div></div>`;
   renderStoryDB()}
@@ -1628,7 +1629,7 @@ function histReset(){HIST.last=JSON.stringify(S);HIST.obj=JSON.parse(HIST.last)}
 let HPT;function histPersist(){clearTimeout(HPT);HPT=setTimeout(()=>{kvPut('hist2',{u:HIST.u,r:HIST.r,ts:Date.now()}).catch(()=>{})},800)}
 async function histLoad(){try{const h=await kvGet('hist2');if(!h||!Array.isArray(h.u)||Date.now()-(h.ts||0)>864e5)return;HIST.u=h.u.concat(HIST.u).slice(-50);HIST.r=h.r||[]}catch(e){}}
 function flush(){if(saveT){clearTimeout(saveT);saveT=null;const str=JSON.stringify(S);try{localStorage.setItem(KEY,str)}catch(e){}snap(str);if(CL.me)cloudPush()}}
-function rehydrate(){$('title').textContent=S.title||'WMK Feed Planner';if(S.desc)$('desc').innerHTML=S.desc;$('brand').textContent=S.brand||'wear my kind.';if(V.open&&!cur())closePeek();BOX.clear();render();renderPage();if(V.open)fillPeek()}
+function rehydrate(){$('title').textContent=pgFix(S.title||'IG Feed Planner');if(S.desc)$('desc').innerHTML=S.desc;$('brand').textContent=S.brand||'wear my kind.';if(V.open&&!cur())closePeek();BOX.clear();render();renderPage();if(V.open)fillPeek()}
 function histGo(dir){flush();const from=dir<0?HIST.u:HIST.r,to=dir<0?HIST.r:HIST.u;if(!from.length){toast(dir<0?'Tidak ada yang bisa di-undo':'Tidak ada yang bisa di-redo');return}
   const d=from.pop();applyDiff(d,dir);to.push(d);histReset();try{localStorage.setItem(KEY,HIST.last)}catch(e){}if(CL.me)cloudPush();histPersist();rehydrate();toast(dir<0?'Undo':'Redo')}
 document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if(!mod)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
@@ -2399,7 +2400,7 @@ function renderIns(){const d=$('insDlg');const a=S.igAccount||null;const lim=ymd
 if(!Array.isArray(S.tiktok))S.tiktok=[];
 const TTI='<svg viewBox="0 0 20 20"><path d="M11.5 3v9.2a2.8 2.8 0 1 1-2.4-2.8M11.5 3c.4 2 1.8 3.3 3.8 3.5"/></svg>';
 const TTT=['Video','Photo','Live'];
-function ensureSys(){if(!Array.isArray(S.pages))return;if(!getP('tiktok')){const i=S.pages.findIndex(p=>p.id==='story');S.pages.splice(i>=0?i+1:S.pages.length,0,{id:'tiktok',title:'WMK TikTok Planner',kind:'tiktok',parent:null,open:true,fav:true})}if(!Array.isArray(S.tiktok))S.tiktok=[];if(!S.migTodo&&S.pages.some(p=>p.id==='story')){S.migTodo=1;if(!getP('todo-ideas')){const st=getP('story')||{};const B=(t,x,c)=>{const b={id:uid(),t,x:x||''};if(c)b.c=1;return b};const keep=a=>(a||[]).filter(b=>(b.x||'').replace(/<[^>]*>/g,'').trim());const td=keep(st.todoBox&&st.todoBox.body).map(b=>B('todo',b.x,b.c));const nt=keep(st.notesBox&&st.notesBox.body).map(b=>B('ul',b.x));S.pages.push({id:'todo-ideas',title:'To Do & Ideas',kind:'doc',parent:null,open:true,fav:false,body:[B('h2','To Do List'),...td,B('todo',''),B('h2','Ideas'),...nt,B('ul','')]})}}if(!isMap(S.cbCaps))S.cbCaps={};if(!isMap(S.cbTags))S.cbTags={};if(!isMap(S.inspo))S.inspo={};if(!getP('inspo')){const i=S.pages.findIndex(p=>p.id==='tiktok');S.pages.splice(i>=0?i+1:S.pages.length,0,{id:'inspo',title:'Inspo & Reference',kind:'inspo',parent:null,open:true,fav:false})}}
+function ensureSys(){if(!Array.isArray(S.pages))return;if(!getP('tiktok')){const i=S.pages.findIndex(p=>p.id==='story');S.pages.splice(i>=0?i+1:S.pages.length,0,{id:'tiktok',title:'TikTok Planner',kind:'tiktok',parent:null,open:true,fav:true})}if(!Array.isArray(S.tiktok))S.tiktok=[];if(!S.migTodo&&S.pages.some(p=>p.id==='story')){S.migTodo=1;if(!getP('todo-ideas')){const st=getP('story')||{};const B=(t,x,c)=>{const b={id:uid(),t,x:x||''};if(c)b.c=1;return b};const keep=a=>(a||[]).filter(b=>(b.x||'').replace(/<[^>]*>/g,'').trim());const td=keep(st.todoBox&&st.todoBox.body).map(b=>B('todo',b.x,b.c));const nt=keep(st.notesBox&&st.notesBox.body).map(b=>B('ul',b.x));S.pages.push({id:'todo-ideas',title:'To Do & Ideas',kind:'doc',parent:null,open:true,fav:false,body:[B('h2','To Do List'),...td,B('todo',''),B('h2','Ideas'),...nt,B('ul','')]})}}if(!isMap(S.cbCaps))S.cbCaps={};if(!isMap(S.cbTags))S.cbTags={};if(!isMap(S.inspo))S.inspo={};if(!getP('inspo')){const i=S.pages.findIndex(p=>p.id==='tiktok');S.pages.splice(i>=0?i+1:S.pages.length,0,{id:'inspo',title:'Inspo & Reference',kind:'inspo',parent:null,open:true,fav:false})}}
 ensureSys();
 const ttp=()=>getP('tiktok');
 function ttList(){const q=(V.ttq||'').toLowerCase();return S.tiktok.filter(x=>!q||((x.name||'')+' '+(x.caption||'')+' '+(x.brief||'')).toLowerCase().includes(q))}
@@ -2432,7 +2433,7 @@ function ttBoard(items){return `<div class="board" style="grid-template-columns:
 function renderTTDB(){const v=V.ttv||'table',items=ttList();
   $('ttbar').innerHTML=`<div class="vtabs">${TTV.map(([k,l])=>`<button class="vt${k===v?' on':''}" data-ttv="${k}"><span class="vi">${VI[k==='board'?'board':k==='cal'?'cal':'table']||''}</span> ${l}</button>`).join('')}</div><button class="vt ttbrfb${V.ttbrief?' on':''}" data-ttbrief="1">Content Brief (${S.tiktok.filter(x=>!x.date&&!isBlankIt(x)).length})</button><span class="sp"></span><input id="ttQ" type="search" placeholder="Cari…" value="${esc(V.ttq||'')}" aria-label="Cari TikTok"><button class="new" id="ttNew">New</button>`;
   $('ttview').innerHTML=V.ttbrief?ttBriefBoard():v==='cal'?ttCal(items):v==='board'?ttBoard(items):ttTable(items)}
-function renderTT(){const p=ttp();if(!p)return;$('ttPage').innerHTML=`${headHTML(p)}<div class="spg ttpg${p.cover?' hasc':''}">${ctlHTML(p)}<h1 class="sttl" id="ttTitle" contenteditable="true" spellcheck="false">${esc(p.title||'WMK TikTok Planner')}</h1>
+function renderTT(){const p=ttp();if(!p)return;$('ttPage').innerHTML=`${headHTML(p)}<div class="spg ttpg${p.cover?' hasc':''}">${ctlHTML(p)}<h1 class="sttl" id="ttTitle" contenteditable="true" spellcheck="false">${esc(pgFix(p.title||'TikTok Planner'))}</h1>
   <p class="achint">Rencana konten TikTok. Posting otomatis ke TikTok baru bisa setelah aplikasi lolos audit TikTok, jadi untuk sekarang posting manual dari aplikasi TikTok lalu isi link-nya di konten.</p>
   <div class="ttwrap"><div class="ttphone" id="ttPrev">${renderTTPrev()}</div><div class="ttdb"><div class="dbbar" id="ttbar"></div><div id="ttview"></div></div></div></div>`;renderTTDB()}
 function rerenderTT(){if(V.page!=='tiktok'||!$('ttPrev'))return;$('ttPrev').innerHTML=renderTTPrev();const a=document.activeElement;if(a&&a.closest&&a.closest('#ttview')&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;renderTTDB()}
@@ -3004,6 +3005,37 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='ttUn'&&e.key
 document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='ttUn'){const v=e.target.textContent.replace(/^@+/,'').replace(/\s+/g,'').trim();if(v&&v!==S.ttUser){S.ttUser=v;save()}e.target.textContent=S.ttUser||'wearmykind';const p=$('ttPrev');if(p)p.innerHTML=renderTTPrev()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ttav]');if(!b)return;e.preventDefault();e.stopPropagation();const i=document.createElement('input');i.type='file';i.accept='image/*';
   i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;toast('Mengunggah foto profil…');try{S.ttAv=await imgIn(f);save();const p=$('ttPrev');if(p)p.innerHTML=renderTTPrev();toast('Foto profil diganti')}catch(err){toast(err.message||'Gagal unggah')}};i.click()},true);
+
+/* ---------- Seret mouse lintas baris = blok banyak baris (seperti Notion), Cmd/Ctrl+A di luar teks = pilih semua ---------- */
+let BDRAG=null;
+function bdTop(){return document.querySelector('#dLay>.body')}
+function bdUp(row,body){while(row&&row.parentElement!==body){const p=row.parentElement&&row.parentElement.closest('#docPage .blk');row=p}return row}
+function bdScroller(){const m=$('main');if(m&&m.scrollHeight>m.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(m).overflowY))return m;return document.scrollingElement}
+document.addEventListener('mousedown',e=>{BDRAG=null;if(e.button!==0)return;const bx=e.target.closest&&e.target.closest('#docPage .bx[data-b]');if(!bx)return;const row=bx.closest('.blk');if(!row)return;BDRAG={row,body:row.parentElement,on:false,y:e.clientY}},true);
+document.addEventListener('mousemove',e=>{if(!BDRAG)return;if(!(e.buttons&1)){BDRAG=null;return}
+  const el=document.elementFromPoint(e.clientX,e.clientY);let r=el&&el.closest&&el.closest('#docPage .blk');let body=BDRAG.body,start=BDRAG.row;
+  if(r&&!body.contains(r)){const top=bdTop();if(top){body=top;start=bdUp(BDRAG.row,top)}}
+  if(r)r=bdUp(r,body);
+  if(!r){const rows=[...body.querySelectorAll(':scope>.blk')];if(!rows.length)return;const fr=rows[0].getBoundingClientRect(),lr=rows[rows.length-1].getBoundingClientRect();if(e.clientY<fr.top)r=rows[0];else if(e.clientY>lr.bottom)r=rows[rows.length-1];else return}
+  if(!r||!start)return;if(r===start&&!BDRAG.on)return;
+  BDRAG.on=true;e.preventDefault();const rows=[...body.querySelectorAll(':scope>.blk')];const a=rows.indexOf(start),b=rows.indexOf(r);if(a<0||b<0)return;const sel=rows.slice(Math.min(a,b),Math.max(a,b)+1);
+  document.querySelectorAll('#docPage .blk.bsel').forEach(x=>{if(!sel.includes(x))x.classList.remove('bsel')});sel.forEach(x=>x.classList.add('bsel'));
+  BSEL={container:body,level:body===bdTop()?'page':'col',rows:sel};
+  const s=getSelection();if(s.rangeCount)s.removeAllRanges();const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#docPage .bx'))ae.blur();
+  const sc=bdScroller(),H=innerHeight;if(e.clientY>H-50)sc.scrollTop+=14;else if(e.clientY<90)sc.scrollTop-=14},true);
+document.addEventListener('mouseup',e=>{if(BDRAG&&BDRAG.on){try{$('docPage').focus({preventScroll:true})}catch(_){}}BDRAG=null},true);
+document.addEventListener('selectstart',e=>{if(BDRAG&&BDRAG.on)e.preventDefault()},true);
+document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||(e.key||'').toLowerCase()!=='a'||BSEL)return;const t=e.target;if(t&&t.closest&&(t.closest('input,textarea,select,[contenteditable="true"],[contenteditable="plaintext-only"]')))return;
+  const top=bdTop();if(!top||!top.offsetParent||V.page==null)return;const dp=$('docPage');if(!dp||!dp.offsetParent)return;e.preventDefault();bselSet(top,'page')},true);
+
+/* klik palsu setelah seret/blok teks jangan sampai memindah kursor ke bawah halaman */
+let DPDN=null;document.addEventListener('mousedown',e=>{DPDN=e.target.closest&&e.target.closest('#docPage')?{x:e.clientX,y:e.clientY}:null},true);
+document.addEventListener('click',e=>{if(!DPDN||!(e.target.closest&&e.target.closest('#docPage')))return;const mv=Math.abs(e.clientX-DPDN.x)+Math.abs(e.clientY-DPDN.y);const s=getSelection();
+  if((mv>4||BSEL||(s&&!s.isCollapsed))&&!e.target.closest('button,a,input,select,label,[data-bopen]')){e.stopImmediatePropagation();e.preventDefault()}},true);
+
+/* ganti nama lama "WMK ..." jadi IG Feed / IG Story / TikTok Planner (sekali, ikut tersimpan) */
+function pgRename(){let ch=false;if(PGFIX[S.title]){S.title=PGFIX[S.title];ch=true}(S.pages||[]).forEach(p=>{if(PGFIX[p.title]){p.title=PGFIX[p.title];ch=true}});return ch}
+if(pgRename())save();setInterval(()=>{try{if(pgRename()){save();renderSB&&renderSB()}}catch(_){}},4000);
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3873,5 +3905,6 @@ html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:"Inter",
 .mbx .mbi:nth-child(4n){border-bottom:1px solid var(--line)!important}
 .mbx .mbi:nth-child(3),.mbx .mbi:nth-child(5),.mbx .mbi:nth-child(7),.mbx .mbi:last-child{border-bottom:0!important}}
 </style>
+<style>#crumb button{font-weight:700!important}#crumb b{font-weight:700}</style>
 </body>
 </html>
