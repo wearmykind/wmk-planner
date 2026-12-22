@@ -1648,7 +1648,7 @@ function trashRestore(id){const t=S.trash.find(x=>x.id===id);if(!t)return;const 
 const TK={page:'Halaman',item:'Konten feed',story:'Story',tiktok:'Konten TikTok',hl:'Highlight',file:'File',folder:'Folder'};
 function renderTrash(){const q=(V.tq||'').toLowerCase();const l=S.trash.filter(t=>t.label.toLowerCase().includes(q));
   $('trashDlg').innerHTML=`<div class="dph"><b>Trash</b><span class="sp"></span><button id="trX">Tutup</button></div><div class="trb"><input id="trQ" placeholder="Cari di Trash" value="${esc(V.tq||'')}" aria-label="Cari di Trash">
-  ${l.length?l.map(t=>`<div class="tri"><div><b>${esc(t.label)}</b><small>${TK[t.kind]} · dihapus ${new Date(t.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div><button data-trr="${t.id}" title="Kembalikan">↺ Restore</button><button class="danger" data-trd="${t.id}" title="Hapus permanen">Hapus permanen</button></div>`).join(''):'<div class="empty">Trash kosong.</div>'}
+  ${l.length?l.map(t=>`<div class="tri"><div><b>${esc(t.label)}</b><small>${TK[t.kind]}</small></div><button data-trr="${t.id}" title="Kembalikan">↺ Restore</button><button class="danger" data-trd="${t.id}" title="Hapus permanen">Hapus permanen</button></div>`).join(''):'<div class="empty">Trash kosong.</div>'}
   ${S.trash.length?'<button class="danger" id="trAll" style="margin-top:10px">Kosongkan Trash</button>':''}<p class="trn">Item di Trash dihapus otomatis setelah 30 hari.</p></div>`}
 function openTrash(){V.tq='';renderTrash();$('trashDlg').showModal()}
 $('trashDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='trX'){$('trashDlg').close();return}
@@ -2405,9 +2405,9 @@ const ttp=()=>getP('tiktok');
 function ttList(){const q=(V.ttq||'').toLowerCase();return S.tiktok.filter(x=>!q||((x.name||'')+' '+(x.caption||'')+' '+(x.brief||'')).toLowerCase().includes(q))}
 function ttMedia(x){const v=vids.get(x.id);const s=x.cover||x.poster||(srcs(x)[0]||{}).src;if(v)return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s?` poster="${esc(s)}"`:''} data-vfb="${s?esc(s):''}"></video>`;return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<div class="noimg">${esc(x.name||'no image yet')}</div>`}
 function renderTTPrev(){const its=S.tiktok.filter(x=>x.date&&(!V.tthide||['Ready','Posted'].includes(x.status))).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));const tv=S.tiktok.reduce((t,x)=>t+(+x.views||0),0);
-  return `<div class="ttph"><div class="ttav">${esc(String(S.brand||'w')[0])}</div><b>@${esc(S.ttUser||'wearmykind')}</b><div class="ttstat"><span><b>${its.length}</b>Content</span><span><b>${S.tiktok.filter(x=>x.status==='Posted').length}</b>Posted</span></div><div class="tttab">▦</div></div>
+  return `<div class="ttph"><button class="ttav" data-ttav title="Ganti foto profil" aria-label="Ganti foto profil">${S.ttAv?`<img src="${esc(S.ttAv)}" alt="">`:esc(String(S.ttUser||S.brand||'w')[0]).toUpperCase()}<span class="ttavc">Ganti</span></button><b class="ttun">@<span id="ttUn" contenteditable="plaintext-only" spellcheck="false" title="Klik untuk ganti username" aria-label="Username TikTok">${esc(S.ttUser||'wearmykind')}</span></b><div class="ttstat"><span><b>${its.length}</b>Content</span><span><b>${S.tiktok.filter(x=>x.status==='Scheduled').length}</b>Scheduled</span></div><div class="tttab">▦</div></div>
   <div class="ttgrid">${its.map(x=>`<button class="tttile${x.date===TODAY?' istoday':''}" data-ttopen="${x.id}" aria-label="${esc(x.name||'Konten')}">${ttMedia(x)}<span class="ttv">▷ ${x.views?nfmt(x.views):'0'}</span><span class="ttd">${fmt(x.date)}</span>${x.date===TODAY?'<span class="ttoday">Today</span>':''}${x.type==='Photo'?'<span class="badge">▤</span>':''}</button>`).join('')||'<p class="fse" style="grid-column:1/-1;padding:16px">Belum ada konten bertanggal.</p>'}</div>
-  <div class="ttopt"><label class="pmchk"><input type="checkbox" id="ttHide"${V.tthide?' checked':''} data-ro-ok> Hanya Ready & Posted</label><input id="ttUser" placeholder="username TikTok" value="${esc(S.ttUser||'')}" aria-label="Username TikTok"></div>`}
+  <div class="ttopt"><label class="pmchk"><input type="checkbox" id="ttHide"${V.tthide?' checked':''} data-ro-ok> Hanya Ready & Posted</label></div>`}
 const TTV=[['cal','Calendar'],['table','Table'],['board','Status Board']];
 function ttRow(it){return `<tr data-ttid="${it.id}"><td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-tf="date" value="${esc(it.date)}" aria-label="Tanggal"></td>
   <td><div class="nmw"><textarea class="auto" rows="1" data-tf="name" placeholder="" aria-label="Judul">${esc(it.name)}</textarea><button class="opn" data-ttopen="${it.id}">Open</button></div></td>
@@ -2999,6 +2999,12 @@ setInterval(thBackfill,90000);setTimeout(thBackfill,15000);
 /* cover Canva/cover di atas video: hilang saat kursor mendekat (video jalan), muncul lagi saat kursor pergi */
 document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.tttile');if(h&&h.querySelector('.vcov'))h.classList.add('vplay')});
 document.addEventListener('mouseout',e=>{const h=e.target.closest&&e.target.closest('.tile,.gc,.spv,.cc,.tttile');if(!h||(e.relatedTarget&&h.contains(e.relatedTarget)))return;h.classList.remove('vplay');h.querySelectorAll('video').forEach(v=>{try{v.pause();v.currentTime=0}catch(_){}})});
+
+/* TikTok preview: ganti username & foto profil */
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='ttUn'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='ttUn'){const v=e.target.textContent.replace(/^@+/,'').replace(/\s+/g,'').trim();if(v&&v!==S.ttUser){S.ttUser=v;save()}e.target.textContent=S.ttUser||'wearmykind';const p=$('ttPrev');if(p)p.innerHTML=renderTTPrev()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ttav]');if(!b)return;e.preventDefault();e.stopPropagation();const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;toast('Mengunggah foto profil…');try{S.ttAv=await imgIn(f);save();const p=$('ttPrev');if(p)p.innerHTML=renderTTPrev();toast('Foto profil diganti')}catch(err){toast(err.message||'Gagal unggah')}};i.click()},true);
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -3797,6 +3803,12 @@ body.colrzing{cursor:col-resize;user-select:none}
 </style>
 <style>:root,html,body{--ff-ui:"Inter",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif!important;--ff-head:"Inter",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif!important}
 html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:"Inter",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif!important}
+</style>
+<style>.ttav{position:relative;overflow:hidden;border:0;padding:0;cursor:pointer;color:var(--ink);font-family:inherit}
+.ttav img{width:100%;height:100%;object-fit:cover;display:block}
+.ttavc{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:500;opacity:0;transition:opacity .15s}
+.ttav:hover .ttavc,.ttav:focus-visible .ttavc{opacity:1}
+#ttUn{outline:none;border-radius:4px;padding:0 2px;cursor:text}#ttUn:hover{background:var(--hov)}#ttUn:focus{background:var(--hov);box-shadow:0 0 0 1px var(--line)}
 </style>
 </body>
 </html>
