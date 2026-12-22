@@ -2763,16 +2763,15 @@ function museList(d){const [a,b]=museWeek(d);return (S.tiktok||[]).filter(x=>x.d
 function museDay(d){const x=pd(d);return x.toLocaleDateString('en-US',{weekday:'short'})+', '+x.getDate()+' '+x.toLocaleDateString('en-US',{month:'short'})}
 function museRange(d){const [a,b]=museWeek(d),x=pd(a),y=pd(b),M=z=>z.toLocaleDateString('en-US',{month:'short'});return x.getMonth()===y.getMonth()?`${x.getDate()}–${y.getDate()} ${M(y)}`:`${x.getDate()} ${M(x)} – ${y.getDate()} ${M(y)}`}
 function museHTML(){const next=museNext(),today=next===TODAY,tom=ymd(new Date(pd(TODAY).getFullYear(),pd(TODAY).getMonth(),pd(TODAY).getDate()+1));
-  const ed=V.museEd?`<div class="museed"><input type="date" id="museDate" value="${esc(V.museNew||'')}" aria-label="Tanggal muse datang"><button class="musebtn pri" data-museadd="1">Simpan</button>${museDates().filter(d=>d>=TODAY).map(d=>`<span class="musechip">${museDay(d)}<button data-musedel="${d}" aria-label="Hapus">×</button></span>`).join('')}</div>`:'';
-  if(!next)return `<div class="musec"><span class="museic">📸</span><span class="musetx"><b>Muse</b><span>Belum ada jadwal. Isi hari muse datang untuk take konten TikTok minggu depan.</span></span><button class="musebtn" data-museed="1">${V.museEd?'Tutup':'+ Jadwal'}</button>${ed}</div>`;
-  const list=museList(next),done=list.filter(x=>x.taken).length,rng=museRange(next);
-  const when=today?'datang hari ini':next===tom?'datang besok':museDay(next);
-  const info=list.length?`<span class="musecnt"><b>${done}/${list.length}</b> sudah take</span>`:`<span class="musewarn">Belum ada konten TikTok ${rng}</span>`;
-  const items=today&&list.length?`<div class="museli">${list.map(x=>`<label class="musei${x.taken?' mdone':''}"><input type="checkbox" data-mtake="${x.id}"${x.taken?' checked':''}><span class="mud">${museDay(x.date).split(',')[0]}</span><span class="mun" data-mopen="${x.id}">${esc(textOf(x.name)||'Tanpa judul')}</span></label>`).join('')}</div>`:'';
-  return `<div class="musec${today?' on':next===tom?' soon':''}"><span class="museic">📸</span><span class="musetx"><b>Muse ${when}</b><span>Take konten TikTok untuk ${rng}</span></span>${info}<button class="musebtn" data-museed="1">${V.museEd?'Tutup':'Ubah'}</button>${items}${ed}</div>`}
+  const ed=V.museEd?`<div class="museed mbed"><input type="date" id="museDate" value="${esc(V.museNew||'')}" aria-label="Tanggal muse datang"><button class="musebtn pri" data-museadd="1">Simpan</button>${museDates().filter(d=>d>=TODAY).map(d=>`<span class="musechip">${museDay(d)}<button data-musedel="${d}" aria-label="Hapus">×</button></span>`).join('')}</div>`:'';
+  if(!next)return `<div class="mbx"><div class="mbd empty"><small>Muse</small><b>–</b><small>Belum ada</small></div><div class="mbr"><div class="mbh"><span class="mbt">Belum ada jadwal muse</span><span class="mbs">Isi hari muse datang untuk take konten TikTok minggu depan.</span><span class="sp"></span><button class="musebtn" data-museed="1">${V.museEd?'Tutup':'+ Jadwal'}</button></div>${ed}</div></div>`;
+  const list=museList(next),done=list.filter(x=>x.taken).length,rng=museRange(next),dt=pd(next);
+  const when=today?'Hari ini':next===tom?'Besok':dt.toLocaleDateString('en-US',{weekday:'long'});
+  const items=list.length?`<div class="mbl">${list.map(x=>`<label class="mbi${x.taken?' mdone':''}"><input type="checkbox" data-mtake="${x.id}"${x.taken?' checked':''}><span class="mun" data-mopen="${x.id}">${esc(textOf(x.name)||'Tanpa judul')}</span><span class="mud">${pd(x.date).toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}</span></label>`).join('')}</div>`:`<div class="mbs" style="padding:6px 0">Belum ada konten TikTok untuk ${rng}.</div>`;
+  return `<div class="mbx${today?' on':''}"><div class="mbd"><small>Muse datang</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-US',{weekday:'short',month:'short'})}</small><em>${when}</em></div><div class="mbr"><div class="mbh"><span class="mbt">Shot list ${rng}</span><span class="sp"></span>${list.length?`<span class="mbc"><b>${done}</b>/${list.length}</span>`:''}<button class="musebtn" data-museed="1">${V.museEd?'Tutup':'Ubah'}</button></div>${list.length?`<div class="mbbar"><i style="width:${Math.round(done/list.length*100)}%"></i></div>`:''}${items}${ed}</div></div>`}
 function museInject(){const hp=document.querySelector('#homePage .hp:not(.pidx)');if(hp&&V.page==='home'){let w=hp.querySelector(':scope>.musewrap');if(!w){hp.insertAdjacentHTML('afterbegin','<div class="musewrap"></div>');w=hp.querySelector(':scope>.musewrap')}const h=museHTML();if(w.dataset.h!==h){w.innerHTML=h;w.dataset.h=h}}
   const tw=document.querySelector('#ttPage .ttdb');if(tw){let w=tw.querySelector(':scope>.musewrap');if(!w){tw.insertAdjacentHTML('afterbegin','<div class="musewrap"></div>');w=tw.querySelector(':scope>.musewrap')}const h=museHTML();if(w.dataset.h!==h){w.innerHTML=h;w.dataset.h=h}}
-  document.querySelectorAll('.day[data-ttday]').forEach(d=>{const k=d.getAttribute('data-ttday');if(!k)return;const m=!!museMap()[k];d.classList.toggle('museday',m);const t=d.querySelector(':scope>.musetag');if(m&&!t)d.insertAdjacentHTML('beforeend','<span class="musetag">📸 Muse</span>');if(!m&&t)t.remove()})}
+  document.querySelectorAll('.day[data-ttday]').forEach(d=>{const k=d.getAttribute('data-ttday');if(!k)return;const m=!!museMap()[k];d.classList.toggle('museday',m);const t=d.querySelector(':scope>.musetag');if(m&&!t)d.insertAdjacentHTML('beforeend','<span class="musetag">Muse</span>');if(!m&&t)t.remove()})}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-museed]')){V.museEd=!V.museEd;museInject();return}
   if(t.closest('[data-museadd]')){const v=(document.getElementById('museDate')||{}).value;if(!v){toast('Pilih tanggal dulu');return}museMap()[v]={by:(CL.me&&CL.me.name)||'',at:Date.now()};V.museNew='';save();museInject();toast('Jadwal muse ditambahkan');return}
@@ -3809,6 +3808,32 @@ html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:"Inter",
 .ttavc{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:500;opacity:0;transition:opacity .15s}
 .ttav:hover .ttavc,.ttav:focus-visible .ttavc{opacity:1}
 #ttUn{outline:none;border-radius:4px;padding:0 2px;cursor:text}#ttUn:hover{background:var(--hov)}#ttUn:focus{background:var(--hov);box-shadow:0 0 0 1px var(--line)}
+</style>
+<style>.cal .day.museday{box-shadow:inset 0 0 0 1.5px #2f80ed!important;background:light-dark(#f5f9ff,#141c26)}
+.cal .day .musetag{top:8px;bottom:auto;left:8px;background:#2f80ed;color:#fff;font-weight:500;font-size:11px;line-height:18px;padding:0 8px;border-radius:999px;z-index:2}
+</style>
+<style>.mbx{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg,#fff);margin-bottom:18px}
+.mbd{background:light-dark(#eaf2fe,#16243a);border-radius:9px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.mbd small{font-size:10.5px;color:light-dark(#2563c9,#8fb6f0)}
+.mbd b{font-size:24px;font-weight:600;line-height:1.1;color:light-dark(#0c3f86,#cfe1fb)}
+.mbd em{font-style:normal;font-size:10.5px;font-weight:600;margin-top:3px;color:#fff;background:#2f80ed;border-radius:999px;padding:1px 6px;align-self:center}
+.mbd.empty b{color:var(--mut)}.mbd.empty{background:light-dark(#f4f4f2,#1f1f1f)}.mbd.empty small{color:var(--mut)}
+.mbr{min-width:0}
+.mbh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}
+.mbh .sp{flex:1}
+.mbt{font-size:13px;font-weight:600}
+.mbs{font-size:12px;color:var(--mut)}
+.mbc{font-size:12px;color:var(--mut)}.mbc b{color:var(--ink);font-weight:600}
+.mbbar{height:3px;border-radius:2px;background:light-dark(#edf0f4,#2a2a2a);margin:6px 0 4px;overflow:hidden}.mbbar i{display:block;height:100%;background:#2f80ed;border-radius:2px;transition:width .2s}
+.mbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:18px}
+.mbi{display:flex;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer;min-width:0}
+.mbi input{accent-color:#2f80ed;width:14px;height:14px;margin:0;flex:none;cursor:pointer}
+.mbi .mun{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbi .mun:hover{text-decoration:underline}
+.mbi .mud{font-size:11px;color:var(--mut);flex:none}
+.mbi.mdone .mun{text-decoration:line-through;color:var(--mut)}
+.mbed{margin-top:8px;padding-top:8px}
+@media(max-width:600px){.mbx{grid-template-columns:64px minmax(0,1fr);gap:10px}.mbd b{font-size:20px}}
 </style>
 </body>
 </html>
