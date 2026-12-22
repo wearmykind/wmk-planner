@@ -3866,5 +3866,12 @@ html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:"Inter",
 @media(max-width:700px){.mbx .mbl{grid-template-rows:none;grid-auto-flow:row}.mbx .mbi:nth-child(4n){border-bottom:1px solid var(--line)!important}.mbx .mbi:last-child{border-bottom:0!important}}
 </style>
 <style>.mbx .mbl{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:700px){.mbx .mbl{grid-template-columns:1fr!important}}</style>
+<style>@media(min-width:701px){.mbx .mbl{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,auto)!important;grid-auto-flow:column!important;column-gap:24px!important}
+.mbx .mbi:nth-child(1){grid-column:1;grid-row:1}.mbx .mbi:nth-child(2){grid-column:1;grid-row:2}.mbx .mbi:nth-child(3){grid-column:1;grid-row:3}
+.mbx .mbi:nth-child(4){grid-column:2;grid-row:1}.mbx .mbi:nth-child(5){grid-column:2;grid-row:2}
+.mbx .mbi:nth-child(6){grid-column:3;grid-row:1}.mbx .mbi:nth-child(7){grid-column:3;grid-row:2}
+.mbx .mbi:nth-child(4n){border-bottom:1px solid var(--line)!important}
+.mbx .mbi:nth-child(3),.mbx .mbi:nth-child(5),.mbx .mbi:nth-child(7),.mbx .mbi:last-child{border-bottom:0!important}}
+</style>
 </body>
 </html>
