@@ -2405,9 +2405,10 @@ ensureSys();
 const ttp=()=>getP('tiktok');
 function ttList(){const q=(V.ttq||'').toLowerCase();return S.tiktok.filter(x=>!q||((x.name||'')+' '+(x.caption||'')+' '+(x.brief||'')).toLowerCase().includes(q))}
 function ttMedia(x){const v=vids.get(x.id);const s=x.cover||x.poster||(srcs(x)[0]||{}).src;if(v)return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s?` poster="${esc(s)}"`:''} data-vfb="${s?esc(s):''}"></video>`;return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<div class="noimg">${esc(x.name||'no image yet')}</div>`}
+function ttWk(d){if(!d)return 'wkp';const m=ymd(wkMon(TODAY)),n=new Date(wkMon(TODAY));n.setDate(n.getDate()+14);return d>=m&&d<ymd(n)?'wkn':'wkp'}
 function renderTTPrev(){const its=S.tiktok.filter(x=>x.date&&(!V.tthide||['Ready','Posted'].includes(x.status))).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));const tv=S.tiktok.reduce((t,x)=>t+(+x.views||0),0);
   return `<div class="ttph"><button class="ttav" data-ttav title="Ganti foto profil" aria-label="Ganti foto profil">${S.ttAv?`<img src="${esc(S.ttAv)}" alt="">`:esc(String(S.ttUser||S.brand||'w')[0]).toUpperCase()}<span class="ttavc">Ganti</span></button><b class="ttun">@<span id="ttUn" contenteditable="plaintext-only" spellcheck="false" title="Klik untuk ganti username" aria-label="Username TikTok">${esc(S.ttUser||'wearmykind')}</span></b><div class="ttstat"><span><b>${its.length}</b>Content</span><span><b>${S.tiktok.filter(x=>x.status==='Scheduled').length}</b>Scheduled</span></div><div class="tttab">▦</div></div>
-  <div class="ttgrid">${its.map(x=>`<button class="tttile${x.date===TODAY?' istoday':''}" data-ttopen="${x.id}" aria-label="${esc(x.name||'Konten')}">${ttMedia(x)}<span class="ttv">▷ ${x.views?nfmt(x.views):'0'}</span><span class="ttd">${fmt(x.date)}</span>${x.date===TODAY?'<span class="ttoday">Today</span>':''}${x.type==='Photo'?'<span class="badge">▤</span>':''}</button>`).join('')||'<p class="fse" style="grid-column:1/-1;padding:16px">Belum ada konten bertanggal.</p>'}</div>
+  <div class="ttgrid">${its.map(x=>`<button class="tttile${x.date===TODAY?' istoday':''} ${ttWk(x.date)}" data-ttopen="${x.id}" aria-label="${esc(x.name||'Konten')}">${ttMedia(x)}<span class="ttv">▷ ${x.views?nfmt(x.views):'0'}</span><span class="ttd">${fmt(x.date)}</span>${x.date===TODAY?'<span class="ttoday">Today</span>':''}${x.type==='Photo'?'<span class="badge">▤</span>':''}</button>`).join('')||'<p class="fse" style="grid-column:1/-1;padding:16px">Belum ada konten bertanggal.</p>'}</div>
   <div class="ttopt"><label class="pmchk"><input type="checkbox" id="ttHide"${V.tthide?' checked':''} data-ro-ok> Hanya Ready & Posted</label></div>`}
 const TTV=[['cal','Calendar'],['table','Table'],['board','Status Board']];
 function ttRow(it){return `<tr data-ttid="${it.id}"><td class="dc"><span>${it.date?fmt(it.date):''}</span><input type="date" data-tf="date" value="${esc(it.date)}" aria-label="Tanggal"></td>
@@ -2585,7 +2586,7 @@ function inspoIsImg(u){return /\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(u||'')}
 function inspoSet(id,patch){const cur=isMap(S.inspo[id])?S.inspo[id]:{};S.inspo={...S.inspo,[id]:{...cur,...patch}};save()}
 function renderInspo(){const el=$('inspoPage');if(!el)return;const L=inspoList();const all=Object.values(S.inspo||{}).filter(x=>isMap(x)&&!x.del);
   const tags=[...new Set(INSPO_TAGS.concat(all.map(x=>x.tag).filter(Boolean)))];
-  el.innerHTML=`<div class="insp"><div class="insph"><div><b>Inspo &amp; Reference</b><small>Simpan link atau gambar referensi konten: feed, story, reels, kompetitor, caption.</small></div></div>
+  el.innerHTML=`<div class="insp"><div class="insph"><div><b class="dh1">Inspo &amp; Reference</b><small class="dsub">Simpan link atau gambar referensi konten: feed, story, reels, kompetitor, caption.</small></div></div>
   <div class="inspadd"><input id="iUrl" placeholder="Link Instagram, TikTok, Pinterest, dll atau link gambar…" aria-label="Link referensi"><label class="gb">Upload gambar<input type="file" id="iFile" accept="image/*" hidden></label><button class="new" id="iAdd">Tambah</button></div>
   <div class="insptool"><div class="insptags"><button class="itag${!V.itag?' on':''}" data-itag="">Semua <span>${all.length}</span></button>${tags.map(t=>`<button class="itag${V.itag===t?' on':''}" data-itag="${esc(t)}">${esc(t)} <span>${all.filter(x=>x.tag===t).length}</span></button>`).join('')}</div><input id="iQ" placeholder="Cari…" value="${esc(V.iq||'')}" aria-label="Cari referensi"></div>
   <div class="inspg">${L.map(x=>{const img=x.img||(inspoIsImg(x.url)?x.url:'');const host=inspoHost(x.url);return `<div class="ic" data-iid="${x.id}">
@@ -3906,5 +3907,14 @@ html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:"Inter",
 .mbx .mbi:nth-child(3),.mbx .mbi:nth-child(5),.mbx .mbi:nth-child(7),.mbx .mbi:last-child{border-bottom:0!important}}
 </style>
 <style>#crumb button{font-weight:700!important}#crumb b{font-weight:700}</style>
+<style>#ttPage .tttile.wkp,#ttPage .tttile.wkp .noimg{background:var(--hov)!important}
+#ttPage .tttile.wkn,#ttPage .tttile.wkn .noimg{background:light-dark(#e8f1fd,#16243a)!important}
+#ttPage .tttile .noimg{color:var(--ink)!important;font-weight:600!important}
+#ttPage .tttile .ttoday{background:var(--red)!important;color:#fff!important}
+#ttPage .tttile.istoday{box-shadow:inset 0 0 0 2px var(--red)!important}
+#ttPage .tttile.istoday::after{display:none!important}
+.insph b.dh1{font-size:34px;margin:0 0 4px}.insph small.dsub{font-size:13.5px;margin:0}
+@media(max-width:640px){.insph b.dh1{font-size:28px}}
+</style>
 </body>
 </html>
