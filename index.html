@@ -2767,8 +2767,8 @@ function museHTML(){const next=museNext(),today=next===TODAY,tom=ymd(new Date(pd
   if(!next)return `<div class="mbx"><div class="mbd empty"><small>Muse</small><b>–</b><small>Belum ada</small></div><div class="mbr"><div class="mbh"><span class="mbt">Belum ada jadwal muse</span><span class="mbs">Isi hari muse datang untuk take konten TikTok minggu depan.</span><span class="sp"></span><button class="musebtn" data-museed="1">${V.museEd?'Tutup':'+ Jadwal'}</button></div>${ed}</div></div>`;
   const list=museList(next),done=list.filter(x=>x.taken).length,rng=museRange(next),dt=pd(next);
   const when=today?'Hari ini':next===tom?'Besok':dt.toLocaleDateString('en-US',{weekday:'long'});
-  const items=list.length?`<div class="mbl">${list.map(x=>`<label class="mbi${x.taken?' mdone':''}"><input type="checkbox" data-mtake="${x.id}"${x.taken?' checked':''}><span class="mun" data-mopen="${x.id}">${esc(textOf(x.name)||'Tanpa judul')}</span><span class="mud">${pd(x.date).toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}</span></label>`).join('')}</div>`:`<div class="mbs" style="padding:6px 0">Belum ada konten TikTok untuk ${rng}.</div>`;
-  return `<div class="mbx${today?' on':''}"><div class="mbd"><small>Muse datang</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-US',{weekday:'short',month:'short'})}</small><em>${when}</em></div><div class="mbr"><div class="mbh"><span class="mbt">Shot list ${rng}</span><span class="sp"></span>${list.length?`<span class="mbc"><b>${done}</b>/${list.length}</span>`:''}<button class="musebtn" data-museed="1">${V.museEd?'Tutup':'Ubah'}</button></div>${list.length?`<div class="mbbar"><i style="width:${Math.round(done/list.length*100)}%"></i></div>`:''}${items}${ed}</div></div>`}
+  const items=list.length?`<div class="mbl">${list.map(x=>`<label class="mbi${x.taken?' mdone':''}"><input type="checkbox" data-mtake="${x.id}"${x.taken?' checked':''}><span class="mun" data-mopen="${x.id}">${esc(textOf(x.name)||'Tanpa judul')}</span><span class="mud">${pd(x.date).toLocaleDateString('en-US',{weekday:'short'})} ${pd(x.date).getDate()}</span></label>`).join('')}</div>`:`<div class="mbs" style="padding:6px 0">Belum ada konten TikTok untuk ${rng}.</div>`;
+  return `<div class="mbx${today?' on':''}"><div class="mbd"><small>Muse datang</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('id-ID',{weekday:'long'})} · ${dt.toLocaleDateString('en-US',{month:'short'})}</small><em>${when}</em></div><div class="mbr"><div class="mbh"><span class="mbt">Shot list ${rng}</span><span class="sp"></span>${list.length?`<span class="mbc"><b>${done}</b>/${list.length}</span>`:''}<button class="musebtn" data-museed="1">${V.museEd?'Tutup':'Ubah'}</button></div>${list.length?`<div class="mbbar"><i style="width:${Math.round(done/list.length*100)}%"></i></div>`:''}${items}${ed}</div></div>`}
 function museInject(){const hp=document.querySelector('#homePage .hp:not(.pidx)');if(hp&&V.page==='home'){let w=hp.querySelector(':scope>.musewrap');if(!w){hp.insertAdjacentHTML('afterbegin','<div class="musewrap"></div>');w=hp.querySelector(':scope>.musewrap')}const h=museHTML();if(w.dataset.h!==h){w.innerHTML=h;w.dataset.h=h}}
   const tw=document.querySelector('#ttPage .ttdb');if(tw){let w=tw.querySelector(':scope>.musewrap');if(!w){tw.insertAdjacentHTML('afterbegin','<div class="musewrap"></div>');w=tw.querySelector(':scope>.musewrap')}const h=museHTML();if(w.dataset.h!==h){w.innerHTML=h;w.dataset.h=h}}
   document.querySelectorAll('.day[data-ttday]').forEach(d=>{const k=d.getAttribute('data-ttday');if(!k)return;const m=!!museMap()[k];d.classList.toggle('museday',m);const t=d.querySelector(':scope>.musetag');if(m&&!t)d.insertAdjacentHTML('beforeend','<span class="musetag">Muse</span>');if(!m&&t)t.remove()})}
@@ -3835,5 +3835,36 @@ html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:"Inter",
 .mbed{margin-top:8px;padding-top:8px}
 @media(max-width:600px){.mbx{grid-template-columns:64px minmax(0,1fr);gap:10px}.mbd b{font-size:20px}}
 </style>
+<style>.mbx{grid-template-columns:150px minmax(0,1fr)!important;gap:20px!important;padding:14px 16px!important}
+.mbd{padding:14px 8px!important;gap:3px!important}
+.mbd small{font-size:11.5px!important}
+.mbd b{font-size:30px!important;font-weight:600!important}
+.mbd em{background:none!important;color:light-dark(#2563c9,#8fb6f0)!important;font-weight:500!important;font-size:11.5px!important;margin-top:6px!important;padding:0!important}
+.mbx.on .mbd em{color:#fff!important;background:#2f80ed!important;padding:1px 8px!important}
+.mbbar{display:none}
+.mbl{display:block!important;margin-top:4px}
+.mbx .mbi{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:7px 0!important;font-size:13px!important;gap:12px!important;box-shadow:none!important}
+.mbx .mbi:last-child{border-bottom:0!important}
+.mbi .mud{font-size:12px!important}
+.mbi input{width:16px!important;height:16px!important}
+@media(max-width:600px){.mbx{grid-template-columns:84px minmax(0,1fr)!important;gap:12px!important}.mbd b{font-size:22px!important}}
+</style>
+<style>.mbx .mbi{min-height:0!important;height:auto!important;line-height:1.35!important;margin:0!important}.mbx .mbi>*{margin:0!important}</style>
+<style>.mbx{grid-template-columns:104px minmax(0,1fr)!important;gap:16px!important;padding:10px 12px!important}
+.mbd{padding:8px 6px!important;gap:1px!important}
+.mbd small{font-size:10.5px!important}
+.mbd b{font-size:22px!important}
+.mbd em{font-size:10.5px!important;margin-top:3px!important}
+.mbt{font-size:12.5px!important}
+.mbh{min-height:26px!important}.mbh .musebtn{padding:3px 10px!important;font-size:12px!important}
+.mbx .mbl{display:grid!important;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:28px;margin-top:2px}
+.mbx .mbi{padding:4px 0!important;font-size:12.5px!important;gap:9px!important}
+.mbx .mbi:last-child{border-bottom:1px solid var(--line)!important}
+.mbx .mbi:nth-child(4n){border-bottom:0!important}.mbx .mbi:last-child{border-bottom:0!important}
+.mbi input{width:14px!important;height:14px!important}
+.mbi .mud{font-size:11px!important}
+@media(max-width:700px){.mbx .mbl{grid-template-rows:none;grid-auto-flow:row}.mbx .mbi:nth-child(4n){border-bottom:1px solid var(--line)!important}.mbx .mbi:last-child{border-bottom:0!important}}
+</style>
+<style>.mbx .mbl{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:700px){.mbx .mbl{grid-template-columns:1fr!important}}</style>
 </body>
 </html>
