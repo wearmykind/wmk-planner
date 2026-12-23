@@ -1232,10 +1232,10 @@ const TPL={post:{name:'Single Post',type:'Post',body:[['h2','Konsep visual'],['p
 function addFromTpl(k){addItem('');const it=S.items[S.items.length-1];applyTpl(it,k)}
 
 function renderLight(){clearTimeout(renderLight.t);renderLight.t=setTimeout(()=>{$('view').innerHTML=V.nodate?renderBrief():{cal:renderCal,table:renderTable,gallery:renderGallery,board:renderBoard,list:i=>listView(i,'feed'),timeline:i=>timelineView(i,'feed')}[vtype()](list());renderGrid();if(V.page==='story')renderStoryDB()},300)}
-async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{it.video=await cloudUp(f);thMake(it.video,f,true);save();if(/\.mov$/i.test(it.video))convertOne(it).then(()=>{save();render()})}catch(e){toast(e.message)}}continue}it.imgs.push(await imgIn(f))}if(!isStory(it))it.source='upload';save();render()}
+async function upload(it,files){for(const f of files){if(f.type.startsWith('video/')){vids.set(it.id,URL.createObjectURL(f));if(CL.me){toast('Mengunggah video…');try{const pv=await prepVideo(f);it.video=await cloudUp(pv.f);thMake(it.video,f,true);save();if(pv.conv)convertOne(it).then(()=>{save();render()}).catch(()=>toast('Video HEVC tersimpan, tapi baru bisa diputar di iPhone/Mac. Server konversi (cadangan) belum bisa dihubungi.'))}catch(e){toast(e.message)}}continue}{const u=await imgIn(f);if(u)it.imgs.push(u)}}if(!isStory(it))it.source='upload';save();render()}
 /* Foto: di versi online, file asli disimpan ke R2 tanpa dikompres (kualitas penuh). Hanya file > 4 MB atau format lain yang diperkecil dengan kualitas tinggi. */
-async function imgIn(f){if(CL.me){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<=4*1024*1024){try{const u=await cloudUp(f);thMake(u,f,false);return u}catch(e){toast(e.message)}}return shrink(f,2160,.92)}return shrink(f)}
-function shrink(f,max=1080,q=.82){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(f)})}
+async function imgIn(f){if(isHeic(f)){try{f=await heicToJpg(f)}catch(e){toast('Foto HEIC tidak bisa dibaca di browser ini: '+(e.message||e))}}if(CL.me){if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<=4*1024*1024){try{const u=await cloudUp(f);thMake(u,f,false);return u}catch(e){toast(e.message)}}return shrink(f,2160,.92)}return shrink(f)}
+function shrink(f,max=1080,q=.82){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>res('');im.src=r.result};r.readAsDataURL(f)})}
 
 /* ---------- toast + undo ---------- */
 let last=null,tT;
@@ -3042,6 +3042,17 @@ if(pgRename())save();setInterval(()=>{try{if(pgRename()){save();renderSB&&render
 function pkShoot(it){const sh=shootOf(it);const d=sh?sh.d:'';return `<div class="pksh"><div class="dc pd2"><span class="${d?'':'emp'}">${d?pd(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Pilih tanggal'}</span><svg class="pdi" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><input type="date" data-p="shoot" value="${esc(d)}" aria-label="Shoot day"></div>${sh&&sh.auto?'<span class="pkshm" title="Otomatis dari jadwal muse">Muse</span>':''}<label class="pktk${it.taken?' on':''}"><input type="checkbox" data-mtake="${it.id}"${it.taken?' checked':''}>${it.taken?'Sudah take':'Belum take'}</label></div>`}
 
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('#pk [data-mtake]');if(!c)return;const l=c.closest('.pktk');if(l){l.classList.toggle('on',c.checked);l.lastChild.textContent=c.checked?'Sudah take':'Belum take'}});
+
+/* ---------- Konversi di browser (tanpa server): HEIC→JPG dan MOV H.264→MP4. Vercel tetap cadangan untuk video HEVC. ---------- */
+const isHeic=f=>/image\/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
+let HEIC_LIB=null;
+function loadHeicLib(){return HEIC_LIB||(HEIC_LIB=new Promise((ok,no)=>{if(window.heic2any)return ok(window.heic2any);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';sc.onload=()=>window.heic2any?ok(window.heic2any):no(new Error('library gagal dimuat'));sc.onerror=()=>{HEIC_LIB=null;no(new Error('library gagal dimuat'))};document.head.appendChild(sc)}))}
+async function heicToJpg(f){const nm=(f.name||'foto').replace(/\.hei[cf]$/i,'')+'.jpg';
+  try{const bm=await createImageBitmap(f);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(b&&b.size)return new File([b],nm,{type:'image/jpeg'})}catch(_){}
+  const lib=await loadHeicLib();let out=await lib({blob:f,toType:'image/jpeg',quality:.92});if(Array.isArray(out))out=out[0];return new File([out],nm,{type:'image/jpeg'})}
+async function vidCodec(f){try{const ch=3*1024*1024,n=f.size;const parts=[f.slice(0,Math.min(ch,n))];if(n>ch)parts.push(f.slice(Math.max(ch,n-ch)));let s='';for(const p of parts)s+=new TextDecoder('latin1').decode(new Uint8Array(await p.arrayBuffer()));if(/hvc1|hev1|dvh1|dvhe/.test(s))return 'hevc';if(/avc1|avc3/.test(s))return 'avc'}catch(_){}return '?'}
+async function prepVideo(f){const mov=/quicktime/i.test(f.type||'')||/\.mov$/i.test(f.name||'');if(!mov)return {f,conv:false};const k=await vidCodec(f);
+  if(k==='avc')return {f:new File([f],(f.name||'video').replace(/\.mov$/i,'')+'.mp4',{type:'video/mp4'}),conv:false};return {f,conv:true}}
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
