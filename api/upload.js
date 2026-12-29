@@ -99,6 +99,21 @@ export default async function handler(req, res) {
   const url = `/img/${key}`;
   try {
     if (q.get('action') === 'presign') return res.status(200).json({ uploadUrl: r2Url('PUT', key, 600), url });
+    // Salin gambar cover Instagram ke R2 (link gambar Instagram kedaluwarsa setelah beberapa hari).
+    // Hanya dari server gambar resmi Instagram/Facebook, maks 4 MB.
+    if (q.get('action') === 'fetch') {
+      let src; try { src = new URL(String(q.get('url') || '')); } catch (_) { return res.status(400).json({ error: 'Link gambar tidak valid' }); }
+      if (src.protocol !== 'https:' || !/(^|\.)(cdninstagram\.com|fbcdn\.net)$/i.test(src.hostname)) return res.status(400).json({ error: 'Hanya gambar Instagram yang bisa disalin' });
+      const g = await fetch(src.href, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } });
+      const ct = g.headers.get('content-type') || '';
+      if (!g.ok || !/^image\//i.test(ct)) return res.status(502).json({ error: 'Gambar Instagram tidak bisa diambil' });
+      const buf = Buffer.from(await g.arrayBuffer());
+      if (!buf.length || buf.length > MAX_PROXY) return res.status(413).json({ error: 'Gambar terlalu besar' });
+      const k2 = `${PREFIX}ig/${Date.now()}-${randomBytes(4).toString('hex')}.jpg`;
+      const put2 = await fetch(r2Url('PUT', k2, 120), { method: 'PUT', body: buf, headers: { 'Content-Type': ct, 'Cache-Control': 'public, max-age=31536000, immutable' } });
+      if (!put2.ok) return res.status(502).json({ error: 'Simpan ke R2 gagal: HTTP ' + put2.status });
+      return res.status(200).json({ url: `/img/${k2}` });
+    }
     let body;
     try { body = await readBody(req); } catch (e) { return res.status(413).json({ error: 'File terlalu besar untuk diunggah langsung' }); }
     if (!body.length) return res.status(400).json({ error: 'File kosong' });
