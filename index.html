@@ -3215,9 +3215,16 @@ function isIGPost(u){return /instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/[\w
 function igQ(){return window.__IGQ||(window.__IGQ=new Set())}
 function igCover(it){if(!it||!isIGPost(it.link))return '';if(it.igCoverFor===it.link&&it.igCover)return it.igCover;igFetch(it);return ''}
 async function igFetch(it0){const u=it0.link,k=it0.id+'|'+u;if(igQ().has(k)||!location.protocol.startsWith('http'))return;igQ().add(k);const it=()=>get(it0.id)||it0;
-  try{const o=await (await fetch('/api/linkprev?url='+encodeURIComponent(u))).json();if(!o||!o.image||it().link!==u)return;let img=o.image;
-    if(CL.me&&CL.sb){try{const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/upload?action=fetch&url='+encodeURIComponent(o.image),{method:'POST',headers:{Authorization:'Bearer '+tok}});const j=await r.json();if(r.ok&&j.url)img=j.url}catch(_){}}
-    const t=it();if(t.link!==u)return;t.igCover=img;t.igCoverFor=u;save();render();try{if(V.open===t.id)fillPeek()}catch(_){}}catch(_){igQ().delete(k)}}
+  const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+  let o;try{const r=await fetch('/api/linkprev?url='+encodeURIComponent(u),{signal:tmo(25000)});o=await r.json()}catch(e){console.warn('IG cover: linkprev gagal',e);toast('Cover Instagram belum bisa diambil, coba lagi nanti.');return}
+  if(!o||!o.image){toast('Cover Instagram tidak ditemukan. Pastikan akunnya publik.');return}
+  let t=it();if(t.link!==u)return;
+  // tampilkan dulu pakai gambar Instagram, lalu salin ke R2 supaya tidak kedaluwarsa
+  t.igCover=o.image;t.igCoverFor=u;save();render();try{if(V.open===t.id)fillPeek()}catch(_){}
+  if(!(CL.me&&CL.sb))return;
+  try{const g=await fetch(o.image,{signal:tmo(20000)});if(!g.ok)throw new Error('HTTP '+g.status);const bl=await g.blob();if(!bl.size)throw new Error('kosong');
+    const url=await cloudUp(new File([bl],'ig-cover.jpg',{type:bl.type||'image/jpeg'}));t=it();if(t.link!==u||!url)return;t.igCover=url;save();render();try{if(V.open===t.id)fillPeek()}catch(_){}}
+  catch(e){console.warn('IG cover: salin ke R2 gagal',e);try{const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/upload?action=fetch&url='+encodeURIComponent(o.image),{method:'POST',headers:{Authorization:'Bearer '+tok},signal:tmo(25000)});const j=await r.json();t=it();if(r.ok&&j.url&&t.link===u){t.igCover=j.url;save();render()}}catch(e2){console.warn('IG cover: salin lewat server gagal',e2)}}}
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
