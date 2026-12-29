@@ -759,7 +759,7 @@ function bg(h){return 'background:var(--hov);color:var(--mut)'}
 function ph(it,label){const h=hue(it.id);return `<div class="ph" style="${bg(h)}">${esc(label||it.name)}</div>`}
 function vPosterOwn(it){return it.poster||it.cover||''}
 function vPoster(it){const c=canvaPart(it)[0];if(c&&c.src)return c.src;if(it.cover)return it.cover;if(it.poster)return it.poster;return ''}
-function media(it,i=0){const v=vids.get(it.id);if(v&&i===0){const p0=vPoster(it),s0=p0?{src:p0}:srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video>${p0?`<img class="vcov" src="${esc(p0)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
+function media(it,i=0){const v=vids.get(it.id);const ig=i===0?igCover(it):'';if(!v&&ig)return `<img src="${esc(ig)}" alt="" data-fb="${esc('Instagram · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`;if(v&&i===0){const p0=ig||vPoster(it),s0=p0?{src:p0}:srcs(it)[0];return `<video src="${esc(v)}${v.startsWith('blob:')?'':'#t=0.1'}" muted loop playsinline preload="metadata"${s0?` poster="${esc(s0.src)}"`:''} data-vfb="${s0?esc(s0.src):''}"></video>${p0?`<img class="vcov" src="${esc(p0)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="vbadge" aria-label="Video"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span>`}const s=srcs(it)[i];return s?`<img src="${esc(s.src)}" alt="" data-fb="${esc(s.fb+' · '+it.name)}" data-h="${hue(it.id)}" loading="lazy">`:ph(it)}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const h=t.dataset.h;const d=document.createElement('div');d.className='ph';d.style.cssText=bg(+h);d.textContent=t.dataset.fb;t.replaceWith(d)}},true);
 
 function list(){return applyFS(list0(),'feed')}
@@ -3209,6 +3209,15 @@ document.addEventListener('dragend',e=>{const c=e.target.closest&&e.target.close
 document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('#kolPage [data-kcol]');if(!col||!e.dataTransfer.types.includes('text/kol'))return;e.preventDefault();document.querySelectorAll('#kolPage .kcol.over').forEach(x=>{if(x!==col)x.classList.remove('over')});col.classList.add('over')});
 document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('#kolPage [data-kcol]');if(!col)return;const id=e.dataTransfer.getData('text/kol');if(!id)return;e.preventDefault();const c=kC(id);if(!c||!kCan())return;const st=col.dataset.kcol;if(c.status!==st){c.status=st;if(st!=='selesai')delete c.hasil;save();toast(`${c.name||'Kreator'} → ${KSTL[st]}`)}renderKol()});
 
+
+/* ---------- Link Instagram → cover asli Instagram jadi cover di grid (disalin ke R2 supaya tidak kedaluwarsa) ---------- */
+const isIGPost=u=>/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/[\w-]+/i.test(u||'');
+const IGQ=new Set();
+function igCover(it){if(!it||!isIGPost(it.link))return '';if(it.igCoverFor===it.link&&it.igCover)return it.igCover;igFetch(it);return ''}
+async function igFetch(it){const u=it.link,k=it.id+'|'+u;if(IGQ.has(k)||!location.protocol.startsWith('http'))return;IGQ.add(k);
+  try{const o=await (await fetch('/api/linkprev?url='+encodeURIComponent(u))).json();if(!o||!o.image||it.link!==u)return;let img=o.image;
+    if(CL.me&&CL.sb){try{const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/upload?action=fetch&url='+encodeURIComponent(o.image),{method:'POST',headers:{Authorization:'Bearer '+tok}});const j=await r.json();if(r.ok&&j.url)img=j.url}catch(_){}}
+    if(it.link!==u)return;it.igCover=img;it.igCoverFor=u;save();render();try{if(V.open===it.id)fillPeek()}catch(_){}}catch(_){}}
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -4194,6 +4203,12 @@ body.kdopen{overflow:hidden}
 .klate{white-space:nowrap}
 .kf .kcats .kcatnew{width:150px;min-height:0;padding:3px 10px;border-radius:999px;border-style:dashed;font-size:12px}
 .ktbl td select.kss{width:auto}
+</style>
+<style>/* grid bersih: tanpa ikon play */
+.grid .vbadge,.tile .vbadge,.gc .vbadge,#feedGrid .vbadge{display:none!important}
+video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+video::-webkit-media-controls-overlay-play-button{display:none!important}
+video::-webkit-media-controls{display:none!important}
 </style>
 </body>
 </html>
