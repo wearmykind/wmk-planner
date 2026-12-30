@@ -3244,7 +3244,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function extName(u){let h='';try{h=new URL(u).hostname.toLowerCase().replace(/^www\./,'')}catch(_){return ''}
   const M=[[/instagram\.com$/,'Instagram'],[/(^|\.)pinterest\.|^pin\.it$/,'Pinterest'],[/drive\.google\.com$|docs\.google\.com$/,'Google Drive'],[/google\./,'Google'],[/tiktok\.com$/,'TikTok'],[/youtube\.com$|youtu\.be$/,'YouTube'],[/icloud\.com$/,'iCloud'],[/capcut\.com$/,'CapCut'],[/dropbox\.com$/,'Dropbox'],[/facebook\.com$|fb\.watch$/,'Facebook'],[/(^|\.)x\.com$|twitter\.com$/,'X'],[/threads\.(net|com)$/,'Threads'],[/shopee\./,'Shopee'],[/tokopedia\.com$/,'Tokopedia'],[/lemon8/,'Lemon8'],[/vimeo\.com$/,'Vimeo']];
   for(const [re,n] of M)if(re.test(h))return n;const p=h.split('.');const b=p.length>2&&p[p.length-2].length<=3?p[p.length-3]:p[p.length-2]||h;return b.charAt(0).toUpperCase()+b.slice(1)}
-function extTag(x){if(!x||!x.link||x.canva)return '';const n=extName(x.link);return n?`<span class="exttag${slides(x)>1?' sh':''}">${esc(n)}</span>`:''}
+function extTag(x){if(!x||!x.link||x.canva)return '';return `<span class="exttag${slides(x)>1?' sh':''}">Link</span>`}
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -4253,5 +4253,6 @@ td.cpna{color:var(--mut);text-align:center}</style>
 <style>.tile .exttag{position:absolute;top:8px;right:8px;z-index:3;font-size:10.5px;font-weight:600;line-height:18px;padding:0 7px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none;letter-spacing:.1px}
 .tile .exttag.sh{top:36px}
 </style>
+<style>.tile .exttag{top:6px!important;right:6px!important;font-size:11px!important;font-weight:600!important;line-height:normal!important;padding:1px 7px!important;border-radius:10px!important;background:rgba(40,40,40,.72)!important;letter-spacing:0!important}.tile .exttag.sh{top:28px!important}</style>
 </body>
 </html>
