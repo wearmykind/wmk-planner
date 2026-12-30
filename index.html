@@ -2767,7 +2767,7 @@ function museDay(d){const x=pd(d);return x.toLocaleDateString('en-US',{weekday:'
 function museRange(d){const [a,b]=museWeek(d),x=pd(a),y=pd(b),M=z=>z.toLocaleDateString('en-US',{month:'short'});return x.getMonth()===y.getMonth()?`${x.getDate()}–${y.getDate()} ${M(y)}`:`${x.getDate()} ${M(x)} – ${y.getDate()} ${M(y)}`}
 function museHTML(){const next=museNext(),today=next===TODAY,tom=ymd(new Date(pd(TODAY).getFullYear(),pd(TODAY).getMonth(),pd(TODAY).getDate()+1));
   const ed=V.museEd?`<div class="museed mbed"><input type="date" id="museDate" value="${esc(V.museNew||'')}" aria-label="Tanggal muse datang"><button class="musebtn pri" data-museadd="1">Simpan</button>${museDates().filter(d=>d>=TODAY).map(d=>`<span class="musechip">${museDay(d)}<button data-musedel="${d}" aria-label="Hapus">×</button></span>`).join('')}</div>`:'';
-  if(!next)return `<div class="mbx"><div class="mbd empty"><small>Muse</small><b>–</b><small>Belum ada</small></div><div class="mbr"><div class="mbh"><span class="mbt">Belum ada jadwal muse</span><span class="mbs">Isi hari muse datang untuk take konten TikTok minggu depan.</span><span class="sp"></span><button class="musebtn" data-museed="1">${V.museEd?'Tutup':'+ Jadwal'}</button></div>${ed}</div></div>`;
+  if(!next)return `<div class="mbe"><div class="mbe1"><span class="mbei"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg></span><div class="mbet"><b>Belum ada jadwal muse</b><span>Isi hari muse datang, nanti shot list konten TikTok minggu depan muncul di sini.</span></div><button class="musebtn${V.museEd?'':' pri'}" data-museed="1">${V.museEd?'Tutup':'+ Atur jadwal'}</button></div>${ed}</div>`;
   const list=museList(next),done=list.filter(x=>x.taken).length,rng=museRange(next),dt=pd(next);
   const when=today?'Hari ini':next===tom?'Besok':dt.toLocaleDateString('en-US',{weekday:'long'});
   const items=list.length?`<div class="mbl">${list.map(x=>`<label class="mbi${x.taken?' mdone':''}"><input type="checkbox" data-mtake="${x.id}"${x.taken?' checked':''}><span class="mun" data-mopen="${x.id}">${esc(textOf(x.name)||'Tanpa judul')}</span><span class="mud">${pd(x.date).toLocaleDateString('en-US',{weekday:'short'})} ${pd(x.date).getDate()}</span></label>`).join('')}</div>`:`<div class="mbs" style="padding:6px 0">Belum ada konten TikTok untuk ${rng}.</div>`;
@@ -4217,5 +4217,15 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 video::-webkit-media-controls-overlay-play-button{display:none!important}
 video::-webkit-media-controls{display:none!important}
 </style>
+<style>.mbe{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg,#fff);margin-bottom:18px}
+.mbe1{display:flex;align-items:center;gap:12px}
+.mbei{width:36px;height:36px;border-radius:9px;background:light-dark(#eaf2fe,#16243a);display:grid;place-items:center;flex:none}
+.mbei svg{width:18px;height:18px;fill:none;stroke:#2f80ed;stroke-width:1.6;stroke-linecap:round}
+.mbet{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.mbet b{font-size:13.5px;font-weight:600}.mbet span{font-size:12.5px;color:var(--mut)}
+.mbe .musebtn{flex:none;white-space:nowrap}.mbe .musebtn.pri{background:#2f80ed;border-color:#2f80ed;color:#fff}
+.mbe .mbed{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:600px){.mbe1{flex-wrap:wrap}.mbet{flex-basis:calc(100% - 48px)}.mbe .musebtn{margin-left:48px}}
+</style>
+<style>.mbe .mbed,.mbx .mbed{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}.mbe .mbed input[type=date],.mbx .mbed input[type=date]{width:auto!important;flex:none!important;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-family:inherit;background:var(--bg,#fff);color:var(--ink)}.mbe .mbed .musebtn,.mbx .mbed .musebtn{height:32px;margin:0!important}</style>
 </body>
 </html>
