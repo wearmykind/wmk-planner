@@ -47,6 +47,13 @@ export default async function handler(req, res) {
   try { host = new URL(url).hostname.toLowerCase(); } catch (_) { return res.status(400).json({ error: 'Link tidak valid' }); }
   if (!/^https?:\/\//i.test(url) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return res.status(400).json({ error: 'Link tidak valid' });
   res.setHeader('Cache-Control', 'no-store'); // jangan simpan hasil kosong di cache browser
+  // Mode gambar (?img=1): langsung arahkan ke gambar preview, dipakai sebagai <img src> di grid.
+  const asImg = !!req.query.img;
+  const send = (o) => {
+    if (!asImg) return res.status(200).json(o);
+    if (o && o.image) { res.setHeader('Cache-Control', 'public, max-age=21600, s-maxage=21600'); return res.redirect(302, o.image); }
+    res.setHeader('Cache-Control', 'public, max-age=600'); return res.status(404).end();
+  };
 
   // 0) Mode resolve: ikuti redirect link pendek (mis. canva.link) dan kembalikan alamat akhirnya
   if (req.query.resolve) {
@@ -60,13 +67,13 @@ export default async function handler(req, res) {
 
   // 1) oEmbed resmi
   for (const [re, mk] of OEMBED) {
-    if (re.test(host)) { const o = await oembed(mk(url)); if (o) return res.status(200).json(o); }
+    if (re.test(host)) { const o = await oembed(mk(url)); if (o) return send(o); }
   }
   // 1b) Instagram: alamat .../media/?size=l langsung mengarah ke gambar cover asli
   const ig = url.match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/i);
   if (ig) {
     try { const r = await get(`https://www.instagram.com/${ig[1] === 'reels' ? 'reel' : ig[1]}/${ig[2]}/media/?size=l`, UAS[2]); const t = r.headers.get('content-type') || '';
-      if (r.ok && t.startsWith('image/') && /cdninstagram\.com|fbcdn\.net/i.test(r.url)) return res.status(200).json({ image: r.url, title: '' }); } catch (_) {}
+      if (r.ok && t.startsWith('image/') && /cdninstagram\.com|fbcdn\.net/i.test(r.url)) return send({ image: r.url, title: '' }); } catch (_) {}
   }
   // 2) og:image di halaman, coba beberapa pembaca link
   let title = '';
@@ -74,17 +81,17 @@ export default async function handler(req, res) {
     try {
       const r = await get(url, ua);
       const type = r.headers.get('content-type') || '';
-      if (type.startsWith('image/')) return res.status(200).json({ image: r.url, title: '' });
+      if (type.startsWith('image/')) return send({ image: r.url, title: '' });
       const html = await readHead(r);
       title = title || meta(html, 'og:title') || pick(html, /<title[^>]*>([^<]{0,200})<\/title>/i);
       let image = meta(html, 'og:image:secure_url') || meta(html, 'og:image') || meta(html, 'twitter:image') || meta(html, 'twitter:image:src') || meta(html, 'image') ||
         pick(html, /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/i);
       if (image) { try { image = new URL(image, r.url).href; } catch (_) { image = ''; } }
-      if (image) return res.status(200).json({ image, title });
+      if (image) return send({ image, title });
       // 3) oEmbed yang disebut di halaman
       const oe = pick(html, /<link[^>]+type=["']application\/json\+oembed["'][^>]*href=["']([^"']+)["']/i) || pick(html, /<link[^>]+href=["']([^"']+)["'][^>]*type=["']application\/json\+oembed["']/i);
-      if (oe) { const o = await oembed(new URL(oe, r.url).href); if (o) return res.status(200).json(o); }
+      if (oe) { const o = await oembed(new URL(oe, r.url).href); if (o) return send(o); }
     } catch (_) {}
   }
-  return res.status(200).json({ image: '', title });
+  return send({ image: '', title });
 }
