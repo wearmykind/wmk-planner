@@ -103,8 +103,10 @@ export default async function handler(req, res) {
     // Hanya dari server gambar resmi Instagram/Facebook, maks 4 MB.
     if (q.get('action') === 'fetch') {
       let src; try { src = new URL(String(q.get('url') || '')); } catch (_) { return res.status(400).json({ error: 'Link gambar tidak valid' }); }
-      if (src.protocol !== 'https:' || !/(^|\.)(cdninstagram\.com|fbcdn\.net)$/i.test(src.hostname)) return res.status(400).json({ error: 'Hanya gambar Instagram yang bisa disalin' });
-      const g = await fetch(src.href, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } });
+      const okHost = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/i.test(src.hostname) ||
+        (/(^|\.)instagram\.com$/i.test(src.hostname) && /^\/(p|reel|reels|tv)\/[\w-]+\/media\/?$/i.test(src.pathname)); // .../media/?size=l = cover asli
+      if (src.protocol !== 'https:' || !okHost) return res.status(400).json({ error: 'Hanya gambar Instagram yang bisa disalin' });
+      const g = await fetch(src.href, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } });
       const ct = g.headers.get('content-type') || '';
       if (!g.ok || !/^image\//i.test(ct)) return res.status(502).json({ error: 'Gambar Instagram tidak bisa diambil' });
       const buf = Buffer.from(await g.arrayBuffer());
