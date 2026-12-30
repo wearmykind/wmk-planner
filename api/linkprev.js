@@ -46,7 +46,7 @@ export default async function handler(req, res) {
   let host;
   try { host = new URL(url).hostname.toLowerCase(); } catch (_) { return res.status(400).json({ error: 'Link tidak valid' }); }
   if (!/^https?:\/\//i.test(url) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return res.status(400).json({ error: 'Link tidak valid' });
-  res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600');
+  res.setHeader('Cache-Control', 'no-store'); // jangan simpan hasil kosong di cache browser
 
   // 0) Mode resolve: ikuti redirect link pendek (mis. canva.link) dan kembalikan alamat akhirnya
   if (req.query.resolve) {
@@ -61,6 +61,12 @@ export default async function handler(req, res) {
   // 1) oEmbed resmi
   for (const [re, mk] of OEMBED) {
     if (re.test(host)) { const o = await oembed(mk(url)); if (o) return res.status(200).json(o); }
+  }
+  // 1b) Instagram: alamat .../media/?size=l langsung mengarah ke gambar cover asli
+  const ig = url.match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/i);
+  if (ig) {
+    try { const r = await get(`https://www.instagram.com/${ig[1] === 'reels' ? 'reel' : ig[1]}/${ig[2]}/media/?size=l`, UAS[2]); const t = r.headers.get('content-type') || '';
+      if (r.ok && t.startsWith('image/') && /cdninstagram\.com|fbcdn\.net/i.test(r.url)) return res.status(200).json({ image: r.url, title: '' }); } catch (_) {}
   }
   // 2) og:image di halaman, coba beberapa pembaca link
   let title = '';
