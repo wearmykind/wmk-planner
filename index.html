@@ -751,7 +751,7 @@ function linkPart(it){const u=it.link;if(!u)return [];if(isIGPost(u)){const c=ig
 function linkHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return 'Link'}}
 const LPQ=new Set();
 function linkPrev(it){if(!it.link||LPQ.has(it.id+'|'+it.link)||!location.protocol.startsWith('http'))return;const u=it.link;LPQ.add(it.id+'|'+u);
-  fetch('/api/linkprev?url='+encodeURIComponent(u)).then(r=>r.json()).then(o=>{it=get(it.id)||it;if(it.link!==u)return;it.linkImg=o.image||'';it.linkTitle=o.title||'';it.linkImgFor=u;it.linkV=2;save();render();try{rerenderStory()}catch(_){}}).catch(()=>{})}
+  fetch('/api/linkprev?url='+encodeURIComponent(u)+'&t='+Date.now()).then(r=>r.json()).then(o=>{it=get(it.id)||it;if(it.link!==u||!o||!o.image)return;it.linkImg=o.image||'';it.linkTitle=o.title||'';it.linkImgFor=u;it.linkV=2;save();render();try{rerenderStory()}catch(_){}}).catch(()=>{})}
 function srcs(it){const A=canvaPart(it),B=(it.imgs||[]).map(s=>({src:s,fb:'Foto'})),C=linkPart(it);const order=it.source==='upload'?[B,A,C]:[A,C,B];return order.find(x=>x.length)||[]}
 function slides(it){const s=srcs(it);return s.length||pages(it.page).length}
 function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h}
@@ -1149,8 +1149,8 @@ function pageHTML(it){
   <textarea class="ttl" id="pName" rows="1" placeholder="" aria-label="Judul">${esc(it.name)}</textarea>
   ${P('date','Date',`<div class="dc pd2"><span class="${it.date?'':'emp'}">${it.date?pd(it.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'Pilih tanggal'}</span><svg class="pdi" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><input type="date" data-p="date" value="${esc(it.date)}" aria-label="Date"></div>`)}
   ${P('pillar','Pillar',pillSel('pillar',it.pillar,1))}
-  ${it.kind==='tiktok'?'':P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Link Canva, iCloud, CapCut, Pinterest, dll" aria-label="Link">${urlOpen(it.canva||it.link)}</div>`)}
-  ${it.kind==='tiktok'?'':P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`)}
+  ${it.kind==='tiktok'?'':P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Link Canva, iCloud, CapCut, Pinterest, dll" aria-label="Link">${urlOpen(it.canva||it.link)}</div>${igStHTML(it)}`)}
+  ${it.kind==='tiktok'||(it.link&&!it.canva)?'':P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="mis. 1-3" aria-label="Canva Page">`)}
   ${P('file','Upload',vidCell(it,fileCell(it.imgs||[],'data-rm','pFile','image/*,video/*',1)))}
   ${it.kind==='tiktok'?P('type','Type',`<select class="pill ${pc('type',it.type)}" data-p="type" aria-label="Type">${TTT.map(t=>`<option${t===it.type?' selected':''}>${t}</option>`).join('')}</select>`)+P('date','Jam posting',`<input type="time" data-p="time" value="${esc(it.time||'')}" aria-label="Jam posting">`)+P('date','Shoot day',pkShoot(it)):P('type','Type',pillSel('type',it.type,1))}
   ${it.kind==='tiktok'?'':P('date','Reminder',remCtl(it))}
@@ -1452,7 +1452,7 @@ function storyPeekHTML(it){const P=(k,l,v)=>`<div class="pr"><span class="pl">${
   ${P('pillar','Content Pillar',`<button class="chips" data-msel="${it.id}">${pillChips(it)||'<span class="emp">Empty</span>'}</button>`)}
   <div class="pb pbsb"><span class="pl">${svg('text')}Story Brief${aiBtn('sbrief')}</span><div class="pbv"><textarea data-p="brief" rows="3" placeholder="Slide 1 : …" aria-label="Story Brief">${esc(it.brief)}</textarea></div></div>
   ${P('source','Link',`<div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="Link Canva, iCloud, CapCut, Pinterest, dll" aria-label="Link">${urlOpen(it.canva||it.link)}</div>`)}
-  ${P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'mis. 1-3'}" aria-label="Canva Page">`)}
+  ${it.link&&!it.canva?'':P('page','Canva Page',`<input data-p="page" value="${esc(it.page)}" placeholder="${n>1?'Otomatis 1-'+n+' dari Story Brief':'mis. 1-3'}" aria-label="Canva Page">`)}
   ${P('file','Media',vidCell(it,fileCell(it.imgs||[],'data-rm','pFile','image/*',1)))}
   ${P('source','Related post',`<select data-p="rel" class="relsel" aria-label="Related post">${feedOpts(it.rel)}</select>${it.rel&&get(it.rel)?` <button class="relchip" data-relopen="${it.rel}">Buka</button>`:''}`)}
   <div class="pb"><span class="pl">${svg('status')}Status</span><div class="pbv">${statusPill(it.status,'data-p="status"')}</div></div>
@@ -1886,7 +1886,7 @@ const COLF={
  brief:{l:'Brief',ic:'text',w:190,c:it=>`<td><textarea class="auto" rows="1" data-f="brief" aria-label="Brief">${esc(it.brief)}</textarea></td>`},
  source:{l:'Source',ic:'source',w:96,c:it=>`<td><select class="pill ${it.source?pc('source',it.source):'c-none'}" data-f="source" aria-label="Source">${it.source?'':'<option value="" disabled hidden selected></option>'}<option value="canva"${it.source==='canva'?' selected':''}>Canva</option><option value="upload"${it.source==='upload'?' selected':''}>File</option><option value="link"${it.source==='link'?' selected':''}>Link</option></select></td>`},
  canva:{l:'Link',ic:'source',w:160,c:it=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="" aria-label="Link">${urlOpen(it.canva||it.link)}</div></td>`},
- page:{l:'Canva Page',ic:'page',w:96,c:it=>`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
+ page:{l:'Canva Page',ic:'page',w:96,c:it=>it.link&&!it.canva?'<td class="cpna" title="Tidak perlu diisi untuk link luar">—</td>':`<td><input data-f="page" value="${esc(it.page)}" aria-label="Canva Page"></td>`},
  upload:{l:'Upload',ic:'file',w:100,c:it=>{const s=srcs(it).slice(0,3);return `<td><button class="thc" data-open="${it.id}">${it.source==='canva'?'':s.map(x=>`<img src="${esc(x.src)}" alt="" data-fb="" data-h="${hue(it.id)}">`).join('')}${vids.get(it.id)?`<span class="tvw"><video class="tvid" src="${esc(vids.get(it.id))}#t=0.1" muted playsinline preload="metadata"${vPosterOwn(it)?` poster="${esc(vPosterOwn(it))}"`:''}></video><i>▶</i></span>`:''}</button></td>`}},
  type:{l:'Type',ic:'type',w:100,c:it=>`<td>${cellSel('type',it.type,1)}</td>`},
  status:{l:'Status',ic:'status',w:110,c:it=>`<td>${statusPill(it.status,'data-f="status"')}</td>`},
@@ -1900,7 +1900,7 @@ const COLS={
  name:{l:'Content Title',ic:'type',w:190,c:(it,lk)=>`<td><div class="nmw"><textarea class="auto" data-sf="name" rows="1" aria-label="Content Title"${lk}>${esc(it.name)}</textarea><button class="opn" data-sopen="${it.id}">Open</button></div></td>`},
  brief:{l:'Story Brief',ic:'text',w:360,c:(it,lk)=>`<td><textarea class="auto" data-sf="brief" rows="1" aria-label="Story Brief"${lk}>${esc(it.brief)}</textarea></td>`},
  canva:{l:'Link',ic:'source',w:160,c:(it,lk)=>`<td><div class="urlc"><input data-linkany="1" value="${esc(it.canva||it.link||'')}" placeholder="" aria-label="Link"${lk}>${urlOpen(it.canva||it.link)}</div></td>`},
- page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`},
+ page:{l:'Canva Page',ic:'page',w:96,c:(it,lk)=>it.link&&!it.canva?'<td class="cpna" title="Tidak perlu diisi untuk link luar">—</td>':`<td><input data-sf="page" value="${esc(it.page)}" aria-label="Canva Page"${lk}></td>`},
  media:{l:'Media',ic:'file',w:90,c:it=>`<td><button class="thc" data-sopen="${it.id}">${(it.imgs||[]).slice(0,3).map(s=>`<img src="${esc(s)}" alt="">`).join('')}</button></td>`},
  status:{l:'Status',ic:'status',w:110,c:(it,lk)=>`<td>${statusPill(it.status,'data-sf="status"'+lk)}</td>`},
  rel:{l:'Related post',ic:'source',w:180,hide:1,c:(it,lk)=>`<td><select data-sf="rel" class="relsel" aria-label="Related post"${lk}>${feedOpts(it.rel)}</select></td>`}};
@@ -3214,21 +3214,30 @@ document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closes
 function isIGPost(u){return /instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/[\w-]+/i.test(u||'')}
 function igQ(){return window.__IGQ||(window.__IGQ=new Set())}
 function igCover(it){if(!it||!isIGPost(it.link))return '';if(it.igCoverFor===it.link&&it.igCover)return it.igCover;igFetch(it);return ''}
-async function igFetch(it0){const u=it0.link,k=it0.id+'|'+u;if(igQ().has(k)||!location.protocol.startsWith('http'))return;igQ().add(k);const it=()=>get(it0.id)||it0;
+function igMediaUrl(u){const m=String(u||'').match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/i);return m?`https://www.instagram.com/${m[1].toLowerCase()==='reels'?'reel':m[1].toLowerCase()}/${m[2]}/media/?size=l`:''}
+function igSt(id,v){V.igSt=V.igSt||{};if(v===undefined)return V.igSt[id];if(v)V.igSt[id]=v;else delete V.igSt[id];try{const e=document.querySelector('#pk .igst');if(e&&V.open===id)e.outerHTML=igStHTML(get(id))}catch(_){}}
+function igStHTML(it){if(!it||!isIGPost(it.link))return '<span class="igst" hidden></span>';const st=igSt(it.id);
+  if(it.igCover&&it.igCoverFor===it.link)return '<span class="igst ok">Cover Instagram terpasang</span>';
+  if(st==='load')return '<span class="igst">Mengambil cover Instagram…</span>';
+  if(st&&st.startsWith('fail'))return `<span class="igst bad">${esc(st.slice(5)||'Cover belum bisa diambil')} <button type="button" data-igretry="${it.id}">Coba lagi</button></span>`;return '<span class="igst" hidden></span>'}
+async function igFetch(it0){const u=it0.link,k=it0.id+'|'+u;if(igQ().has(k)||!location.protocol.startsWith('http'))return;igQ().add(k);const it=()=>get(it0.id)||it0;igSt(it0.id,'load');
   const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
-  let o;try{const r=await fetch('/api/linkprev?url='+encodeURIComponent(u),{signal:tmo(25000)});o=await r.json()}catch(e){console.warn('IG cover: linkprev gagal',e);toast('Cover Instagram belum bisa diambil, coba lagi nanti.');return}
-  if(!o||!o.image){toast('Cover Instagram tidak ditemukan. Pastikan akunnya publik.');return}
-  let t=it();if(t.link!==u)return;
-  // tampilkan dulu pakai gambar Instagram, lalu salin ke R2 supaya tidak kedaluwarsa
-  t.igCover=o.image;t.igCoverFor=u;save();render();try{if(V.open===t.id)fillPeek()}catch(_){}
-  if(!(CL.me&&CL.sb))return;
-  try{const g=await fetch(o.image,{signal:tmo(20000)});if(!g.ok)throw new Error('HTTP '+g.status);const bl=await g.blob();if(!bl.size)throw new Error('kosong');
-    const url=await cloudUp(new File([bl],'ig-cover.jpg',{type:bl.type||'image/jpeg'}));t=it();if(t.link!==u||!url)return;t.igCover=url;save();render();try{if(V.open===t.id)fillPeek()}catch(_){}}
-  catch(e){console.warn('IG cover: salin ke R2 gagal',e);try{const tok=(await CL.sb.auth.getSession()).data.session?.access_token;const r=await fetch('/api/upload?action=fetch&url='+encodeURIComponent(o.image),{method:'POST',headers:{Authorization:'Bearer '+tok},signal:tmo(25000)});const j=await r.json();t=it();if(r.ok&&j.url&&t.link===u){t.igCover=j.url;save();render()}}catch(e2){console.warn('IG cover: salin lewat server gagal',e2)}}}
+  const done=(img)=>{const t=it();if(t.link!==u||!img)return false;t.igCover=img;t.igCoverFor=u;igSt(t.id,'');save();render();try{if(V.open===t.id)fillPeek()}catch(_){}return true};
+  const tok=async()=>{try{return (await CL.sb.auth.getSession()).data.session?.access_token}catch(_){return ''}};
+  const viaServer=async(src)=>{const r=await fetch('/api/upload?action=fetch&url='+encodeURIComponent(src),{method:'POST',headers:{Authorization:'Bearer '+(await tok())},signal:tmo(30000)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||('HTTP '+r.status));return j.url};
+  let why='';
+  // 1) cara utama (perlu login): server menyalin cover asli Instagram langsung ke R2
+  if(CL.me&&CL.sb){try{if(done(await viaServer(igMediaUrl(u))))return}catch(e){why=e.message;console.warn('IG cover: salin langsung gagal',e)}}
+  // 2) cadangan: cari gambar lewat pembaca link, lalu salin ke R2
+  let o=null;try{const r=await fetch('/api/linkprev?url='+encodeURIComponent(u)+'&t='+Date.now(),{signal:tmo(30000)});o=await r.json()}catch(e){why=why||e.message;console.warn('IG cover: linkprev gagal',e)}
+  if(o&&o.image){let img=o.image;if(CL.me&&CL.sb){try{img=await viaServer(o.image)}catch(e){try{const g=await fetch(o.image,{signal:tmo(20000)});const bl=await g.blob();if(g.ok&&bl.size)img=await cloudUp(new File([bl],'ig-cover.jpg',{type:bl.type||'image/jpeg'}))}catch(_){}}}if(done(img))return}
+  igQ().delete(k);igSt(it0.id,'fail:Cover belum bisa diambil'+(why?' ('+why+')':'')+'. Pastikan akunnya publik.')}
 
 /* tombol Pengaturan di menu kiri ikut berubah setelah login (inisial nama) */
 setInterval(()=>{const b=document.querySelector('[data-ract="set"]');if(!b)return;const want=CL.me?'me':'off';if(b.dataset.st===want)return;b.dataset.st=want;
   b.innerHTML=(CL.me?`<span class="rav">${esc((String(CL.me.name||'?').trim()[0]||'?').toUpperCase())}</span>`:RI.set)+`<span>${CL.me?'Pengaturan & tim':'Pengaturan'}</span>`},1500);
+
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-igretry]');if(!b)return;e.preventDefault();const it=get(b.dataset.igretry);if(!it)return;delete it.igCover;delete it.igCoverFor;igFetch(it)});
 if(CLOUD_ON){render();renderPage();bootCloud()}else{applySeed();
 render();renderPage();histReset();histLoad();}
 }
@@ -4231,5 +4240,8 @@ video::-webkit-media-controls{display:none!important}
 @media(max-width:600px){.mbe1{flex-wrap:wrap}.mbet{flex-basis:calc(100% - 48px)}.mbe .musebtn{margin-left:48px}}
 </style>
 <style>.mbe .mbed,.mbx .mbed{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}.mbe .mbed input[type=date],.mbx .mbed input[type=date]{width:auto!important;flex:none!important;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-family:inherit;background:var(--bg,#fff);color:var(--ink)}.mbe .mbed .musebtn,.mbx .mbed .musebtn{height:32px;margin:0!important}</style>
+<style>.igst{display:block;font-size:12px;color:var(--mut);margin-top:4px}.igst.ok{color:light-dark(#1b6b3a,#8fd6a8)}.igst.bad{color:var(--red)}
+.igst button{border:1px solid var(--line);background:var(--pane);border-radius:6px;padding:1px 8px;font-size:11.5px;margin-left:6px;cursor:pointer;color:var(--ink);font-family:inherit}
+td.cpna{color:var(--mut);text-align:center}</style>
 </body>
 </html>
